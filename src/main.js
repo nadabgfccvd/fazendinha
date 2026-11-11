@@ -18,6 +18,7 @@ import { Game } from './game.js';
 import { UI } from './ui.js';
 import { renderIcons } from './icons.js';
 import { t, initLang, onLang } from './i18n.js';
+import { prefs, setPref } from './prefs.js';
 
 async function boot() {
   const canvas = document.getElementById('game'), root = document.getElementById('ui');
@@ -96,7 +97,24 @@ async function boot() {
     G.world.update(dt, t); G.fx.update(dt, t); ui.update(dt);
   };
 
-  // drop rendering quality on slow machines instead of dropping frames
+  // rendering quality: 3 = full, 2 = no hi-dpi, 1 = smaller shadow map, 0 = no shadows
+  const applyQuality = (level) => {
+    quality.level = level;
+    renderer.setPixelRatio(level >= 3 ? Math.min(window.devicePixelRatio || 1, 2) : 1);
+    const size = level >= 2 ? 2048 : 1024, sh = G.sky.sun.shadow;
+    if (sh.mapSize.x !== size) { sh.mapSize.set(size, size); if (sh.map) { sh.map.dispose(); sh.map = null; } }
+    const shadows = level >= 1;
+    if (renderer.shadowMap.enabled !== shadows) { renderer.shadowMap.enabled = shadows; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
+    renderer.setSize(innerWidth, innerHeight);
+  };
+  /** mode: 'auto' (adapts to the frame rate) | 'high' | 'medium' | 'low' */
+  G.setQuality = (mode, remember = true) => {
+    if (remember) setPref('quality', mode);
+    quality.locked = mode !== 'auto' || !!window.__LOCKQ; quality.acc = 0; quality.n = 0; quality.warmup = 60;
+    applyQuality(mode === 'low' ? 0 : mode === 'medium' ? 2 : 3);
+  };
+  if (prefs.quality !== 'auto') G.setQuality(prefs.quality, false);
+  // in auto mode, drop rendering quality on slow machines instead of dropping frames
   const govern = (raw) => {
     if (quality.locked || document.hidden || raw > 0.5) return;
     if (quality.warmup > 0) { quality.warmup--; return; }   // ignore shader-compile hitches right after start-up
@@ -104,11 +122,7 @@ async function boot() {
     if (quality.n < 80) return;
     const avg = quality.acc / quality.n; quality.acc = 0; quality.n = 0;
     if (avg < 0.034 || quality.level === 0) return;
-    quality.level--;
-    if (quality.level === 2) renderer.setPixelRatio(1);
-    else if (quality.level === 1) { G.sky.sun.shadow.mapSize.set(1024, 1024); if (G.sky.sun.shadow.map) { G.sky.sun.shadow.map.dispose(); G.sky.sun.shadow.map = null; } }
-    else { renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
-    renderer.setSize(innerWidth, innerHeight);
+    applyQuality(quality.level - 1);
   };
 
   const clock = new THREE.Clock();

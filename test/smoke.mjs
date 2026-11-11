@@ -48,16 +48,28 @@ await check('market opens and renders every tab', () => {
   G.ui.closeModal(); return out.every(Boolean) || out;
 });
 await check('live language switch rebuilds HUD and 3D signs', () => {
-  const F = window.__farm, G = F.G; G.ui.openMenu();
+  const F = window.__farm, G = F.G; G.ui.openSettings();
   document.querySelector('#modal [data-act="lang"][data-id="pt"]').click();
   const res = [document.querySelector('#modal h2').textContent, document.querySelector('.bag-h').textContent.trim().split(' ')[0], G.ui.modal];
   document.querySelector('#modal [data-act="lang"][data-id="en"]').click(); G.ui.closeModal();
-  return (res[0] === 'Pausado' && res[1] === 'Mochila' && res[2] === 'menu' && document.querySelector('.bag-h').textContent.trim().startsWith('Backpack')) || res;
+  return (res[0] === 'Configurações' && res[1] === 'Mochila' && res[2] === 'settings' && document.querySelector('.bag-h').textContent.trim().startsWith('Backpack')) || res;
 });
 await check('save and load round-trip', () => {
   const G = window.__farm.G; G.state.coins = 777; const saved = G.game.save();
   if (!saved) return 'save() returned false';
   const s = G.game.load(); return (s && s.coins === 777) || 'loaded ' + JSON.stringify(s && s.coins);
+});
+await check('export code → import restores the farm', () => {
+  const G = window.__farm.G; G.state.coins = 4321; const code = G.game.exportCode();
+  G.state.coins = 1; const ok = G.game.importCode(code), bad = G.game.importCode('MLF1.not-a-save');
+  return (code.startsWith('MLF1.') && ok && !bad && G.state.coins === 4321) || [ok, bad, G.state.coins];
+});
+await check('settings and save-data sheets open; quality presets apply', () => {
+  const F = window.__farm, G = F.G; G.ui.openSettings(); const a = !!document.querySelector('#modal [data-vol="music"]');
+  document.querySelector('#modal [data-act="quality"][data-id="low"]').click(); const low = F.quality.level === 0 && G.renderer.shadowMap.enabled === false;
+  document.querySelector('#modal [data-act="quality"][data-id="high"]').click(); const high = F.quality.level === 3 && G.renderer.shadowMap.enabled === true;
+  G.ui.openData(); const b = document.querySelector('#save-out').value.startsWith('MLF1.'); G.ui.closeModal();
+  return (a && low && high && b && G.mode === 'play') || [a, low, high, b, G.mode];
 });
 await check('a full in-game day passes without errors', () => { const F = window.__farm, d = F.G.state.day; for (let k = 0; k < 30 * 330; k++) F.step(1 / 30); return F.G.state.day > d || F.G.state.day; });
 await check('frames are being rendered', () => window.__frames > 5);

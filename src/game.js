@@ -27,22 +27,40 @@ export class Game {
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
+  /** Validate a parsed save and fill in anything newer versions added. Returns null when it is not a save. */
+  adopt(s) {
+    const f = this.fresh();
+    if (!s || typeof s !== 'object' || s.v !== 1 || !Array.isArray(s.tiles) || s.tiles.length !== NT || !s.seeds || !s.inv || !Array.isArray(s.plots)) return null;
+    for (const k in f) if (s[k] === undefined) s[k] = f[k];
+    for (const k in f.seeds) if (s.seeds[k] === undefined) s.seeds[k] = 0;
+    for (const k in f.inv) if (s.inv[k] === undefined) s.inv[k] = 0;
+    for (const o of s.orders) { if (OLD_WHO[o.who]) o.who = OLD_WHO[o.who]; else if (!CUSTOMERS.includes(o.who)) o.who = CUSTOMERS[0]; }
+    return s;
+  }
   load() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null;
-      const s = JSON.parse(raw), f = this.fresh();
-      if (!s || s.v !== 1 || !Array.isArray(s.tiles) || s.tiles.length !== NT) return null;
-      for (const k in f) if (s[k] === undefined) s[k] = f[k];
-      for (const k in f.seeds) if (s.seeds[k] === undefined) s.seeds[k] = 0;
-      for (const k in f.inv) if (s.inv[k] === undefined) s.inv[k] = 0;
-      for (const o of s.orders) { if (OLD_WHO[o.who]) o.who = OLD_WHO[o.who]; else if (!CUSTOMERS.includes(o.who)) o.who = CUSTOMERS[0]; }
-      return s;
-    } catch (e) { return null; }
+    try { const raw = localStorage.getItem(SAVE_KEY); return raw ? this.adopt(JSON.parse(raw)) : null; } catch (e) { return null; }
   }
   hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
+  /** The whole game state as a JSON string. */
+  snapshot() {
+    if (G.mode !== 'title') { G.animals.store(); G.state.px = +G.player.pos.x.toFixed(2); G.state.pz = +G.player.pos.z.toFixed(2); }
+    return JSON.stringify(G.state);
+  }
   save() {
     if (!G.state || G.mode === 'title') return false;
-    try { G.animals.store(); G.state.px = +G.player.pos.x.toFixed(2); G.state.pz = +G.player.pos.z.toFixed(2); localStorage.setItem(SAVE_KEY, JSON.stringify(G.state)); return true; } catch (e) { return false; }
+    try { localStorage.setItem(SAVE_KEY, this.snapshot()); return true; } catch (e) { return false; }
+  }
+  /** A copy-and-paste save code (works even where the browser refuses to store anything). */
+  exportCode() { return 'MLF1.' + btoa(unescape(encodeURIComponent(this.snapshot()))); }
+  importCode(text) {
+    try {
+      let raw = String(text).trim();
+      if (raw.startsWith('MLF1.')) raw = decodeURIComponent(escape(atob(raw.slice(5).replace(/\s+/g, ''))));
+      const s = this.adopt(JSON.parse(raw)); if (!s) return false;
+      this.begin(s);
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* storage unavailable */ }
+      return true;
+    } catch (e) { return false; }
   }
   wipe() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
 

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
+import { prefs, setPref } from './prefs.js';
 import { t, fmtNum, fmtSecs, itemName, seedsName, animalName, signature, lang, setLang, LANGS, LANG_IDS } from './i18n.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -17,6 +18,7 @@ const ICON = {
   drop: '<svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.6 6.5 8 6.5 11.7a6.5 6.5 0 01-13 0C5.5 10.5 8.4 7.1 12 2.5z" fill="#4ab3f4" stroke="#2587cf" stroke-width="1.6"/><path d="M9 14.5a3 3 0 002.4 3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
   check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'stroke-width="3.2"'),
+  gear: svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/>'),
   sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffc93c"/><g stroke="#ffc93c" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></g></svg>',
   moon: '<svg viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 019.4 4.5a8 8 0 1010.1 10.1z" fill="#b9c8ff"/></svg>',
   rain: '<svg viewBox="0 0 24 24"><path d="M7 15.5a4.2 4.2 0 01.6-8.4 5.4 5.4 0 0110.3 1.4 3.6 3.6 0 01-.6 7z" fill="#9db7cf"/><g stroke="#4ab3f4" stroke-width="2.2" stroke-linecap="round"><path d="M8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/></g></svg>',
@@ -82,7 +84,12 @@ export class UI {
     $('#b-help').addEventListener('click', () => { G.audio.play('click'); this.openHelp(); });
     $('#b-menu').addEventListener('click', () => { G.audio.play('click'); this.openMenu(); });
     this.el.modal.addEventListener('click', (e) => this.modalClick(e));
-    this.el.title.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'lang') { G.audio.init(); G.audio.play('click'); setLang(b.dataset.id); } else if (this.onTitle) this.onTitle(b.dataset.act); });
+    this.el.modal.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.vol; if (k) { G.audio.init(); G.audio.setVolume(k, +e.target.value / 100); } });
+    this.el.modal.addEventListener('change', (e) => {
+      if (e.target.dataset && e.target.dataset.vol) G.audio.play('coin');
+      if (e.target.id === 'save-file' && e.target.files && e.target.files[0]) { const fr = new FileReader(); fr.onload = () => this.importSave(String(fr.result)); fr.readAsText(e.target.files[0]); }
+    });
+    this.el.title.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'lang') { G.audio.init(); G.audio.play('click'); setLang(b.dataset.id); } else if (b.dataset.act === 'settings') { G.audio.init(); G.audio.play('click'); this.openSettings(); } else if (this.onTitle) this.onTitle(b.dataset.act); });
     this.el.banner.addEventListener('animationend', () => this.el.banner.classList.remove('show'));
     // HUD buttons must never take keyboard focus (Space / Enter belong to the game)
     this.el.hud.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
@@ -301,18 +308,60 @@ export class UI {
   langButtons() { return `<div class="seg">${LANG_IDS.map((id) => `<button class="${lang() === id ? 'on' : ''}" data-act="lang" data-id="${id}">${LANGS[id].name}</button>`).join('')}</div>`; }
   openMenu() {
     if (G.mode === 'title') return;
-    G.mode = 'menu'; const a = G.audio, s = G.state;
+    G.mode = 'menu'; const s = G.state;
     this.sheet('menu', t('menu.title'), `
       <div class="menu">
         <button class="btn big" data-act="close">${t('menu.back')}</button>
         <button class="btn big alt" data-act="help">${t('menu.how')}</button>
-        <div class="two"><button class="btn alt" data-act="sfx">${t('menu.sound', { on: a.sfxOn })}</button><button class="btn alt" data-act="music">${t('menu.music', { on: a.musicOn })}</button></div>
-        <div class="opt"><span>${t('menu.language')}</span>${this.langButtons()}</div>
+        <button class="btn big alt" data-act="settings">${t('menu.settings')}</button>
         <button class="btn big alt" data-act="save">${t('menu.save')}</button>
         <button class="btn big red" data-act="newfarm">${t('menu.new')}</button>
         <p class="stats">${t('menu.stats', { day: s.day, level: s.level, harvested: fmtNum(s.stats.harvested), earned: fmtNum(s.stats.earned) })}</p>
         <p class="sig">${esc(TITLE)} — ${t('sig.by')} <b>${esc(signature())}</b></p>
       </div>`, 'narrow');
+  }
+  openSettings() {
+    if (G.mode !== 'title') G.mode = 'menu';
+    const a = G.audio, seg = (act, cur, opts) => `<div class="seg">${opts.map(([id, label]) => `<button class="${cur === id ? 'on' : ''}" data-act="${act}" data-id="${id}">${label}</button>`).join('')}</div>`;
+    const onoff = [['1', t('set.on')], ['0', t('set.off')]];
+    const vol = (kind, on) => `<div class="opt"><span>${t('set.' + kind)}</span><div class="vol">${seg(kind, on ? '1' : '0', onoff)}<input type="range" min="0" max="100" step="5" value="${Math.round(prefs[kind + 'Vol'] * 100)}" data-vol="${kind}" aria-label="${esc(t('set.' + kind))}"></div></div>`;
+    this.sheet('settings', t('set.title'), `
+      <div class="menu settings">
+        <div class="opt"><span>${t('menu.language')}</span>${this.langButtons()}</div>
+        ${vol('sfx', a.sfxOn)}${vol('music', a.musicOn)}
+        <div class="opt"><span>${t('set.graphics')}</span>${seg('quality', prefs.quality, ['auto', 'high', 'medium', 'low'].map((q) => [q, t('set.q.' + q)]))}</div>
+        <p class="hint">${t('set.graphicsHint')}</p>
+        <div class="opt"><span>${t('set.shake')}</span>${seg('shake', prefs.shake ? '1' : '0', onoff)}</div>
+        <button class="btn big alt" data-act="data">${t('set.export')}</button>
+        <button class="btn big" data-act="${G.mode === 'title' ? 'close' : 'menu'}">${t('data.back')}</button>
+      </div>`, 'narrow');
+  }
+  openData() {
+    if (G.mode !== 'title') G.mode = 'menu';
+    this.sheet('data', t('data.title'), `
+      <div class="menu data">
+        <p class="hint">${t('data.codeLead')}</p>
+        <textarea id="save-out" readonly spellcheck="false">${esc(G.game.exportCode())}</textarea>
+        <div class="two"><button class="btn alt" data-act="copy">${t('data.copy')}</button><button class="btn alt" data-act="download">${t('data.download')}</button></div>
+        <div class="rule"></div>
+        <p class="hint">${t('data.loadLead')}</p>
+        <textarea id="save-in" spellcheck="false" autocomplete="off"></textarea>
+        <div class="two"><button class="btn gold" data-act="import">${t('data.load')}</button><label class="btn alt file">${t('data.file')}<input type="file" id="save-file" accept=".txt,.json,text/plain,application/json"></label></div>
+        <button class="btn big" data-act="settings">${t('data.back')}</button>
+      </div>`, 'narrow');
+  }
+  importSave(text) {
+    if (!G.game.importCode(text)) { this.toastOver(t('data.bad'), 'bad'); G.audio.play('error'); return; }
+    G.audio.play('order');
+    this.modal = null; this.el.modal.className = 'hidden'; this.el.modal.innerHTML = '';
+    if (G.mode === 'title') this.showTitle(true); else { G.mode = 'play'; G.controls.reset(); }
+    this.toast(t('data.loaded'), 'good', 4);
+  }
+  /** A short message shown inside the open sheet (toasts sit behind modals). */
+  toastOver(msg, kind = 'info') {
+    const sheet = $('.sh-body', this.el.modal); if (!sheet) return;
+    let n = $('.over', sheet); if (!n) { n = document.createElement('div'); sheet.prepend(n); }
+    n.className = `over ${kind}`; n.textContent = msg; clearTimeout(this.overT); this.overT = setTimeout(() => n.remove(), 3200);
   }
   openHelp() {
     if (G.mode !== 'title') G.mode = 'menu';
@@ -343,6 +392,7 @@ export class UI {
     if (title) this.showTitle(this.titleHasSave);
     this.refresh(true);
     if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
+    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData();
   }
   modalClick(e) {
     if (e.target === this.el.modal) { if (this.modal !== 'credits') this.closeModal(); return; }
@@ -358,8 +408,28 @@ export class UI {
       case 'up': game.buyUpgrade(id); if (id === 'statue' && G.state.statue) { this.closeModal(); return; } break;
       case 'order': game.deliverOrder(+id); break;
       case 'help': a.play('click'); this.openHelp(); return;
-      case 'sfx': a.setSfx(!a.sfxOn); this.soundIcon(); a.play('click'); this.openMenu(); return;
-      case 'music': a.setMusic(!a.musicOn); this.soundIcon(); a.play('click'); this.openMenu(); return;
+      case 'menu': a.play('click'); this.openMenu(); return;
+      case 'settings': a.play('click'); this.openSettings(); return;
+      case 'data': a.play('click'); this.openData(); return;
+      case 'sfx': a.init(); a.setSfx(id === '1'); this.soundIcon(); a.play('click'); this.openSettings(); return;
+      case 'music': a.init(); a.setMusic(id === '1'); this.soundIcon(); a.play('click'); this.openSettings(); return;
+      case 'quality': G.setQuality(id); a.play('click'); this.openSettings(); return;
+      case 'shake': setPref('shake', id === '1'); a.play('click'); this.openSettings(); return;
+      case 'copy': {
+        const ta = $('#save-out', this.el.modal); ta.focus(); ta.select();
+        const done = () => { b.textContent = t('data.copied'); a.play('click'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, () => { try { document.execCommand('copy'); done(); } catch (err) { /* select-only fallback */ } });
+        else { try { document.execCommand('copy'); done(); } catch (err) { /* select-only fallback */ } }
+        return;
+      }
+      case 'download': {
+        try {
+          const url = URL.createObjectURL(new Blob([$('#save-out', this.el.modal).value], { type: 'text/plain' })), link = document.createElement('a');
+          link.href = url; link.download = `meadowlark-farm-day-${G.state.day}.txt`; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+        } catch (err) { /* downloads can be blocked in embedded frames */ }
+        a.play('click'); return;
+      }
+      case 'import': this.importSave($('#save-in', this.el.modal).value); return;
       case 'save': this.toast(t(game.save() ? 'menu.saved' : 'menu.noSave'), game.hasSave() ? 'good' : 'info', 3.5); a.play('click'); this.closeModal(); return;
       case 'newfarm': b.dataset.act = 'newfarm2'; b.textContent = t('menu.newConfirm'); a.play('error'); return;
       case 'lang': a.play('click'); setLang(id); return;
@@ -374,7 +444,7 @@ export class UI {
     const el = this.el.title; el.className = ''; this.titleHasSave = hasSave;
     this.root.classList.add('titlemode');
     el.innerHTML = `
-      <div class="t-lang">${this.langButtons()}</div>
+      <div class="t-lang">${this.langButtons()}<button class="rbtn" data-act="settings" title="${esc(t('menu.settings'))}">${ICON.gear}</button></div>
       <div class="t-wrap">
         <div class="logo"><span class="l1">Meadowlark</span><span class="l2">${this.img('sunflower')}Farm</span></div>
         <p class="tag">${t('title.tag')}</p>

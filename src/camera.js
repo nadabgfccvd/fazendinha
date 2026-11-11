@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { groundHeight } from './terrain.js';
 import { ISLAND } from './config.js';
 import { G, clamp, damp } from './utils.js';
+import { prefs } from './prefs.js';
 
 export class CamRig {
   constructor(camera) {
@@ -44,7 +45,7 @@ export class CamRig {
     const c = this.camera, cp = Math.cos(this.pitch);
     let x = this.target.x + Math.sin(this.yaw) * cp * this.dist, y = this.target.y + Math.sin(this.pitch) * this.dist, z = this.target.z + Math.cos(this.yaw) * cp * this.dist;
     y = Math.max(y, groundHeight(x, z) + 1.1, ISLAND.water + 0.9);
-    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt * 2.4); const s = this.shake * this.shake * 0.5; x += (Math.random() - 0.5) * s; y += (Math.random() - 0.5) * s; }
+    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt * 2.4); const s = prefs.shake ? this.shake * this.shake * 0.5 : 0; x += (Math.random() - 0.5) * s; y += (Math.random() - 0.5) * s; }
     c.position.set(x, y, z);
     c.lookAt(this.target);
   }

@@ -157,6 +157,13 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
 .seg { display: inline-flex; background: #f1e3bf; border-radius: .8em; padding: .18em; gap: .15em; }
 .seg button { padding: .32em .9em; border-radius: .65em; font-weight: 600 !important; color: var(--ink2) !important; transition: all .12s; }
 .seg button:hover { background: #f7ecd0; } .seg button.on { background: var(--ink); color: #fff8e6 !important; }
+.menu .hint { margin: -.2em .2em 0; font-size: .82em; color: var(--ink2); font-weight: 400; }
+.menu .rule { height: .16em; background: var(--line); border-radius: 1em; margin: .35em 10%; }
+.vol { display: flex; align-items: center; gap: .6em; } .vol input { width: 7.5em; accent-color: var(--green-d); cursor: pointer; }
+.data textarea { width: 100%; height: 5.2em; resize: none; border: .14em solid var(--line); border-radius: .8em; padding: .5em .7em; font: 500 .74em/1.35 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; color: var(--ink2); background: #fff; word-break: break-all; -webkit-user-select: text; user-select: text; pointer-events: auto; }
+.data textarea:focus { outline: .14em solid var(--gold); }
+.btn.file { position: relative; overflow: hidden; display: grid; place-items: center; cursor: pointer; } .btn.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.over { margin: 0 0 .7em; padding: .5em .9em; border-radius: .8em; font-weight: 500; text-align: center; background: #e9f3ff; color: #2c5f8f; animation: fadein .2s; } .over.bad { background: #fde3dc; color: var(--red-d); } .over.good { background: #e2f4d2; color: #3f8f2c; }
 .menu .stats { margin: .5em 0 0; text-align: center; font-size: .86em; color: var(--ink2); } .menu .sig { margin: 0; text-align: center; font-size: .86em; color: var(--ink2); }
 .help { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: .6em; margin-bottom: 1em; }
 .help > div { background: #fff; border-radius: 1em; padding: .6em .85em .7em; box-shadow: inset 0 -.16em 0 rgba(91, 58, 30, .07); }
@@ -181,7 +188,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
 .t-btns .btn.alt { min-width: 11em; }
 .t-sig { position: absolute; left: 0; right: 0; bottom: 1.3em; text-align: center; color: #fff; font-size: 1.05em; font-weight: 400; text-shadow: 0 .08em .3em rgba(20, 40, 60, .8); animation: fadein 1.2s .8s both; }
 .t-sig b { font-weight: 600; }
-.t-lang { position: absolute; top: 1em; right: 1em; animation: fadein 1.2s .4s both; } .t-lang .seg { background: rgba(255, 248, 230, .92); box-shadow: 0 .2em 0 rgba(20, 40, 60, .25); }
+.t-lang { position: absolute; top: 1em; right: 1em; display: flex; align-items: center; gap: .6em; animation: fadein 1.2s .4s both; } .t-lang .seg { background: rgba(255, 248, 230, .92); box-shadow: 0 .2em 0 rgba(20, 40, 60, .25); }
 
 @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes toastin { from { opacity: 0; transform: translateY(-.7em) scale(.9); } to { opacity: 1; transform: none; } }
