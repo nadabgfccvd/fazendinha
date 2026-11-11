@@ -194,6 +194,12 @@ export class AudioSys {
     let surf = 0.012;
     if (G.player && G.mode !== 'title') surf = 0.006 + clamp((islandSDF(G.player.pos.x, G.player.pos.z) + 14) / 14) * 0.07;
     this.surfG.gain.setTargetAtTime(surf * (0.65 + 0.35 * Math.sin(t * 0.75)), t, 0.4);
+    // birdsong on dry spring and summer days: a few quick rising notes now and then
+    if (G.sky && G.sky.day > 0.7 && rain < 0.2 && !(G.snowF > 0.2) && (G.season === 'spring' || G.season === 'summer') && G.mode !== 'title' && t > (this.nextBird || 0)) {
+      this.nextBird = t + 2 + Math.random() * 6;
+      const f = 2300 + Math.random() * 1500, n = 2 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) this.tone(f * (1 + i * 0.06), 0.08, { to: f * (1.22 + Math.random() * 0.2), vol: 0.022, delay: i * 0.12, attack: 0.01 });
+    }
     const night = G.sky ? G.sky.night * (1 - rain) : 0;
     this.cricketG.gain.setTargetAtTime(night * 0.006 * (Math.sin(t * 2.1) > -0.2 ? 1 : 0), t, 0.05);
   }

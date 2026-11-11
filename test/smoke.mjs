@@ -191,6 +191,17 @@ await check('fairs change prices for one day and are announced in the market', (
   s.day = day;
   return (autumn[0] === 293 && autumn[1] === 92 && autumn[2] === 4 && paid === 586 && shown && spring[0] === 225 && spring[1] === 2 && spring[2] === 30 && plain[0] === 225 && plain[1] === 4 && hidden) || { autumn, paid, shown, spring, plain, hidden };
 });
+await check('the forecast comes true, and Biscuit finds one thing a day', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game, out = [];
+  s.day = 20; s.time = 10 / 24; game.setSeason('autumn', true); s.forecast = 'rain'; s.rain = null;
+  game.newDay(); out.push(s.rain && s.rain.kind === 'rain', s.forecast === null || typeof s.forecast === 'string');
+  s.forecast = null; game.newDay(); out.push(s.rain === null);
+  s.dogDay = 0; const coins = s.coins, seeds = Object.values(s.seeds).reduce((a, b) => a + b, 0);
+  game.dogGift({ x: 0, y: 1, z: 0 }); const got = s.coins > coins || Object.values(s.seeds).reduce((a, b) => a + b, 0) > seeds;
+  const c2 = s.coins, s2 = Object.values(s.seeds).reduce((a, b) => a + b, 0); game.dogGift({ x: 0, y: 1, z: 0 });
+  out.push(got, s.coins === c2 && Object.values(s.seeds).reduce((a, b) => a + b, 0) === s2);
+  return out.every(Boolean) || out;
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

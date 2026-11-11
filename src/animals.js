@@ -42,9 +42,9 @@ export class Animals {
     const proxy = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.0, 1.2)); proxy.position.y = 0.5; proxy.visible = false; d.root.add(proxy);
     this.dog = { m: d, yaw: 0, path: null, pathT: 0, follow: false, idleT: 0, hop: 0, phase: 0, speed: 0, sit: 0 };
     const it = {
-      id: 'dog', kind: 'dog', label: () => t('it.dog'), hint: () => t('it.dog.hint'), verb: () => t('it.dog.verb'),
+      id: 'dog', kind: 'dog', label: () => t('it.dog'), hint: () => t(G.state.dogDay === G.state.day ? 'it.dog.hint' : 'it.dog.sniff'), verb: () => t('it.dog.verb'),
       pos: d.root.position, reach: 1.9, stand: (px, pz) => around(d.root.position.x, d.root.position.z, 1.1, px, pz), proxy, ringR: 0.6,
-      act: () => G.player.startAction('pet', d.root.position, () => { this.dog.hop = 0.5; G.fx.hearts(d.root.position.x, 1.0, d.root.position.z, 4); G.audio.play('bark'); G.game.emit('petdog'); }),
+      act: () => G.player.startAction('pet', d.root.position, () => { this.dog.hop = 0.5; G.fx.hearts(d.root.position.x, 1.0, d.root.position.z, 4); G.audio.play('bark'); G.game.emit('petdog'); G.game.dogGift({ x: d.root.position.x, y: 0.9, z: d.root.position.z }); }),
     };
     proxy.userData.it = it; G.interactables.push(it);
   }

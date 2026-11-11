@@ -40,10 +40,17 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
 - **Brazilian Portuguese**, complete, next to English. Picked from the browser, switchable at any
   time without reloading; the 3D signs, numbers and the clock follow the language.
 
+### Small pleasures
+- Each morning a line about yesterday and **tomorrow's weather**.
+- **Biscuit** digs up coins or seeds the first time you pet him each day.
+- Birdsong on dry spring and summer days.
+
 ### Quality of life
 - A four-card welcome instead of the full guide on first launch.
 - The HUD fits phones: folding backpack, compact clock.
 - The title screen shows the farm and day of the save you are about to continue.
+- Interface size setting, optional frame-rate counter, and a message (instead of a frozen picture) if
+  the browser takes the graphics context away.
 
 ### Engineering
 - Save format 2 (finished goals by id); version 1 saves load and are migrated.

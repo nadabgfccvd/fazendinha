@@ -30,7 +30,7 @@ export class Photo {
       <div class="ph-row">${this.seg('season', o.season, SEASONS.map((s) => [s, t('season.' + s)]))}${this.seg('weather', o.weather, ['clear', 'rain', 'snow'].map((w) => [w, t('photo.w.' + w)]))}</div>
       <div class="ph-row">${this.seg('filter', o.filter, Object.keys(FILTERS).map((f) => [f, t('photo.f.' + f)]))}${this.seg('farmer', o.farmer ? '1' : '0', [['1', t('photo.farmer')], ['0', '—']])}</div>
       <div class="ph-row"><button class="btn gold" data-act="take">${t('photo.take')}</button><button class="btn alt" data-act="exit">${t('photo.exit')}</button></div>
-      <p class="ph-hint">${t('photo.hint')}</p>`;
+      <p class="ph-hint">${t('photo.hint')}</p>${this.last ? `<div class="ph-last"><img src="${this.last}" alt=""><span>${t('photo.last')}</span></div>` : ''}`;
   }
 
   enter() {
@@ -39,7 +39,7 @@ export class Photo {
     this.on = true; G.mode = 'photo'; G.controls.reset();
     this.keep = { time: s.time, rainF: G.rainF || 0, snowF: G.snowF || 0, fov: G.camera.fov, yaw: cam.tYaw, pitch: cam.tPitch, dist: cam.tDist, hud: G.ui.hudOff };
     this.o = { hour: +(s.time * 24).toFixed(1), fov: Math.round(G.camera.fov), season: G.season, weather: this.keep.snowF > 0.5 ? 'snow' : this.keep.rainF > 0.5 ? 'rain' : 'clear', filter: 'none', farmer: true };
-    this.time = s.time; cam.free = true;
+    this.time = s.time; cam.free = true; this.last = '';
     G.ui.root.classList.add('photomode'); this.el.className = ''; this.build(); G.audio.play('whoosh');
   }
   exit() {
@@ -82,7 +82,7 @@ export class Photo {
       c.drawImage(this.canvas, 0, 0); url = out.toDataURL('image/png');
       const a = document.createElement('a'); a.href = url; a.download = `meadowlark-farm-day-${G.state.day}.png`; document.body.appendChild(a); a.click(); a.remove();
     } catch (err) { /* downloads can be blocked in embedded frames */ }
-    this.last = url;
+    this.last = url; this.build();
     G.audio.play('pop'); G.ui.fade(true); setTimeout(() => G.ui.fade(false), 90);
     G.ui.toast(t('photo.saved'), 'good', 3);
     return url;

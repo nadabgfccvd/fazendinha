@@ -26,6 +26,7 @@ export class Game {
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
       shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [], look: { ...DEFAULT_LOOK }, farm: '',
+      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 },
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -258,6 +259,18 @@ export class Game {
     }
   }
 
+  /** Biscuit digs something up the first time he is petted each day. */
+  dogGift(pos) {
+    const s = G.state; if (s.dogDay === s.day) return;
+    s.dogDay = s.day;
+    if (Math.random() < 0.6) { const n = 8 + s.level * 4 + Math.floor(Math.random() * 12); this.addCoins(n, pos); G.audio.play('coin'); G.ui.toast(t('dog.coins', { n }), 'good', 4); }
+    else {
+      const open = CROP_IDS.filter((id) => CROPS[id].level <= s.level), id = pick(open), n = 2 + Math.floor(Math.random() * 3);
+      s.seeds[id] += n; G.audio.play('pop'); G.ui.toast(t('dog.seeds', { n, name: t('seeds.' + id) }), 'good', 4); G.ui.dirty = true;
+    }
+    G.fx.dirt(pos.x, 0.1, pos.z, 12);
+  }
+
   // ── workshops ──────────────────────────────────────────────────────────────
   shopSlots() { return SHOP_SLOTS + G.state.slots; }
   shopOpen(id) { return G.state.level >= WORKSHOPS[id].level; }
@@ -325,8 +338,14 @@ export class Game {
   }
   newDay() {
     const s = G.state; s.day++;
-    const season = seasonOf(s.day), kind = s.day === 2 ? 'rain' : rollWeather(season, Math.random());
+    // today's weather was forecast yesterday; roll tomorrow's now
+    const season = seasonOf(s.day), kind = s.day === 2 ? 'rain' : s.forecast !== undefined ? s.forecast : rollWeather(season, Math.random());
+    s.forecast = s.day + 1 === 2 ? 'rain' : rollWeather(seasonOf(s.day + 1), Math.random());
     s.rain = kind ? { kind, at: rand(0.36, 0.6), left: rand(40, 62), on: false, done: false } : null;
+    // a line about yesterday, and what tomorrow will bring
+    const st = s.stats, m = s.mark || { earned: 0, harvest: 0, order: 0 }, did = { coins: (st.earned || 0) - m.earned, harvest: (st.harvest || 0) - m.harvest, orders: (st.order || 0) - m.order };
+    s.mark = { earned: st.earned || 0, harvest: st.harvest || 0, order: st.order || 0 };
+    G.ui.toast(`${did.coins > 0 || did.harvest > 0 ? t('day.yesterday', { coins: fmtNum(did.coins), harvest: fmtNum(did.harvest) }) + '<br>' : ''}${t('day.tomorrow', { wx: t('wx.' + (s.forecast || 'clear')) })}`, 'info', 6.5);
     if (season !== G.season) {   // a new season: the island changes its clothes
       this.setSeason(season, this.sleeping);
       G.ui.banner(t('season.arrived.' + season), t('season.sub.' + season)); G.audio.play('quest', 0.2);
