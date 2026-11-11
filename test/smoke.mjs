@@ -154,6 +154,18 @@ await check('photo mode: change hour, season and weather, take a picture, and ev
   const after = G.mode === 'play' && G.season === 'summer' && G.snowF === 0 && G.camera.fov === before.fov && s.time === before.time && s.coins === before.coins && !G.cam.free;
   return (inMode && during && gotPng && after) || { inMode, during, gotPng, after };
 });
+await check('farm name and farmer look: applied, sanitised, saved, and tools survive the change', () => {
+  const F = window.__farm, G = F.G, s = G.state, p = G.player;
+  const pos = p.pos, toolsBefore = Object.keys(p.tools).length;
+  G.game.setLook('hair', 2); G.game.setLook('style', 2); G.game.setLook('hat', 2); G.game.setLook('skin', 99);   // out-of-range values are clamped
+  G.game.setFarm('  <b>Sunny Acres</b> and a very long tail  ');
+  const sameRoot = p.pos === pos && p.root.position === pos, tools = Object.values(p.tools).every((m) => m.parent === p.h.hand) && Object.keys(p.tools).length === toolsBefore;
+  const name = s.farm, shown = G.game.farmName();
+  const back = G.game.adopt(JSON.parse(G.game.snapshot()));
+  G.ui.openLook(false); const sheet = document.querySelectorAll('#modal .sw').length; G.ui.closeModal();
+  G.game.setFarm(''); const def = G.game.farmName();
+  return (sameRoot && tools && name === 'bSunny Acres/b a' && shown === 'bSunny Acres/b a Farm' && back.look.hair === 2 && back.farm === name && sheet === 22 && def === 'Meadowlark Farm' && G.mode === 'play') || { sameRoot, tools, name, shown, sheet, def, mode: G.mode };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

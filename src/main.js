@@ -69,8 +69,9 @@ async function boot() {
 
   const startPlay = () => {
     ui.hideTitle(); G.mode = 'play'; G.cam.enterPlay(); G.audio.play('whoosh'); ui.dirty = true;
-    if (!G.state.help) setTimeout(() => { if (G.mode === 'play' && !ui.modal && !G.state.help) ui.openHelp(true); }, 1500);
-    else ui.banner(t('hud.day', { n: G.state.day }), t('banner.welcome'));
+    // a brand-new farm starts with naming it and dressing the farmer; the welcome follows
+    if (!G.state.help) setTimeout(() => { if (G.mode === 'play' && !ui.modal && !G.state.help) ui.openLook(true); }, 1300);
+    else ui.banner(t('hud.day', { n: G.state.day }), t('banner.welcome', { farm: game.farmName() }));
   };
   ui.onTitle = (act) => {
     G.audio.init();

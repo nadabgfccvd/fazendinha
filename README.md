@@ -31,6 +31,7 @@ top-left corner all the way to the **Golden Meadowlark**.
 - Fishing at the dock and the pond: 11 species that depend on the hour, the season and the weather, with a hold-and-release reeling mini-game
 - Three workshops — the windmill, the farmhouse kitchen and the barn — with 12 recipes: flour, bread, carrot cake, cheese, jam, pumpkin pie …
 - Levels and unlocks, sprinklers, three watering cans, swift boots
+- Name your farm and dress your farmer (skin, hair, hairstyle, hat, shirt, overalls) — the name goes on a sign by the field
 - An almanac that records everything you have grown, made and caught, and 18 achievements
 - A goal pointer: a golden arrow shows where the current goal wants you to go
 - Four seasons that repaint the whole island — blossom in spring, gold and red leaves in autumn, snow and a frozen pond in winter — and give every crop a favourite time of year

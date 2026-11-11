@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, GOODS, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS } from './config.js';
+import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, GOODS, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -106,9 +106,10 @@ export class UI {
     $('#b-help').addEventListener('click', () => { G.audio.play('click'); this.openHelp(); });
     $('#b-menu').addEventListener('click', () => { G.audio.play('click'); this.openMenu(); });
     this.el.modal.addEventListener('click', (e) => this.modalClick(e));
-    this.el.modal.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.vol; if (k) { G.audio.init(); G.audio.setVolume(k, +e.target.value / 100); } });
+    this.el.modal.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.vol; if (k) { G.audio.init(); G.audio.setVolume(k, +e.target.value / 100); } if (e.target.id === 'farm-name') G.game.setFarm(e.target.value); });
     this.el.modal.addEventListener('change', (e) => {
       if (e.target.dataset && e.target.dataset.vol) G.audio.play('coin');
+      if (e.target.id === 'farm-name') G.game.setFarm(e.target.value);
       if (e.target.id === 'save-file' && e.target.files && e.target.files[0]) { const fr = new FileReader(); fr.onload = () => this.importSave(String(fr.result)); fr.readAsText(e.target.files[0]); }
     });
     this.el.title.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'lang') { G.audio.init(); G.audio.play('click'); setLang(b.dataset.id); } else if (b.dataset.act === 'settings') { G.audio.init(); G.audio.play('click'); this.openSettings(); } else if (this.onTitle) this.onTitle(b.dataset.act); });
@@ -250,6 +251,7 @@ export class UI {
   update(dt) {
     if (this.dirty) this.refresh();
     if (this.modal === 'market' && this.tab === 'orders' && this.swapShown > 0 && Math.ceil(G.state.swapT || 0) !== this.swapShown) this.renderMarket();   // count the swap wait down
+    if (this.modal === 'look') G.player.root.rotation.y = G.cam.yaw + 0.25 + Math.sin(performance.now() / 1500) * 0.95;   // show the farmer from both sides
     if (this.modal === 'shop') { this.shopT = (this.shopT || 0) - dt; if (this.shopT <= 0) { this.shopT = 0.25; this.tickShop(); } }
     this.clockT -= dt; if (this.clockT <= 0 && G.state) { this.clockT = 0.5; this.clock(); }
     for (let i = this.floats.length - 1; i >= 0; i--) {
@@ -301,6 +303,11 @@ export class UI {
     G.audio.play('click'); this.dirty = true;
     if (was === 'help' && G.state && !G.state.help) { G.state.help = true; if (G.mode === 'play') this.toast(t('toast.follow'), 'info', 5); }
     if (was === 'credits') G.cam.focus = null;
+    if (was === 'look') {
+      const cam = G.cam; cam.focus = null; if (this.lookCam) { cam.tDist = this.lookCam.dist; cam.tPitch = this.lookCam.pitch; } this.lookCam = null;
+      G.game.save();
+      if (this.lookFirst) { this.lookFirst = false; G.mode = 'menu'; setTimeout(() => this.openHelp(true), 220); }
+    }
     G.controls.reset();
   }
   openMarket(tab) {
@@ -359,6 +366,31 @@ export class UI {
     this.sheet('market', `${t('market.title')} <span class="purse">${coin(s.coins)}</span>`, `<div class="tabs">${tabs}</div><div class="tab-body">${body}</div>`, 'market');
   }
   langButtons() { return `<div class="seg">${LANG_IDS.map((id) => `<button class="${lang() === id ? 'on' : ''}" data-act="lang" data-id="${id}">${LANGS[id].name}</button>`).join('')}</div>`; }
+  // ── the farm's name and the farmer's look ──────────────────────────────────
+  openLook(first = false) {
+    const s = G.state, cam = G.cam, p = G.player;
+    G.mode = 'menu';
+    if (!this.lookCam) this.lookCam = { dist: cam.tDist, pitch: cam.tPitch };
+    // a close-up with the farmer on the left and this panel on the right
+    const b = cam.basis(), wide = innerWidth > innerHeight * 1.1;
+    cam.focus = { x: p.pos.x + b.rx * (wide ? 1.35 : 0), y: p.pos.y + (wide ? 1.05 : 0.2), z: p.pos.z + b.rz * (wide ? 1.35 : 0) }; cam.tDist = wide ? 7 : 9.5; cam.tPitch = 0.34;
+    const sw = (key) => `<div class="swatches">${LOOKS[key].map((col, i) => `<button class="sw ${s.look[key] === i ? 'on' : ''}" data-act="look" data-id="${key}" data-n="${i}" style="--c:#${col.toString(16).padStart(6, '0')}" aria-label="${i + 1}"></button>`).join('')}</div>`;
+    const seg = (key) => `<div class="seg">${LOOKS[key].map((v, i) => `<button class="${s.look[key] === i ? 'on' : ''}" data-act="look" data-id="${key}" data-n="${i}">${t(`look.${key}.${v}`)}</button>`).join('')}</div>`;
+    this.lookFirst = first;
+    this.sheet('look', t(first ? 'look.titleNew' : 'look.title'), `
+      <div class="menu look">
+        <label class="opt"><span>${t('look.farm')}</span><input type="text" id="farm-name" maxlength="${FARM_NAME_MAX}" value="${esc(s.farm)}" placeholder="Meadowlark" autocomplete="off" spellcheck="false"></label>
+        <div class="opt"><span>${t('look.skin')}</span>${sw('skin')}</div>
+        <div class="opt"><span>${t('look.hair')}</span>${sw('hair')}</div>
+        <div class="opt"><span>${t('look.style')}</span>${seg('style')}</div>
+        <div class="opt"><span>${t('look.hat')}</span>${seg('hat')}</div>
+        <div class="opt"><span>${t('look.shirt')}</span>${sw('shirt')}</div>
+        <div class="opt"><span>${t('look.pants')}</span>${sw('pants')}</div>
+        <button class="btn big" data-act="close">${t(first ? 'look.start' : 'look.done')}</button>
+      </div>`, 'narrow side');
+    this.el.modal.classList.add('clear');
+  }
+
   // ── almanac ────────────────────────────────────────────────────────────────
   openBook(tab) {
     if (G.mode === 'title') return;
@@ -436,6 +468,7 @@ export class UI {
         <div class="two"><button class="btn alt" data-act="book">${t('menu.book')}</button><button class="btn alt" data-act="settings">${t('menu.settings')}</button></div>
         <div class="two"><button class="btn alt" data-act="photo">${t('menu.photo')}</button><button class="btn alt" data-act="save">${t('menu.save')}</button></div>
         <button class="btn big red" data-act="newfarm">${t('menu.new')}</button>
+        <p class="farmname">${esc(G.game.farmName())}</p>
         <p class="stats">${t('menu.stats', { season: t('season.' + G.season), year: yearOf(s.day), day: s.day, level: s.level, harvested: fmtNum(s.stats.harvested), earned: fmtNum(s.stats.earned) })}</p>
         <p class="sig">${esc(TITLE)} — ${t('sig.by')} <b>${esc(signature())}</b></p>
       </div>`, 'narrow');
@@ -453,6 +486,7 @@ export class UI {
         <p class="hint">${t('set.graphicsHint')}</p>
         <div class="opt"><span>${t('set.shake')}</span>${seg('shake', prefs.shake ? '1' : '0', onoff)}</div>
         <div class="opt"><span>${t('set.hints')}</span>${seg('hints', prefs.hints ? '1' : '0', onoff)}</div>
+        ${G.mode === 'title' ? '' : `<button class="btn big alt" data-act="lookopen">${t('set.look')}</button>`}
         <button class="btn big alt" data-act="data">${t('set.export')}</button>
         <button class="btn big" data-act="${G.mode === 'title' ? 'close' : 'menu'}">${t('data.back')}</button>
       </div>`, 'narrow');
@@ -516,7 +550,7 @@ export class UI {
     if (title) this.showTitle(this.titleHasSave);
     this.refresh(true);
     if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(this.helpBrief); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
-    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook();
+    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook(); else if (modal === 'look') this.openLook(this.lookFirst);
   }
   modalClick(e) {
     if (e.target === this.el.modal) { if (this.modal !== 'credits') this.closeModal(); return; }
@@ -533,6 +567,8 @@ export class UI {
       case 'order': game.deliverOrder(+id); break;
       case 'swap': game.swapOrder(+id); break;
       case 'photo': this.closeModal(); G.photo.enter(); return;
+      case 'look': game.setLook(id, +b.dataset.n); a.play('tab'); this.openLook(this.lookFirst); return;
+      case 'lookopen': a.play('click'); this.openLook(false); return;
       case 'booktab': this.bookTab = id; a.play('tab'); this.renderBook(); return;
       case 'book': a.play('click'); this.openBook(); return;
       case 'make': game.make(id); this.renderShop(); return;
@@ -581,7 +617,7 @@ export class UI {
         <div class="logo"><span class="l1">Meadowlark</span><span class="l2">${this.img('sunflower')}Farm</span></div>
         <p class="tag">${t('title.tag')}</p>
         <div class="t-btns">
-          ${hasSave ? `<button class="btn huge" data-act="play">${t('title.continue')}</button><button class="btn big alt" data-act="new">${t('title.new')}</button>` : `<button class="btn huge" data-act="play">${t('title.play')}</button>`}
+          ${hasSave ? `<button class="btn huge" data-act="play">${t('title.continue')}<small>${esc(t('title.saved', { farm: G.game.farmName(), day: G.state.day }))}</small></button><button class="btn big alt" data-act="new">${t('title.new')}</button>` : `<button class="btn huge" data-act="play">${t('title.play')}</button>`}
           <button class="btn big alt" data-act="how">${t('title.how')}</button>
         </div>
       </div>

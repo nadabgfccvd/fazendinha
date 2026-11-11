@@ -1,6 +1,6 @@
 // Game rules: the save state, economy, levels, goals, orders, time and weather.
 
-import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT } from './config.js';
+import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE } from './config.js';
 import { G, clamp, damp, rand, pick } from './utils.js';
 import { t, fmtNum, fmtClock, itemName } from './i18n.js';
 import { NT } from './farm.js';
@@ -25,7 +25,7 @@ export class Game {
       v: 2, coins: 40, xp: 0, level: 1, day: 1, time: 8 / 24, water: CAN_TIERS[0].cap, can: 0, boots: false, statue: false, won: false,
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
-      shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [],
+      shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [], look: { ...DEFAULT_LOOK }, farm: '',
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -75,7 +75,7 @@ export class Game {
     const wet = s.rain && s.rain.on, snowing = wet && s.rain.kind === 'snow'; G.rainF = wet && !snowing ? 1 : 0; G.snowF = snowing ? 1 : 0;
     this.setSeason(seasonOf(s.day), true);
     while (s.orders.length < 3) s.orders.push(this.genOrder());
-    G.farm.sync(); G.animals.sync(); G.player.refreshCan();
+    G.farm.sync(); G.animals.sync(); G.player.setLook(s.look); G.player.refreshCan(); G.world.relabel();
     const sx = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.px : L.spawn.x, sz = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.pz : L.spawn.z;
     G.player.place(sx, sz, 0);
     this.showStatue(s.statue);
@@ -87,6 +87,11 @@ export class Game {
     const k = G.colliders.indexOf(this.statueCollider);
     if (on && k < 0) { G.colliders.push(this.statueCollider); G.world.buildNav(); } else if (!on && k >= 0) { G.colliders.splice(k, 1); G.world.buildNav(); }
   }
+
+  /** The farm's name as shown to the player ("Sunny Acres Farm"); the default is the game's own name. */
+  farmName() { const n = (G.state.farm || '').trim(); return n ? t('farm.named', { name: n }) : TITLE; }
+  setFarm(name) { G.state.farm = String(name || '').replace(/[<>]/g, '').trim().slice(0, FARM_NAME_MAX); G.world.relabel(); G.ui.dirty = true; }
+  setLook(key, value) { G.state.look[key] = value; G.player.setLook(G.state.look); }
 
   // ── basics ─────────────────────────────────────────────────────────────────
   canCap() { return CAN_TIERS[G.state.can].cap; }

@@ -366,6 +366,8 @@ export function makeHumanoid(o = {}) {
   b.box(0.5, 0.16, 0.46, c.hair, 0, 0.32, -0.01);
   b.box(0.5, 0.34, 0.12, c.hair, 0, 0.06, -0.19);
   b.box(0.06, 0.22, 0.2, c.hair, -0.225, 0.14, -0.06); b.box(0.06, 0.22, 0.2, c.hair, 0.225, 0.14, -0.06);
+  if (c.hairStyle === 'long') { b.box(0.5, 0.44, 0.1, c.hair, 0, -0.3, -0.2); b.box(0.07, 0.4, 0.16, c.hair, -0.235, -0.18, -0.1); b.box(0.07, 0.4, 0.16, c.hair, 0.235, -0.18, -0.1); }
+  else if (c.hairStyle === 'tail') { b.box(0.16, 0.14, 0.14, c.hair, 0, 0.2, -0.29); b.box(0.13, 0.42, 0.12, c.hair, 0, -0.2, -0.34, { rx: 0.22 }); b.box(0.17, 0.05, 0.15, c.hatBand, 0, 0.2, -0.29); }
   b.box(0.065, 0.085, 0.02, 0x2a2018, -0.11, 0.17, 0.212, { jit: 0 }); b.box(0.065, 0.085, 0.02, 0x2a2018, 0.11, 0.17, 0.212, { jit: 0 });
   b.box(0.08, 0.04, 0.02, 0xf29a8a, -0.165, 0.09, 0.212, { jit: 0 }); b.box(0.08, 0.04, 0.02, 0xf29a8a, 0.165, 0.09, 0.212, { jit: 0 });
   b.box(0.13, 0.03, 0.02, 0xa8443a, 0, 0.065, 0.212, { jit: 0 });
@@ -377,7 +379,7 @@ export function makeHumanoid(o = {}) {
   } else if (c.hat === 'cap') {
     b.box(0.5, 0.12, 0.48, c.hatBand, 0, 0.44, 0);
     b.box(0.4, 0.04, 0.2, c.hatBand, 0, 0.44, 0.3);
-  }
+  } else b.box(0.5, 0.08, 0.46, c.hair, 0, 0.44, -0.01);   // bare-headed: a little more hair on top
   mesh(b, head);
 
   const limb = (isArm, side) => {

@@ -11,6 +11,18 @@ export const SIGNATURE = { en: 'a helpful agent on Arena.ai', pt: 'um agente pre
 
 export const SAVE_KEY = 'meadowlark-farm-save-v1';
 
+// ── The farmer's look (chosen when a farm is started; indices into these palettes are saved) ──
+export const LOOKS = {
+  skin: [0xf3c9a3, 0xe8b48c, 0xc98f62, 0x9c6842, 0x6f472b],
+  hair: [0x6b4226, 0x2a2018, 0xd9a441, 0xb7492b, 0x8d8d8d, 0xeae3d3],
+  shirt: [0xe2553d, 0x3f93a8, 0xf2b632, 0x6cba4a, 0xb86fd6, 0xfaf4e6],
+  pants: [0x3f62b5, 0x4a7f4a, 0x8a5a34, 0x55595f, 0xb5483f],
+  style: ['short', 'long', 'tail'],
+  hat: ['straw', 'cap', 'none'],
+};
+export const DEFAULT_LOOK = { skin: 0, hair: 0, shirt: 0, pants: 0, style: 0, hat: 0 };
+export const FARM_NAME_MAX = 16;
+
 // ── Field ────────────────────────────────────────────────────────────────────
 export const TILE = 1.5;
 export const FIELD = { cols: 12, rows: 8, x0: -9, z0: -1 };
@@ -167,6 +179,7 @@ export const L = {
   windmill: { x: 30.2, z: -18.4 },
   dock:     { x: -2, z0: 25.2, z1: 37.5, w: 2.8, y: 0.14 },
   sign:     { x: 1.4, z: 23.4 },
+  nameSign: { x: -5.4, z: -2.15 },                // the farm's own name, by the field
   // fishing spots: where the farmer stands, which way they face (yaw) and how far out the float lands
   fishing:  { sea: { x: -2, z: 36.5, yaw: 0, cast: 4.4 }, pond: { x: 13.3, z: 15.5, yaw: Math.PI / 2, cast: 3.3 } },
   statue:   { x: -2, z: 12.7 },

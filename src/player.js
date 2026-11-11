@@ -6,7 +6,7 @@ import { makeHumanoid, toolGeometry, canGeometry } from './models.js';
 import { M } from './materials.js';
 import { groundHeight, islandSDF } from './terrain.js';
 import { resolveCollisions } from './nav.js';
-import { L, BOOTS, CAN_TIERS } from './config.js';
+import { L, BOOTS, CAN_TIERS, LOOKS, DEFAULT_LOOK } from './config.js';
 import { G, clamp, damp, angleDamp, smoothstep } from './utils.js';
 
 const ACTIONS = {
@@ -46,6 +46,18 @@ export class Player {
     this.tool = null; this.canTier = 0;
     // a small warm lantern glow so the farmer stays readable at night
     const lantern = new THREE.PointLight(0xffd9a0, 0, 8.5, 1.6); lantern.position.set(0, 1.9, 0.5); this.root.add(lantern); G.sky.lantern = lantern;
+  }
+  /** Rebuild the farmer's body for a look (see LOOKS). The root group stays, so nothing else notices. */
+  setLook(look) {
+    const k = { ...DEFAULT_LOOK, ...(look || {}) }, pick = (key) => LOOKS[key][Math.min(LOOKS[key].length - 1, Math.max(0, k[key] | 0))];
+    const tools = Object.values(this.tools), keep = this.root.children.filter((c) => c.isLight);
+    for (const m of tools) this.h.hand.remove(m);
+    const h = makeHumanoid({ skin: pick('skin'), hair: pick('hair'), shirt: pick('shirt'), pants: pick('pants'), bib: pick('pants'), hat: pick('hat'), hairStyle: pick('style'), hatBand: pick('shirt') });
+    for (const c of [...this.root.children]) if (!keep.includes(c)) this.root.remove(c);
+    for (const c of [...h.root.children]) this.root.add(c);
+    h.root = this.root; this.h = h;
+    for (const m of tools) h.hand.add(m);
+    this.look = k;
   }
   addTool(geo) { const m = new THREE.Mesh(geo, M.char); m.castShadow = true; m.visible = false; this.h.hand.add(m); return m; }
   setTool(k) { this.tool = k; for (const n in this.tools) this.tools[n].visible = n === k; if (k) this.toolT = 1.4; }

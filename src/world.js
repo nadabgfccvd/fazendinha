@@ -162,6 +162,15 @@ export class World {
       c.fillStyle = '#b3402e'; fitText(c, signature(), w * 0.92, h * 0.22); c.fillText(signature(), w / 2, h * 0.74);
     });
     st.position.set(L.sign.x, 1.4, L.sign.z + 0.056); scene.add(st); this.labels.push(st);
+    // the farm's own name, on a board by the field
+    S.geo(BD.signPostGeo(2.6, 0.78), L.nameSign.x, 0, L.nameSign.z);
+    circle(L.nameSign.x - 1.1, L.nameSign.z - 0.08, 0.2); circle(L.nameSign.x + 1.1, L.nameSign.z - 0.08, 0.2);
+    const fs = textPlane(2.5, 0.72, (c, w, h) => {
+      const name = (G.game && G.state ? G.game.farmName() : TITLE).toUpperCase();
+      c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, name, w * 0.92, h * 0.62);
+      c.fillStyle = '#5a3418'; c.fillText(name, w / 2, h * 0.54);
+    });
+    fs.position.set(L.nameSign.x, 1.19, L.nameSign.z + 0.056); scene.add(fs); this.labels.push(fs);
 
     // ── Pond ─────────────────────────────────────────────────────────────────
     const pond = new THREE.Mesh(new THREE.CircleGeometry(L.pond.r * 0.9, 22).rotateX(-Math.PI / 2), M.pondWater);
