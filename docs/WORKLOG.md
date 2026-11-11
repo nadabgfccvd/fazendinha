@@ -33,5 +33,31 @@ The session started at **2026-11-11 19:56 UTC**, when the repository was first c
 | 2026-11-11 22:27 | `cd1b5ff` | "Sell everything" keeps what the open orders are waiting for |
 | 2026-11-11 22:32 | `7d62315` | Ambient life: dolphins, a lightning bolt, bunting and a hot-air balloon on fair days |
 | 2026-11-11 22:34 | `0d16150` | Sheets work from the keyboard alone: Tab to a button, Enter to press it |
+| 2026-11-11 22:46 | `23909e4` | Refresh the README gallery; bot: the goal's whole recipe chain beats order reservations |
+| 2026-11-11 22:48 | `975aa1f` | Add moqueca, and a version number |
+| 2026-11-11 22:51 | `7b2592f` | One bad frame no longer freezes the farm |
+| 2026-11-11 23:02 | `933bf49` | Late-game purchases: cold frames and a lighthouse |
+| 2026-11-11 23:13 | `5f618b2` | Add decorations |
 
 _This table is regenerated from `git log` — run `python3 tools/worklog.py` after committing._
+
+## Notes for the owner of the repository
+
+Decisions taken on your behalf during the session — each is easy to undo.
+
+- **Commit identity.** Commits are authored as `nadabgfccvd` (the identity of your own two commits in
+  this repository), each with a `Co-authored-by: Arena.ai Agent <agent@noreply.invalid>` trailer so the
+  history shows what the agent wrote. The `.invalid` address cannot belong to anyone.
+- **CI.** `.github/workflows/ci.yml` runs on every push (lint, unit tests, a check that `index.html`
+  matches the source, and two browser tests). A run takes about two and a half minutes of your GitHub
+  Actions allowance. Delete the file to switch it off.
+- **Visibility.** The repository was private and still is. GitHub Pages was not touched; with a public
+  repository (or a paid plan) "Deploy from branch → main → / (root)" serves the game as it is.
+- **Licence.** None was added — that choice is yours. three.js (MIT) and the Fredoka font (OFL) keep
+  their own licences.
+- **Tags and releases.** `v1.0` marks your "First shot" commit and `v2.0` the end of this session, with
+  the single-file game attached to the v2.0 release.
+- **The signature** is unchanged: "a helpful agent on Arena.ai" (`SIGNATURE` in `src/config.js`).
+
+What could not be verified in the sandbox is listed in the README under "What has and has not been
+tested": real graphics hardware, Firefox and Safari, real touch devices, and how the sound sounds.
