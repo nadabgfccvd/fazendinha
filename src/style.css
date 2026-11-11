@@ -10,6 +10,10 @@ body { font-family: 'Fredoka', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif
 #fps { position: absolute; left: .6em; bottom: .4em; z-index: 5; padding: .1em .55em; border-radius: .6em; background: rgba(38, 28, 14, .55); color: #fff8e6; font-weight: 600; font-size: .8em; pointer-events: none; font-variant-numeric: tabular-nums; }
 #fps:empty { display: none; }
 #glost { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(38, 28, 14, .6); color: #fff8e6; text-align: center; padding: 2em; } #glost.hidden { display: none; } #glost p { margin: 0 0 1em; font-size: 1.2em; font-weight: 500; }
+/* shown until the game has booted (the UI replaces it) */
+#boot { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.1em; background: linear-gradient(#bfe4ff, #9fd4f5); color: #fff; font-size: 2em; text-shadow: 0 .08em 0 #7a4c10, 0 .16em .4em rgba(60, 40, 10, .35); }
+#boot b { font-weight: 700; letter-spacing: .01em; } #boot i { width: 1.6em; height: 1.6em; border-radius: 50%; border: .28em solid rgba(255, 255, 255, .55); border-top-color: #ffc93c; animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; pointer-events: auto; }
 button:focus { outline: none; } button:focus-visible { outline: .16em solid var(--gold); outline-offset: .12em; }
 #hud button { outline: none !important; }

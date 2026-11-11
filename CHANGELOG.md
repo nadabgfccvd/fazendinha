@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1 — the session continues (2026-11-11 → 12)
+
+Added after the 2.0 release, in the second part of the same session.
+
+- A loading screen while the game boots, instead of a blank page.
+- `npm run check` runs everything: lint, unit tests, build, both browser tests.
+
 ## 2.0 — the long improvement session (2026-11-11)
 
 Everything since the first version ("First shot", commit `488804e`). The timestamped history is in

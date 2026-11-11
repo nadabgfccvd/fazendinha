@@ -12,7 +12,8 @@
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/smoke.mjs",
     "test:input": "node test/input.mjs",
-    "bot": "node tools/bot.mjs"
+    "bot": "node tools/bot.mjs",
+    "check": "npm run lint && npm test && npm run build && npm run test:browser && npm run test:input"
   },
   "dependencies": {
     "three": "^0.170.0"
