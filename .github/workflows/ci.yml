@@ -35,3 +35,5 @@ jobs:
         run: npm run test:browser
       - name: Real mouse and keyboard test
         run: npm run test:input
+      - name: Layout test
+        run: npm run test:layout

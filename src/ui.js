@@ -308,9 +308,11 @@ export class UI {
   sheet(kind, title, body, cls = '') {
     if (G.fishing && G.fishing.on) G.fishing.end();   // any sheet packs the rod away
     if (G.decor && G.decor.on) G.decor.end();
+    // only animate when a sheet opens; re-rendering a tab must not make it flicker
+    const opening = this.el.modal.className === 'hidden' || !this.el.modal.firstChild;
     this.modal = kind; this.setHot(null, false, null);
-    this.el.modal.className = '';
-    this.el.modal.innerHTML = `<div class="sheet ${cls}"><div class="sh-head"><h2>${title}</h2><button class="x" data-act="close" title="${esc(t('ui.close'))}">${ICON.close}</button></div><div class="sh-body">${body}</div></div>`;
+    this.el.modal.className = opening ? 'opening' : '';
+    this.el.modal.innerHTML = `<div class="sheet ${cls}${opening ? ' pop' : ''}"><div class="sh-head"><h2>${title}</h2><button class="x" data-act="close" title="${esc(t('ui.close'))}">${ICON.close}</button></div><div class="sh-body">${body}</div></div>`;
   }
   closeModal() {
     if (!this.modal) return;

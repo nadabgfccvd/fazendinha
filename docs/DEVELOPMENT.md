@@ -13,6 +13,8 @@ npm run lint           # eslint (missing imports, dead code, shadowed translate 
 npm test               # unit tests: dictionaries, seasons, fishing rules, achievements
 npm run test:browser   # boots the built game in headless Chromium and exercises every system
 npm run test:input     # the same build driven with a real mouse and keyboard (picking, HUD, sheets)
+npm run test:layout    # four window sizes: sheets fit, scroll, and do not flicker
+npm run check          # all of the above, in order
 npm run bot            # a bot plays the whole game; prints when each goal fell (-- 120 --human for human pacing)
 ```
 

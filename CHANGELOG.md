@@ -12,6 +12,9 @@ Added after the 2.0 release, in the second part of the same session.
 - **Beachcombing.** Every morning the sea leaves a few things on the sand (one more after rain):
   seashells and starfish to sell, and now and then a bottle with coins or seeds and a note in it.
   They glint so you can spot them; the almanac counts them and there is an achievement (21 now).
+- **Sheets** no longer re-play their opening animation every time a tab is re-rendered (a visible
+  flicker on slow machines); scrollbars are visible and short landscape windows get tighter sheets.
+  A new layout test checks four window sizes with a real wheel gesture.
 - A loading screen while the game boots, instead of a blank page.
 - `npm run check` runs everything: lint, unit tests, build, both browser tests.
 
