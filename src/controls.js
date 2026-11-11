@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { groundHeight } from './terrain.js';
 import { ISLAND, REACH, CROP_IDS, CROPS } from './config.js';
 import { G, clamp } from './utils.js';
+import { t, seedsName } from './i18n.js';
 
 const TILE_REACH = 1.3;
 const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
@@ -141,7 +142,7 @@ export class Controls {
     if (MOVE[k] || ACT.has(k)) this.lastInput = 'keys';
     if (ACT.has(k)) { this.actHeld = true; this.actPress = true; }
     const s = G.state;
-    if (/^Digit[1-8]$/.test(k)) { const id = CROP_IDS[+k.slice(5) - 1]; if (s.level >= CROPS[id].level) G.game.select(id); else G.ui.toast(`${CROPS[id].name} seeds unlock at level ${CROPS[id].level}`, 'info', 2); }
+    if (/^Digit[1-8]$/.test(k)) { const id = CROP_IDS[+k.slice(5) - 1]; if (s.level >= CROPS[id].level) G.game.select(id); else G.ui.toast(t('hud.unlockAt', { name: seedsName(id), n: CROPS[id].level }), 'info', 2); }
     else if (k === 'Digit9') G.game.select('sprinkler');
     else if (k === 'Digit0' || k === 'KeyX') G.game.select(s.sel === 'shovel' ? CROP_IDS.find((id) => s.seeds[id] > 0) || 'wheat' : 'shovel');
   }
@@ -181,7 +182,7 @@ export class Controls {
     this.hot = h;
   }
 
-  update(dt, t) {
+  update(dt, time) {
     const pl = G.player, farm = G.farm;
     this.warnT = Math.max(0, this.warnT - dt);
     // camera keys
@@ -202,7 +203,7 @@ export class Controls {
     if (hot && hot.it && hot.it.ring !== 0) {
       const it = hot.it, r = it.ringR || 0;
       this.itRing.visible = r > 0;
-      if (r > 0) { this.itRing.position.set(it.pos.x, groundHeight(it.pos.x, it.pos.z) + 0.08, it.pos.z); const k = r * (1 + Math.sin(t * 6) * 0.05); this.itRing.scale.set(k, 1, k); }
+      if (r > 0) { this.itRing.position.set(it.pos.x, groundHeight(it.pos.x, it.pos.z) + 0.08, it.pos.z); const k = r * (1 + Math.sin(time * 6) * 0.05); this.itRing.scale.set(k, 1, k); }
     } else this.itRing.visible = false;
     this.canvas.style.cursor = hot && hot.mouse && (hot.it || hot.a.kind) ? 'pointer' : 'default';
     G.ui.setHot(hot, this.lastInput === 'keys', this.mouse);
@@ -241,7 +242,7 @@ export class Controls {
           task.t = (task.t || 0) - dt;
           if (!pl.path || task.t <= 0) {
             task.t = 0.8; const s = it.stand(pl.pos.x, pl.pos.z);
-            if (!pl.walkTo(s.x, s.z)) { task.fail = (task.fail || 0) + 1; if (task.fail > 2) { this.tasks.shift(); this.warn("Can't find a way there"); } }
+            if (!pl.walkTo(s.x, s.z)) { task.fail = (task.fail || 0) + 1; if (task.fail > 2) { this.tasks.shift(); this.warn(t('toast.noPath')); } }
           }
         }
       }

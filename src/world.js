@@ -4,12 +4,13 @@
 import * as THREE from 'three';
 import { Builder } from './geo.js';
 import { M } from './materials.js';
-import { buildTerrain, buildOcean, islandSDF, terrainHeight, groundHeight, pathDist } from './terrain.js';
+import { buildTerrain, buildOcean, islandSDF, terrainHeight, pathDist } from './terrain.js';
 import * as MD from './models.js';
 import * as BD from './buildings.js';
 import { Nav } from './nav.js';
-import { L, ISLAND, KEEP_OUT, PATHS, FIELD, TILE, TITLE, SIGNATURE, HILLS } from './config.js';
+import { L, ISLAND, KEEP_OUT, PATHS, FIELD, TILE, TITLE, HILLS } from './config.js';
 import { G, TAU, mulberry32, clamp, lerp, damp } from './utils.js';
+import { t, signature } from './i18n.js';
 
 const FONT = '"Fredoka", "Trebuchet MS", "Segoe UI", sans-serif';
 
@@ -27,6 +28,8 @@ export function textPlane(w, h, draw, pxPerUnit = 220) {
   const tex = canvasTexture(Math.round(w * pxPerUnit), Math.round(h * pxPerUnit), draw);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex, transparent: true }));
   m.userData.tex = tex;
+  /** Paint the text again (after a language change). */
+  m.userData.redraw = () => { const cv = tex.image, c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); draw(c, cv.width, cv.height); tex.needsUpdate = true; };
   return m;
 }
 
@@ -80,11 +83,12 @@ export class World {
     box(L.market.x - 2.55, L.market.z - 1.35, L.market.x + 2.55, L.market.z + 1.3);
     circle(L.market.x - 3.2, L.market.z + 0.5, 0.6); circle(L.market.x - 3.1, L.market.z - 0.8, 0.6); circle(L.market.x + 3.25, L.market.z - 0.1, 0.72); circle(L.market.x + 3.25, L.market.z + 1.45, 0.5);
     const ms = textPlane(2.8, 0.74, (c, w, h) => {
-      c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, 'MARKET', w * 0.9, h * 0.86);
-      c.lineJoin = 'round'; c.lineWidth = h * 0.12; c.strokeStyle = '#6b3f1d'; c.strokeText('MARKET', w / 2, h * 0.54);
-      c.fillStyle = '#fff3d6'; c.fillText('MARKET', w / 2, h * 0.54);
+      const word = t('sign.market');
+      c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, word, w * 0.9, h * 0.86);
+      c.lineJoin = 'round'; c.lineWidth = h * 0.12; c.strokeStyle = '#6b3f1d'; c.strokeText(word, w / 2, h * 0.54);
+      c.fillStyle = '#fff3d6'; c.fillText(word, w / 2, h * 0.54);
     });
-    ms.position.set(L.market.x, 3.6, L.market.z + 0.565); scene.add(ms);
+    ms.position.set(L.market.x, 3.6, L.market.z + 0.565); scene.add(ms); this.labels = [ms];
 
     // shopkeeper
     const k = MD.makeHumanoid({ shirt: 0xfaf4e6, bib: null, apron: 0x4fa86a, pants: 0x6b4a34, hat: 'cap', hatBand: 0x4fa86a, hair: 0x8a8a8a, mustache: true });
@@ -153,10 +157,10 @@ export class World {
     const st = textPlane(2.2, 1.12, (c, w, h) => {
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillStyle = '#5a3418'; fitText(c, TITLE.toUpperCase(), w * 0.92, h * 0.25); c.fillText(TITLE.toUpperCase(), w / 2, h * 0.2);
-      c.fillStyle = '#8a5a34'; c.font = `500 ${h * 0.13}px ${FONT}`; c.fillText('— built with care by —', w / 2, h * 0.47);
-      c.fillStyle = '#b3402e'; fitText(c, SIGNATURE, w * 0.92, h * 0.22); c.fillText(SIGNATURE, w / 2, h * 0.74);
+      c.fillStyle = '#8a5a34'; fitText(c, t('sign.built'), w * 0.9, h * 0.13, 500); c.fillText(t('sign.built'), w / 2, h * 0.47);
+      c.fillStyle = '#b3402e'; fitText(c, signature(), w * 0.92, h * 0.22); c.fillText(signature(), w / 2, h * 0.74);
     });
-    st.position.set(L.sign.x, 1.4, L.sign.z + 0.056); scene.add(st);
+    st.position.set(L.sign.x, 1.4, L.sign.z + 0.056); scene.add(st); this.labels.push(st);
 
     // ── Pond ─────────────────────────────────────────────────────────────────
     const pond = new THREE.Mesh(new THREE.CircleGeometry(L.pond.r * 0.9, 22).rotateX(-Math.PI / 2), M.pondWater);
@@ -352,36 +356,39 @@ export class World {
     const add = (it) => { it.proxy.userData.it = it; G.interactables.push(it); return it; };
 
     add({
-      id: 'market', kind: 'market', label: () => 'Market', hint: () => 'Sell goods · buy seeds, animals & upgrades', verb: () => 'Open Market',
+      id: 'market', kind: 'market', label: () => t('it.market'), hint: () => t('it.market.hint'), verb: () => t('it.market.verb'),
       pos: { x: L.market.x, z: L.market.z + 1.4 }, reach: 2.5, stand: () => ({ x: L.market.x, z: L.market.z + 2.5 }),
       proxy: proxy(5.6, 4.2, 3.6, L.market.x, 0, L.market.z + 0.2), hover: glowOn(this.market),
       act: () => G.game.openMarket(),
     });
     add({
-      id: 'well', kind: 'well', label: () => 'Well', hint: () => `Refill your watering can (${G.state.water}/${G.game.canCap()})`, verb: () => 'Refill watering can',
+      id: 'well', kind: 'well', label: () => t('it.well'), hint: () => t('it.well.hint', { a: G.state.water, b: G.game.canCap() }), verb: () => t('it.refill'),
       pos: { x: L.well.x, z: L.well.z }, reach: 2.4, stand: (px, pz) => around(L.well.x, L.well.z, 1.75, px, pz),
       proxy: proxy(2.6, 3, 2.6, L.well.x, 0, L.well.z), hover: glowOn(this.well),
       act: () => G.player.startAction('refill', { x: L.well.x, z: L.well.z }, () => G.game.refillCan(L.well.x, 1.2, L.well.z)),
     });
     add({
-      id: 'pond', kind: 'pond', label: () => 'Pond', hint: () => 'You can refill your watering can here too', verb: () => 'Refill watering can',
+      id: 'pond', kind: 'pond', label: () => t('it.pond'), hint: () => t('it.pond.hint'), verb: () => t('it.refill'),
       pos: { x: L.pond.x, z: L.pond.z }, reach: L.pond.r + 0.9, stand: (px, pz) => around(L.pond.x, L.pond.z, L.pond.r * 0.76 + 0.55, px, pz),
       proxy: proxy(L.pond.r * 1.5, 0.3, L.pond.r * 1.5, L.pond.x, L.pond.level - 0.1, L.pond.z), ring: 0,
       act: () => { const p = G.player.pos, a = Math.atan2(L.pond.x - p.x, L.pond.z - p.z); G.player.startAction('refill', { x: L.pond.x, z: L.pond.z }, () => G.game.refillCan(p.x + Math.sin(a) * 1.1, 0, p.z + Math.cos(a) * 1.1)); },
     });
     add({
-      id: 'house', kind: 'house', label: () => 'Farmhouse', hint: () => (G.game.canSleep() ? 'Sleep until morning' : 'Come back after 7 PM to sleep'), verb: () => (G.game.canSleep() ? 'Go to sleep' : 'Home sweet home'),
+      id: 'house', kind: 'house', label: () => t('it.house'), hint: () => t(G.game.canSleep() ? 'it.house.sleep' : 'it.house.later'), verb: () => t(G.game.canSleep() ? 'it.house.verb' : 'it.house.verb0'),
       pos: { x: L.house.x, z: L.house.z + 3.4 }, reach: 2.4, stand: () => ({ x: L.house.x, z: L.house.z + 4.7 }),
       proxy: proxy(7.6, 5.6, 6, L.house.x, 0, L.house.z), hover: glowOn(this.house),
       act: () => G.game.trySleep(),
     });
     add({
-      id: 'sign', kind: 'sign', label: () => 'Wooden sign', hint: () => `“${TITLE}” — built by ${SIGNATURE}`, verb: () => 'Read sign',
+      id: 'sign', kind: 'sign', label: () => t('it.sign'), hint: () => t('it.sign.hint', { title: TITLE, sig: signature() }), verb: () => t('it.sign.verb'),
       pos: { x: L.sign.x, z: L.sign.z + 0.4 }, reach: 2.2, stand: () => ({ x: L.sign.x, z: L.sign.z + 1.5 }),
       proxy: proxy(2.6, 2.3, 0.5, L.sign.x, 0, L.sign.z), hover: glowOn(this.sign),
-      act: () => G.ui.toast(`<b>${TITLE}</b><br>Built with care by ${SIGNATURE}`, 'info', 5),
+      act: () => G.ui.toast(t('it.sign.toast', { title: TITLE, sig: signature() }), 'info', 5),
     });
   }
+
+  /** Repaint every text sign (after a language change). */
+  relabel() { for (const m of this.labels) m.userData.redraw(); }
 
   update(dt, t) {
     const sky = G.sky;

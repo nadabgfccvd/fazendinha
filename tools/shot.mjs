@@ -41,7 +41,7 @@ for (const part of script.split('|||').map((s) => s.trim()).filter(Boolean)) {
     if (res !== null) console.log(`[${name}]`, res);
   }
   if (name && name !== '-') {
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(+(process.env.SHOT_WAIT || 800));
     await page.screenshot({ path: path.join(outDir, name + '.png') });
   }
 }

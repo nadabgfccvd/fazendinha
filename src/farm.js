@@ -7,7 +7,8 @@ import { cropGeometry, sprinklerBaseGeometry, sprinklerHeadGeometry, P } from '.
 import { plotSignGeo } from './buildings.js';
 import { textPlane, around } from './world.js';
 import { FIELD, TILE, PLOT, PLOTS, PLOT_COSTS, CROPS, WET_TIME } from './config.js';
-import { G, TAU, clamp, hash2, rand, fmtSecs, fmtNum, mulberry32 } from './utils.js';
+import { G, TAU, clamp, hash2, rand, mulberry32 } from './utils.js';
+import { t, fmtSecs, fmtNum, itemName, seedsName } from './i18n.js';
 
 export const NT = FIELD.cols * FIELD.rows;
 const DRY = new THREE.Color(0xb07a4c), WET = new THREE.Color(0x6a452d);
@@ -89,7 +90,7 @@ export class Farm {
       const text = textPlane(1.24, 0.72, () => {}, 200); text.position.set(c.x, 1.15, c.z + 0.052); this.scene.add(text);
       const proxy = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.8, 0.6)); proxy.position.set(c.x, 0.9, c.z); proxy.visible = false; this.scene.add(proxy);
       const it = {
-        id: 'plot' + p, kind: 'plot', off: true, label: () => 'Field plot for sale', hint: () => `16 more tiles of farmland · ${fmtNum(this.nextPlotCost())} coins`, verb: () => `Buy plot (${fmtNum(this.nextPlotCost())})`,
+        id: 'plot' + p, kind: 'plot', off: true, label: () => t('it.plot'), hint: () => t('it.plot.hint', { cost: fmtNum(this.nextPlotCost()) }), verb: () => t('it.plot.verb', { cost: fmtNum(this.nextPlotCost()) }),
         pos: { x: c.x, z: c.z + 0.3 }, reach: 2.3, stand: (px, pz) => around(c.x, c.z, 1.25, px, pz < c.z ? c.z + 1 : pz), proxy, ringR: 0.9,
         act: () => G.game.buyPlot(p),
       };
@@ -100,7 +101,9 @@ export class Farm {
   drawSign(mesh, cost) {
     const tex = mesh.userData.tex, cv = tex.image, c = cv.getContext('2d'), w = cv.width, h = cv.height;
     c.clearRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#b3402e'; c.font = `700 ${h * 0.33}px ${FONT}`; c.fillText('FOR SALE', w / 2, h * 0.27);
+    const head = t('sign.forSale'); let fs = h * 0.33;
+    c.fillStyle = '#b3402e'; do { c.font = `700 ${fs}px ${FONT}`; fs -= 2; } while (c.measureText(head).width > w * 0.94 && fs > 10);
+    c.fillText(head, w / 2, h * 0.27);
     const txt = fmtNum(cost); c.font = `700 ${h * 0.42}px ${FONT}`;
     const tw = c.measureText(txt).width, r = h * 0.15, x0 = w / 2 - (tw + r * 2.6) / 2;
     c.fillStyle = '#f5b921'; c.beginPath(); c.arc(x0 + r, h * 0.7, r, 0, TAU); c.fill();
@@ -138,24 +141,25 @@ export class Farm {
   /** What would the farmer do on tile i right now? → { kind, label, why } */
   actionFor(i) {
     const s = G.state, T = s.tiles[i], sel = s.sel;
-    if (!this.owned(i)) return { kind: null, label: 'Plot for sale', why: 'This plot is for sale — buy it at its sign' };
+    if (!this.owned(i)) return { kind: null, label: t('tile.forSale'), why: t('tile.forSaleWhy') };
     if (sel === 'shovel') {
-      if (T.s) return { kind: 'dig', label: 'Pick up sprinkler' };
-      if (T.c) return { kind: 'dig', label: `Dig up ${CROPS[T.c].name}` };
-      if (T.t) return { kind: 'dig', label: 'Flatten soil' };
-      return { kind: null, label: 'Grass', why: 'Nothing to dig up here' };
+      if (T.s) return { kind: 'dig', label: t('tile.pickSprinkler') };
+      if (T.c) return { kind: 'dig', label: t('tile.digUp', { name: itemName(T.c) }) };
+      if (T.t) return { kind: 'dig', label: t('tile.flatten') };
+      return { kind: null, label: t('tile.grass'), why: t('tile.nothingDig') };
     }
-    if (T.s) return { kind: null, label: 'Sprinkler', why: 'Select the shovel to pick up a sprinkler' };
+    if (T.s) return { kind: null, label: t('tile.sprinkler'), why: t('tile.sprinklerWhy') };
     if (T.c) {
-      const info = CROPS[T.c];
-      if (T.g >= info.grow) return { kind: 'harvest', label: `Harvest ${info.name}` };
-      if (T.w <= 0) return s.water > 0 ? { kind: 'water', label: `Water ${info.name}` } : { kind: null, label: `${info.name} — thirsty`, why: 'Your watering can is empty — refill it at the well' };
-      return { kind: null, label: `${info.name} — ${fmtSecs(info.grow - T.g)} left`, why: `${info.name} is growing — ${fmtSecs(info.grow - T.g)} to go`, quiet: true };
+      const info = CROPS[T.c], name = itemName(T.c);
+      if (T.g >= info.grow) return { kind: 'harvest', label: t('tile.harvest', { name }) };
+      if (T.w <= 0) return s.water > 0 ? { kind: 'water', label: t('tile.water', { name }) } : { kind: null, label: t('tile.thirsty', { name }), why: t('tile.canEmpty') };
+      const left = fmtSecs(info.grow - T.g);
+      return { kind: null, label: t('tile.left', { name, t: left }), why: t('tile.growing', { name, t: left }), quiet: true };
     }
-    if (sel === 'sprinkler') return s.sprinklers > 0 ? { kind: 'sprinkler', label: 'Place sprinkler' } : { kind: null, label: 'Soil', why: 'No sprinklers in your bag — buy one at the Market' };
-    if (!T.t) return { kind: 'till', label: 'Till soil' };
-    if ((s.seeds[sel] || 0) > 0) return { kind: 'plant', label: `Plant ${CROPS[sel].name}` };
-    return { kind: null, label: 'Tilled soil', why: `Out of ${CROPS[sel].name} seeds — buy more at the Market` };
+    if (sel === 'sprinkler') return s.sprinklers > 0 ? { kind: 'sprinkler', label: t('tile.placeSprinkler') } : { kind: null, label: t('tile.soil'), why: t('tile.noSprinklers') };
+    if (!T.t) return { kind: 'till', label: t('tile.till') };
+    if ((s.seeds[sel] || 0) > 0) return { kind: 'plant', label: t('tile.plant', { name: itemName(sel) }) };
+    return { kind: null, label: t('tile.tilled'), why: t('tile.noSeeds', { seeds: seedsName(sel) }) };
   }
 
   /** Apply an action to tile i. Returns true when something happened. */
@@ -176,7 +180,7 @@ export class Farm {
         const id = T.c, info = CROPS[id], n = Math.random() < 0.08 ? 2 : 1, pos = { x, y: 0.9, z };
         game.addItem(id, n, pos); game.addXP(info.xp, pos);
         fx.leaves(x, 0.3, z, 7); fx.sparkle(x, 0.6, z, 6); au.play('harvest');
-        if (n > 1) G.ui.floatText(pos, 'Double harvest!', 'gold');
+        if (n > 1) G.ui.floatText(pos, t('float.double'), 'gold');
         if (info.regrow) { T.g = info.grow - info.regrow; T.h++; } else { T.c = 0; T.g = 0; T.h = 0; }
         game.emit('harvest', n, id);
         break;

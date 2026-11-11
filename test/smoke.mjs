@@ -1,0 +1,68 @@
+// Browser smoke test: boots the built game in headless Chromium and checks that the basics work.
+//   npm run build && npm run test:browser
+import { chromium } from 'playwright';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const url = pathToFileURL(path.join(root, 'index.html')).href;
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const page = await (await browser.newContext({ viewport: { width: 960, height: 540 }, locale: 'en-US' })).newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+await page.addInitScript(() => { window.__LOCKQ = true; });
+
+let failed = 0;
+const check = async (name, fn, arg) => {
+  let res;
+  try { res = await page.evaluate(fn, arg); } catch (e) { res = 'threw: ' + e.message; }
+  const ok = res === true;
+  if (!ok) failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ' → ' + JSON.stringify(res)}`);
+};
+
+await page.goto(url);
+await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+
+await check('boots to the title screen', () => window.__farm.G.mode === 'title' && !!document.querySelector('#title .logo'));
+await check('title is in English for an en-US browser', () => document.querySelector('#title .tag').textContent === 'A cozy little island farm');
+await check('language switch on the title screen', () => {
+  document.querySelector('#title [data-act="lang"][data-id="pt"]').click();
+  const pt = document.querySelector('#title .tag').textContent, html = document.documentElement.lang;
+  document.querySelector('#title [data-act="lang"][data-id="en"]').click();
+  return (pt === 'Uma fazendinha aconchegante numa ilha' && html === 'pt-BR' && document.querySelector('#title .tag').textContent === 'A cozy little island farm') || [pt, html];
+});
+await check('starting a new game enters play mode', () => { const F = window.__farm; F.G.state.help = true; F.startPlay(); for (let i = 0; i < 30; i++) F.step(1 / 30); return F.G.mode === 'play' && F.G.state.coins === 40; });
+await check('till → plant → water → grow → harvest', () => {
+  const F = window.__farm, G = F.G, s = G.state, i = G.farm.plotOf.findIndex((p) => p === 0);
+  const did = ['till', 'plant', 'water'].map((k) => G.farm.perform(i, k));
+  for (let k = 0; k < 30 * 30; k++) F.step(1 / 30);
+  const ripe = G.farm.ripe(s.tiles[i]), got = G.farm.perform(i, 'harvest');
+  return (did.every(Boolean) && ripe && got && s.inv.wheat >= 1 && s.xp > 0) || { did, ripe, got, inv: s.inv.wheat };
+});
+await check('selling at the market pays out', () => { const G = window.__farm.G, before = G.state.coins, n = G.state.inv.wheat; G.game.sell('wheat', n); return G.state.coins === before + n * 10 && G.state.inv.wheat === 0; });
+await check('market opens and renders every tab', () => {
+  const G = window.__farm.G; G.ui.openMarket('sell'); const out = [];
+  for (const tab of ['sell', 'seeds', 'animals', 'upgrades', 'orders']) { G.ui.tab = tab; G.ui.renderMarket(); out.push(document.querySelectorAll('#modal .sheet .tab-body *').length > 3); }
+  G.ui.closeModal(); return out.every(Boolean) || out;
+});
+await check('live language switch rebuilds HUD and 3D signs', () => {
+  const F = window.__farm, G = F.G; G.ui.openMenu();
+  document.querySelector('#modal [data-act="lang"][data-id="pt"]').click();
+  const res = [document.querySelector('#modal h2').textContent, document.querySelector('.bag-h').textContent.trim().split(' ')[0], G.ui.modal];
+  document.querySelector('#modal [data-act="lang"][data-id="en"]').click(); G.ui.closeModal();
+  return (res[0] === 'Pausado' && res[1] === 'Mochila' && res[2] === 'menu' && document.querySelector('.bag-h').textContent.trim().startsWith('Backpack')) || res;
+});
+await check('save and load round-trip', () => {
+  const G = window.__farm.G; G.state.coins = 777; const saved = G.game.save();
+  if (!saved) return 'save() returned false';
+  const s = G.game.load(); return (s && s.coins === 777) || 'loaded ' + JSON.stringify(s && s.coins);
+});
+await check('a full in-game day passes without errors', () => { const F = window.__farm, d = F.G.state.day; for (let k = 0; k < 30 * 330; k++) F.step(1 / 30); return F.G.state.day > d || F.G.state.day; });
+await check('frames are being rendered', () => window.__frames > 5);
+
+if (errors.length) { failed++; console.log('FAIL page errors:'); for (const e of [...new Set(errors)].slice(0, 10)) console.log('   ' + e); }
+await browser.close();
+console.log(failed ? `\n${failed} check(s) failed` : '\nall browser checks passed');
+process.exit(failed ? 1 : 0);

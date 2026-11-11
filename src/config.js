@@ -5,8 +5,9 @@
 export const TITLE = 'Meadowlark Farm';
 
 /** The maker's signature — shown on the title screen, the pause menu and
- *  carved into the wooden sign by the dock. Change it here, in one place. */
-export const SIGNATURE = 'a helpful agent on Arena.ai';
+ *  carved into the wooden sign by the dock. Change it here, in one place
+ *  (a plain string works too; the object gives one wording per language). */
+export const SIGNATURE = { en: 'a helpful agent on Arena.ai', pt: 'um agente prestativo da Arena.ai' };
 
 export const SAVE_KEY = 'meadowlark-farm-save-v1';
 
@@ -26,58 +27,61 @@ export const REACH = 1.9;        // how far the farmer can reach
 
 // ── Crops ────────────────────────────────────────────────────────────────────
 // seed: price, grow: seconds of *watered* growth, sell: price, regrow: seconds
+// (display names live in src/lang/*.js under item.<id>, seeds.<id>, animal.<id> …)
 export const CROPS = {
-  wheat:      { name: 'Wheat',      seed: 4,  grow: 22,  sell: 10,  xp: 2,  level: 1 },
-  carrot:     { name: 'Carrot',     seed: 8,  grow: 34,  sell: 22,  xp: 4,  level: 1 },
-  tomato:     { name: 'Tomato',     seed: 24, grow: 46,  sell: 17,  xp: 4,  level: 2, regrow: 24 },
-  corn:       { name: 'Corn',       seed: 18, grow: 58,  sell: 62,  xp: 8,  level: 3 },
-  strawberry: { name: 'Strawberry', seed: 55, grow: 56,  sell: 30,  xp: 6,  level: 4, regrow: 28 },
-  eggplant:   { name: 'Eggplant',   seed: 36, grow: 74,  sell: 112, xp: 12, level: 5 },
-  pumpkin:    { name: 'Pumpkin',    seed: 60, grow: 96,  sell: 225, xp: 20, level: 6 },
-  sunflower:  { name: 'Sunflower',  seed: 90, grow: 118, sell: 345, xp: 28, level: 7 },
+  wheat:      { seed: 4,  grow: 22,  sell: 10,  xp: 2,  level: 1 },
+  carrot:     { seed: 8,  grow: 34,  sell: 22,  xp: 4,  level: 1 },
+  tomato:     { seed: 24, grow: 46,  sell: 17,  xp: 4,  level: 2, regrow: 24 },
+  corn:       { seed: 18, grow: 58,  sell: 62,  xp: 8,  level: 3 },
+  strawberry: { seed: 55, grow: 56,  sell: 30,  xp: 6,  level: 4, regrow: 28 },
+  eggplant:   { seed: 36, grow: 74,  sell: 112, xp: 12, level: 5 },
+  pumpkin:    { seed: 60, grow: 96,  sell: 225, xp: 20, level: 6 },
+  sunflower:  { seed: 90, grow: 118, sell: 345, xp: 28, level: 7 },
 };
 export const CROP_IDS = Object.keys(CROPS);
 
 export const PRODUCTS = {
-  apple: { name: 'Apple', sell: 8,  xp: 1 },
-  egg:   { name: 'Egg',   sell: 18, xp: 3 },
-  milk:  { name: 'Milk',  sell: 55, xp: 8 },
-  wool:  { name: 'Wool',  sell: 95, xp: 12 },
+  apple: { sell: 8,  xp: 1 },
+  egg:   { sell: 18, xp: 3 },
+  milk:  { sell: 55, xp: 8 },
+  wool:  { sell: 95, xp: 12 },
 };
 export const ITEM_IDS = [...CROP_IDS, ...Object.keys(PRODUCTS)];
 export const itemInfo = (id) => CROPS[id] || PRODUCTS[id];
 
 // ── Animals ──────────────────────────────────────────────────────────────────
 export const ANIMALS = {
-  chicken: { name: 'Chicken', cost: 120, every: 40,  product: 'egg',  level: 2, max: 6, pen: 'coop',    speed: 1.3, verb: 'Collect egg' },
-  cow:     { name: 'Cow',     cost: 450, every: 70,  product: 'milk', level: 4, max: 4, pen: 'pasture', speed: 0.8, verb: 'Milk cow' },
-  sheep:   { name: 'Sheep',   cost: 700, every: 100, product: 'wool', level: 6, max: 4, pen: 'pasture', speed: 0.9, verb: 'Shear sheep' },
+  chicken: { cost: 120, every: 40,  product: 'egg',  level: 2, max: 6, pen: 'coop',    speed: 1.3 },
+  cow:     { cost: 450, every: 70,  product: 'milk', level: 4, max: 4, pen: 'pasture', speed: 0.8 },
+  sheep:   { cost: 700, every: 100, product: 'wool', level: 6, max: 4, pen: 'pasture', speed: 0.9 },
 };
 
 // ── Upgrades ─────────────────────────────────────────────────────────────────
 export const CAN_TIERS = [
-  { name: 'Tin Watering Can',    cap: 12, cost: 0,   level: 1, color: 0x7fb2cf },
-  { name: 'Copper Watering Can', cap: 24, cost: 220, level: 3, color: 0xd07a3c },
-  { name: 'Golden Watering Can', cap: 48, cost: 850, level: 5, color: 0xf6c535 },
+  { cap: 12, cost: 0,   level: 1, color: 0x7fb2cf },
+  { cap: 24, cost: 220, level: 3, color: 0xd07a3c },
+  { cap: 48, cost: 850, level: 5, color: 0xf6c535 },
 ];
-export const SPRINKLER = { name: 'Sprinkler', cost: 180, level: 4 };
-export const BOOTS = { name: 'Swift Boots', cost: 350, level: 3, bonus: 1.35 };
-export const STATUE = { name: 'Golden Meadowlark', cost: 10000, level: 7 };
+export const SPRINKLER = { cost: 180, level: 4 };
+export const BOOTS = { cost: 350, level: 3, bonus: 1.35 };
+export const STATUE = { cost: 10000, level: 7 };
 
 // Total XP needed to *be* level n (index = level)
 export const LEVEL_XP = [0, 0, 30, 90, 200, 380, 640, 1000, 1450, 2000, 2700, 3500, 4500, 5700, 7000, 8500];
 export const MAX_LEVEL = LEVEL_XP.length - 1;
 
+// level → dictionary keys of what unlocks there (shown on the level-up banner)
 export const UNLOCKS = {
-  2: ['Tomato seeds', 'Chickens'],
-  3: ['Corn seeds', 'Copper Watering Can', 'Swift Boots'],
-  4: ['Strawberry seeds', 'Sprinklers', 'Cows'],
-  5: ['Eggplant seeds', 'Golden Watering Can'],
-  6: ['Pumpkin seeds', 'Sheep'],
-  7: ['Sunflower seeds', 'Golden Meadowlark statue'],
+  2: ['seeds.tomato', 'unlock.chicken'],
+  3: ['seeds.corn', 'can.1', 'up.boots'],
+  4: ['seeds.strawberry', 'unlock.sprinkler', 'unlock.cow'],
+  5: ['seeds.eggplant', 'can.2'],
+  6: ['seeds.pumpkin', 'unlock.sheep'],
+  7: ['seeds.sunflower', 'unlock.statue'],
 };
 
-export const CUSTOMERS = ['Granny Mabel', 'Chef Otto', 'Captain Finn', 'Miss Clover', 'Baker Bo', 'Old Pete', 'Dr. Juniper', 'Little Wren', 'Mayor Plum', 'Farmer Hazel'];
+// the neighbours who place orders (names: who.<id> in src/lang)
+export const CUSTOMERS = ['mabel', 'otto', 'finn', 'clover', 'bo', 'pete', 'juniper', 'wren', 'plum', 'hazel'];
 
 // ── World layout (x → east, z → south, y up) ─────────────────────────────────
 export const ISLAND = { hx: 38, hz: 30, r: 14, water: -0.55, shore: 1.3 };

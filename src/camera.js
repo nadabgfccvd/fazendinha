@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { groundHeight } from './terrain.js';
 import { ISLAND } from './config.js';
-import { G, clamp, damp, wrapAngle } from './utils.js';
+import { G, clamp, damp } from './utils.js';
 
 export class CamRig {
   constructor(camera) {

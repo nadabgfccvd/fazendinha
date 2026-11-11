@@ -1,34 +1,14 @@
 // Game rules: the save state, economy, levels, goals, orders, time and weather.
 
-import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L } from './config.js';
-import { G, clamp, damp, rand, pick, fmtNum } from './utils.js';
+import { SAVE_KEY, CROPS, CROP_IDS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L } from './config.js';
+import { G, clamp, damp, rand, pick } from './utils.js';
+import { t, fmtNum, fmtClock } from './i18n.js';
 import { TREE_TIME } from './animals.js';
 import { NT } from './farm.js';
+import { QUESTS } from './quests.js';
 
-const plotsOwned = (s) => s.plots.filter(Boolean).length;
-
-// Goals are checked against cumulative stats, so anything the player already did counts.
-const stat = (k) => (s) => s.stats[k] || 0;
-export const QUESTS = [
-  { text: 'Till 4 tiles of soil', check: stat('till'), n: 4, coins: 10, tip: 'Click a grass tile in your field — or stand next to it and press Space.' },
-  { text: 'Plant 4 seeds', check: stat('plant'), n: 4, coins: 10, tip: 'Click tilled soil to plant the seed selected in the hotbar.' },
-  { text: 'Water 4 crops', check: stat('water'), n: 4, coins: 10, tip: 'Click a planted tile to water it. Crops only grow in wet soil.' },
-  { text: 'Harvest 4 crops', check: stat('harvest'), n: 4, coins: 20, tip: 'Ripe crops sparkle. Click them to harvest.' },
-  { text: 'Sell your harvest at the Market', check: stat('sell'), n: 1, coins: 25, tip: 'The striped stall is just north of the field.' },
-  { text: 'Buy 8 seeds at the Market', check: stat('buyseed'), n: 8, coins: 15, tip: 'Carrots take longer than wheat but earn more.' },
-  { text: 'Shake an apple tree', check: stat('apple'), n: 1, coins: 15, tip: 'The orchard is in the south-west corner of the island.' },
-  { text: 'Reach level 2', check: (s) => s.level, n: 2, coins: 40, tip: 'Every harvest earns experience.' },
-  { text: 'Buy a chicken', check: stat('buyanimal:chicken'), n: 1, coins: 50, tip: 'Animals are sold at the Market.' },
-  { text: 'Collect 3 eggs', check: stat('collect:egg'), n: 3, coins: 60, tip: 'The coop is west of the field. Petting a chicken hurries it up.' },
-  { text: 'Deliver a customer order', check: stat('order'), n: 1, coins: 80, tip: 'Open the Orders tab at the Market.' },
-  { text: 'Buy a second field plot', check: plotsOwned, n: 2, coins: 100, tip: 'Walk up to one of the FOR SALE signs.' },
-  { text: 'Upgrade your watering can', check: (s) => s.can + 1, n: 2, coins: 100, tip: 'The Copper Watering Can unlocks at level 3.' },
-  { text: 'Place a sprinkler', check: stat('sprinkler'), n: 1, coins: 120, tip: 'A sprinkler waters the 8 tiles around it — forever.' },
-  { text: 'Buy a cow', check: stat('buyanimal:cow'), n: 1, coins: 150, tip: 'Cows unlock at level 4.' },
-  { text: 'Harvest 12 pumpkins', check: stat('harvest:pumpkin'), n: 12, coins: 300, tip: 'Pumpkin seeds unlock at level 6.' },
-  { text: 'Own all six field plots', check: plotsOwned, n: 6, coins: 500, tip: 'More land, more harvest.' },
-  { text: 'Raise the Golden Meadowlark', check: (s) => (s.statue ? 1 : 0), n: 1, coins: 0, tip: 'The ultimate trophy, sold at the Market.' },
-];
+// customer names used by saves from before the game was translated
+const OLD_WHO = { 'Granny Mabel': 'mabel', 'Chef Otto': 'otto', 'Captain Finn': 'finn', 'Miss Clover': 'clover', 'Baker Bo': 'bo', 'Old Pete': 'pete', 'Dr. Juniper': 'juniper', 'Little Wren': 'wren', 'Mayor Plum': 'plum', 'Farmer Hazel': 'hazel' };
 
 export class Game {
   constructor() { this.saveT = 0; this.prevHour = 8; this.sleeping = false; this.fireT = 0; this.statueCollider = { x: L.statue.x, z: L.statue.z, r: 1.15 }; }
@@ -55,6 +35,7 @@ export class Game {
       for (const k in f) if (s[k] === undefined) s[k] = f[k];
       for (const k in f.seeds) if (s.seeds[k] === undefined) s.seeds[k] = 0;
       for (const k in f.inv) if (s.inv[k] === undefined) s.inv[k] = 0;
+      for (const o of s.orders) { if (OLD_WHO[o.who]) o.who = OLD_WHO[o.who]; else if (!CUSTOMERS.includes(o.who)) o.who = CUSTOMERS[0]; }
       return s;
     } catch (e) { return null; }
   }
@@ -85,11 +66,11 @@ export class Game {
   // ── basics ─────────────────────────────────────────────────────────────────
   canCap() { return CAN_TIERS[G.state.can].cap; }
   hour() { return G.state.time * 24; }
-  timeLabel() { const h = this.hour(), hh = Math.floor(h), mm = Math.floor(((h - hh) * 60) / 10) * 10; return `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`; }
+  timeLabel() { return fmtClock(this.hour()); }
   addCoins(n, pos) { const s = G.state; s.coins += n; if (n > 0) s.stats.earned += n; if (pos) G.ui.floatText(pos, `+${fmtNum(n)}`, 'coin'); G.ui.dirty = true; this.checkQuest(); }
   spend(n) {
     const s = G.state;
-    if (s.coins < n) { G.ui.toast(`Not enough coins — you need ${fmtNum(n - s.coins)} more`, 'bad'); G.audio.play('error'); return false; }
+    if (s.coins < n) { G.ui.toast(t('toast.notEnough', { n: fmtNum(n - s.coins) }), 'bad'); G.audio.play('error'); return false; }
     s.coins -= n; G.ui.dirty = true; return true;
   }
   addXP(n, pos) {
@@ -101,7 +82,7 @@ export class Game {
   levelUp() {
     const s = G.state, bonus = 25 * s.level, un = UNLOCKS[s.level];
     s.coins += bonus;
-    G.ui.banner(`Level ${s.level}!`, (un ? `Unlocked: ${un.join(' · ')}` : 'Keep growing!') + `  (+${bonus} coins)`);
+    G.ui.banner(t('banner.level', { n: s.level }), (un ? t('banner.unlocked', { list: un.map((k) => t(k)).join(' · ') }) : t('banner.keepGrowing')) + '  ' + t('banner.bonus', { n: bonus }));
     G.audio.play('level'); G.player.cheer(1.8);
     const p = G.player.pos; G.fx.confetti(p.x, p.y + 1.6, p.z, 70);
     this.checkQuest();
@@ -119,7 +100,7 @@ export class Game {
   refillCan(x, y, z) {
     const s = G.state; s.water = this.canCap();
     G.fx.splash(x, y, z, 16); G.audio.play('splash');
-    G.ui.floatText({ x: G.player.pos.x, y: 2.1, z: G.player.pos.z }, 'Watering can full', 'water');
+    G.ui.floatText({ x: G.player.pos.x, y: 2.1, z: G.player.pos.z }, t('toast.canFull'), 'water');
     this.emit('refill'); G.ui.dirty = true;
   }
 
@@ -134,7 +115,7 @@ export class Game {
     const s = G.state; let total = 0, count = 0;
     for (const id of ITEM_IDS) { const n = s.inv[id] || 0; if (n) { total += n * itemInfo(id).sell; count += n; s.inv[id] = 0; } }
     if (!count) return;
-    this.addCoins(total); G.audio.play('coin'); G.ui.toast(`Sold ${count} item${count > 1 ? 's' : ''} for ${fmtNum(total)} coins`, 'good'); this.emit('sell', count);
+    this.addCoins(total); G.audio.play('coin'); G.ui.toast(t('toast.sold', { n: count, coins: fmtNum(total) }), 'good'); this.emit('sell', count);
   }
   buySeed(id, n) {
     const s = G.state, info = CROPS[id];
@@ -146,23 +127,23 @@ export class Game {
   buyAnimal(type) {
     const s = G.state, info = ANIMALS[type], have = G.animals.count(type);
     if (s.level < info.level) return;
-    if (have >= info.max) { G.ui.toast(`The ${info.pen === 'coop' ? 'coop' : 'pasture'} is full of ${info.name.toLowerCase()}s`, 'bad'); G.audio.play('error'); return; }
+    if (have >= info.max) { G.ui.toast(t(`animal.${type}.full`), 'bad'); G.audio.play('error'); return; }
     if (!this.spend(info.cost)) return;
     const rec = { type, v: have, t: info.every * 0.5 }; s.animals.push(rec); G.animals.add(rec, true);
-    G.audio.play('buy'); G.ui.toast(`A ${info.name.toLowerCase()} moved into the ${info.pen === 'coop' ? 'chicken coop' : 'pasture'}!`, 'good');
+    G.audio.play('buy'); G.ui.toast(t(`animal.${type}.moved`), 'good');
     this.emit('buyanimal', 1, type); this.save();
   }
   buyUpgrade(id) {
     const s = G.state;
     if (id === 'can') {
-      const t = CAN_TIERS[s.can + 1]; if (!t || s.level < t.level || !this.spend(t.cost)) return;
-      s.can++; s.water = t.cap; G.player.refreshCan(); G.ui.toast(`${t.name} — holds ${t.cap} splashes of water`, 'good');
+      const tier = CAN_TIERS[s.can + 1]; if (!tier || s.level < tier.level || !this.spend(tier.cost)) return;
+      s.can++; s.water = tier.cap; G.player.refreshCan(); G.ui.toast(t('toast.can', { name: t('can.' + s.can), n: tier.cap }), 'good');
     } else if (id === 'boots') {
       if (s.boots || s.level < BOOTS.level || !this.spend(BOOTS.cost)) return;
-      s.boots = true; G.ui.toast('Swift Boots — you walk 35% faster', 'good');
+      s.boots = true; G.ui.toast(t('toast.boots'), 'good');
     } else if (id === 'sprinkler') {
       if (s.level < SPRINKLER.level || !this.spend(SPRINKLER.cost)) return;
-      s.sprinklers++; s.sel = 'sprinkler'; G.ui.toast('Sprinkler added to your hotbar — place it on a field tile', 'good');
+      s.sprinklers++; s.sel = 'sprinkler'; G.ui.toast(t('toast.sprinkler'), 'good');
     } else if (id === 'statue') {
       if (s.statue || s.level < STATUE.level || !this.spend(STATUE.cost)) return;
       s.statue = true; G.audio.play('buy'); this.checkQuest(); this.save(); this.win(); return;
@@ -174,12 +155,12 @@ export class Game {
     if (!this.spend(G.farm.nextPlotCost())) return;
     s.plots[p] = true; G.farm.sync();
     const c = G.farm.plotCenter(p); G.fx.confetti(c.x, 1.2, c.z, 50); G.fx.poof(c.x, 0.6, c.z, 20); G.audio.play('order'); G.player.cheer(1.2);
-    G.ui.toast('New field plot unlocked — 16 more tiles!', 'good'); this.checkQuest(); this.save();
+    G.ui.toast(t('toast.plot'), 'good'); this.checkQuest(); this.save();
   }
   genOrder() {
     const s = G.state, pool = CROP_IDS.filter((id) => CROPS[id].level <= s.level);
     pool.push('apple');
-    for (const t in ANIMALS) if (s.animals.some((a) => a.type === t)) pool.push(ANIMALS[t].product);
+    for (const k in ANIMALS) if (s.animals.some((a) => a.type === k)) pool.push(ANIMALS[k].product);
     const taken = s.orders.map((o) => o.item), free = pool.filter((id) => !taken.includes(id));
     const item = pick(free.length ? free : pool), info = itemInfo(item);
     const qty = clamp(Math.round((26 + s.level * 26 + Math.random() * 30) / info.sell), 2, 14);
@@ -191,7 +172,7 @@ export class Game {
     s.inv[o.item] -= o.qty; s.stats.orders++;
     s.orders.splice(i, 1); s.orders.splice(i, 0, this.genOrder());
     this.addCoins(o.coins); this.addXP(o.xp);
-    G.audio.play('order'); G.ui.toast(`${o.who} is delighted! +${fmtNum(o.coins)} coins · +${o.xp} xp`, 'good'); this.emit('order');
+    G.audio.play('order'); G.ui.toast(t('toast.order', { who: t('who.' + o.who), coins: fmtNum(o.coins), xp: o.xp }), 'good'); this.emit('order');
   }
 
   // ── goals ──────────────────────────────────────────────────────────────────
@@ -218,12 +199,12 @@ export class Game {
   canSleep() { const h = this.hour(); return h >= 19 || h < 6; }
   trySleep() {
     if (this.sleeping) return;
-    if (!this.canSleep()) { G.ui.toast('Not sleepy yet — come back after 7 PM', 'info'); return; }
+    if (!this.canSleep()) { G.ui.toast(t('toast.notSleepy'), 'info'); return; }
     const s = G.state; this.sleeping = true; G.mode = 'sleep'; G.audio.play('sleep');
     G.ui.fade(true, () => {
       s.time = 6.5 / 24; this.prevHour = 6.5; this.newDay();
       G.farm.boost(30); for (const a of s.animals) a.t = Math.min(ANIMALS[a.type].every, a.t + 30);
-      s.trees = s.trees.map((t) => Math.min(TREE_TIME, t + 30)); s.water = this.canCap();
+      s.trees = s.trees.map((v) => Math.min(TREE_TIME, v + 30)); s.water = this.canCap();
       G.player.place(L.house.x, L.house.z + 4.6, 0);
       setTimeout(() => { G.ui.fade(false); G.mode = 'play'; this.sleeping = false; G.audio.play('morning'); G.ui.dirty = true; }, 900);
     });
@@ -231,7 +212,7 @@ export class Game {
   newDay() {
     const s = G.state; s.day++;
     s.rain = s.day === 2 || Math.random() < 0.3 ? { at: rand(0.36, 0.6), left: rand(40, 62), on: false, done: false } : null;
-    G.ui.banner(`Day ${s.day}`, s.rain ? 'Clouds are gathering — rain is on the way' : 'A bright new morning on the farm');
+    G.ui.banner(t('hud.day', { n: s.day }), t(s.rain ? 'banner.rainDay' : 'banner.sunDay'));
     G.ui.dirty = true; this.save();
   }
   win() {
@@ -251,8 +232,8 @@ export class Game {
     this.prevHour = h;
     const r = s.rain;
     if (r && !r.done) {
-      if (!r.on && s.time >= r.at && h < 20) { r.on = true; G.ui.toast('It is raining — every crop gets watered for free', 'info', 4); }
-      if (r.on) { r.left -= dt; if (r.left <= 0) { r.on = false; r.done = true; G.sky.showRainbow(55); G.ui.toast('The rain has passed. Look — a rainbow!', 'good', 4); } }
+      if (!r.on && s.time >= r.at && h < 20) { r.on = true; G.ui.toast(t('toast.rainStart'), 'info', 4); }
+      if (r.on) { r.left -= dt; if (r.left <= 0) { r.on = false; r.done = true; G.sky.showRainbow(55); G.ui.toast(t('toast.rainEnd'), 'good', 4); } }
     }
     G.rainF = damp(G.rainF || 0, r && r.on ? 1 : 0, 0.9, dt);
     if (this.fireT > 0) {

@@ -2,6 +2,7 @@
 // Sound effects, a gentle generative soundtrack and ambience (rain, surf, crickets).
 
 import { G, clamp, mulberry32 } from './utils.js';
+import { prefs, setPref } from './prefs.js';
 import { islandSDF } from './terrain.js';
 
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
@@ -10,9 +11,8 @@ const PENTA = [0, 2, 4, 7, 9];
 
 export class AudioSys {
   constructor() {
-    this.ctx = null; this.sfxOn = true; this.musicOn = true;
+    this.ctx = null; this.sfxOn = prefs.sfx; this.musicOn = prefs.music;
     this.last = {}; this.bar = 0; this.step = 0; this.nextT = 0; this.motifs = {}; this.melIdx = 7;
-    try { const p = JSON.parse(localStorage.getItem('meadowlark-audio') || '{}'); if (p.sfx === false) this.sfxOn = false; if (p.music === false) this.musicOn = false; } catch (e) { /* storage unavailable */ }
   }
 
   /** Must be called from a user gesture. */
@@ -25,8 +25,8 @@ export class AudioSys {
     this.master = c.createGain(); this.master.gain.value = 0.9;
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5;
     this.master.connect(comp).connect(c.destination);
-    this.sfx = c.createGain(); this.sfx.gain.value = this.sfxOn ? 1 : 0; this.sfx.connect(this.master);
-    this.music = c.createGain(); this.music.gain.value = this.musicOn ? 0.5 : 0;
+    this.sfx = c.createGain(); this.sfx.gain.value = this.sfxLevel(); this.sfx.connect(this.master);
+    this.music = c.createGain(); this.music.gain.value = this.musicLevel();
     // a little echo for the music
     const delay = c.createDelay(1); delay.delayTime.value = 0.34;
     const fb = c.createGain(); fb.gain.value = 0.28; const wet = c.createGain(); wet.gain.value = 0.3;
@@ -52,9 +52,16 @@ export class AudioSys {
     src.connect(f).connect(g).connect(this.sfx); src.start();
     return g;
   }
-  persist() { try { localStorage.setItem('meadowlark-audio', JSON.stringify({ sfx: this.sfxOn, music: this.musicOn })); } catch (e) { /* ignore */ } }
-  setSfx(on) { this.sfxOn = on; if (this.ctx) this.sfx.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.05); this.persist(); }
-  setMusic(on) { this.musicOn = on; if (this.ctx) this.music.gain.setTargetAtTime(on ? 0.5 : 0, this.ctx.currentTime, 0.2); this.persist(); }
+  sfxLevel() { return this.sfxOn ? prefs.sfxVol : 0; }
+  musicLevel() { return this.musicOn ? 0.5 * prefs.musicVol : 0; }
+  apply() {
+    if (!this.ctx) return;
+    this.sfx.gain.setTargetAtTime(this.sfxLevel(), this.ctx.currentTime, 0.05); this.music.gain.setTargetAtTime(this.musicLevel(), this.ctx.currentTime, 0.2);
+  }
+  setSfx(on) { this.sfxOn = on; setPref('sfx', on); this.apply(); }
+  setMusic(on) { this.musicOn = on; setPref('music', on); this.apply(); }
+  /** kind: 'sfx' | 'music', v: 0…1 */
+  setVolume(kind, v) { setPref(kind + 'Vol', clamp(v)); this.apply(); }
 
   // ── primitives ─────────────────────────────────────────────────────────────
   tone(f, dur, o = {}) {

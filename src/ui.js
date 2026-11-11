@@ -1,9 +1,10 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, SIGNATURE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL } from './config.js';
-import { QUESTS } from './game.js';
-import { G, clamp, fmtNum, fmtSecs } from './utils.js';
+import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL } from './config.js';
+import { QUESTS } from './quests.js';
+import { G, clamp } from './utils.js';
+import { t, fmtNum, fmtSecs, itemName, seedsName, animalName, signature, lang, setLang, LANGS, LANG_IDS } from './i18n.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,8 +33,8 @@ export class UI {
   img(id, cls = '') { return `<img class="${cls}" src="${G.icons[id] || ''}" alt="" draggable="false">`; }
 
   build() {
-    const slots = SLOTS.map((id, i) => `<button class="slot" data-sel="${id}" title="${esc(CROPS[id] ? CROPS[id].name + ' seeds' : id === 'shovel' ? 'Shovel — dig things up' : 'Sprinkler')}">${this.img(id)}<span class="cnt"></span><span class="key">${(i + 1) % 10}</span><span class="lock">${ICON.lock}<small></small></span></button>`).join('');
-    const chips = ITEM_IDS.map((id) => `<div class="chip" data-item="${id}" title="${esc(itemInfo(id).name)}">${this.img(id)}<b></b></div>`).join('');
+    const slots = SLOTS.map((id, i) => `<button class="slot" data-sel="${id}" title="${esc(CROPS[id] ? seedsName(id) : id === 'shovel' ? t('hud.shovel') : t('up.sprinkler'))}">${this.img(id)}<span class="cnt"></span><span class="key">${(i + 1) % 10}</span><span class="lock">${ICON.lock}<small></small></span></button>`).join('');
+    const chips = ITEM_IDS.map((id) => `<div class="chip" data-item="${id}" title="${esc(itemName(id))}">${this.img(id)}<b></b></div>`).join('');
     this.root.innerHTML = `
       <div id="hud">
         <div id="tl">
@@ -48,15 +49,15 @@ export class UI {
           <div id="toasts"></div>
         </div>
         <div id="tr">
-          <button class="rbtn" id="b-sound" title="Sound on / off (M)"></button>
-          <button class="rbtn" id="b-help" title="How to play"><b>?</b></button>
-          <button class="rbtn" id="b-menu" title="Menu (Esc)">${ICON.menu}</button>
+          <button class="rbtn" id="b-sound" title="${esc(t('hud.sound'))}"></button>
+          <button class="rbtn" id="b-help" title="${esc(t('hud.help'))}"><b>?</b></button>
+          <button class="rbtn" id="b-menu" title="${esc(t('hud.menu'))}">${ICON.menu}</button>
         </div>
-        <div id="bag"><div class="bag-h">Backpack <span id="bag-v"></span></div><div id="chips">${chips}</div><div id="bag-empty">empty — go harvest something!</div></div>
+        <div id="bag"><div class="bag-h">${t('hud.backpack')} <span id="bag-v"></span></div><div id="chips">${chips}</div><div id="bag-empty">${t('hud.bagEmpty')}</div></div>
         <div id="bottom">
           <div id="prompt"></div>
           <div id="bar">
-            <div id="water" title="Watering can — refill at the well or the pond">${ICON.drop}<div class="wbar"><i id="wfill"></i></div><small id="wtxt"></small></div>
+            <div id="water" title="${esc(t('hud.water'))}">${ICON.drop}<div class="wbar"><i id="wfill"></i></div><small id="wtxt"></small></div>
             <div id="slots">${slots}</div>
           </div>
         </div>
@@ -73,15 +74,15 @@ export class UI {
     this.el.slots.addEventListener('click', (e) => {
       const b = e.target.closest('.slot'); if (!b || G.mode !== 'play') return;
       const id = b.dataset.sel, s = G.state;
-      if (CROPS[id] && s.level < CROPS[id].level) { this.toast(`${CROPS[id].name} seeds unlock at level ${CROPS[id].level}`, 'info', 2); return; }
-      if (id === 'sprinkler' && s.level < SPRINKLER.level) { this.toast(`Sprinklers unlock at level ${SPRINKLER.level}`, 'info', 2); return; }
+      if (CROPS[id] && s.level < CROPS[id].level) { this.toast(t('hud.unlockAt', { name: seedsName(id), n: CROPS[id].level }), 'info', 2); return; }
+      if (id === 'sprinkler' && s.level < SPRINKLER.level) { this.toast(t('hud.unlockAt', { name: t('unlock.sprinkler'), n: SPRINKLER.level }), 'info', 2); return; }
       G.game.select(id);
     });
     $('#b-sound').addEventListener('click', () => this.toggleSound());
     $('#b-help').addEventListener('click', () => { G.audio.play('click'); this.openHelp(); });
     $('#b-menu').addEventListener('click', () => { G.audio.play('click'); this.openMenu(); });
     this.el.modal.addEventListener('click', (e) => this.modalClick(e));
-    this.el.title.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && this.onTitle) this.onTitle(b.dataset.act); });
+    this.el.title.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'lang') { G.audio.init(); G.audio.play('click'); setLang(b.dataset.id); } else if (this.onTitle) this.onTitle(b.dataset.act); });
     this.el.banner.addEventListener('animationend', () => this.el.banner.classList.remove('show'));
     // HUD buttons must never take keyboard focus (Space / Enter belong to the game)
     this.el.hud.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
@@ -99,17 +100,17 @@ export class UI {
     el.lv.textContent = s.level;
     const a = LEVEL_XP[s.level], b = LEVEL_XP[Math.min(MAX_LEVEL, s.level + 1)];
     el.xpbar.style.width = (s.level >= MAX_LEVEL ? 100 : clamp((s.xp - a) / (b - a)) * 100) + '%';
-    el.xptxt.textContent = s.level >= MAX_LEVEL ? 'max level' : `${s.xp - a} / ${b - a} xp`;
+    el.xptxt.textContent = s.level >= MAX_LEVEL ? t('hud.maxLevel') : t('hud.xp', { a: s.xp - a, b: b - a });
     // goal
     const q = QUESTS[s.quest];
     if (q) {
-      el['q-idx'].textContent = `Goal ${s.quest + 1} of ${QUESTS.length}`;
+      el['q-idx'].textContent = t('hud.goalOf', { i: s.quest + 1, n: QUESTS.length });
       el['q-rew'].innerHTML = q.coins ? coin(q.coins) : '';
-      el['q-text'].textContent = q.text + (q.n > 1 ? `  (${Math.min(s.qn, q.n)}/${q.n})` : '');
+      el['q-text'].textContent = t('q.' + q.id) + (q.n > 1 ? `  (${Math.min(s.qn, q.n)}/${q.n})` : '');
       el['q-fill'].style.width = clamp(s.qn / q.n) * 100 + '%';
-      el['q-tip'].textContent = q.tip;
+      el['q-tip'].textContent = t('q.' + q.id + '.tip');
     } else {
-      el['q-idx'].textContent = 'All goals complete'; el['q-rew'].innerHTML = ''; el['q-text'].textContent = 'The farm is yours. Enjoy it!'; el['q-fill'].style.width = '100%'; el['q-tip'].textContent = `Day ${s.day} · ${fmtNum(s.stats.earned)} coins earned`;
+      el['q-idx'].textContent = t('hud.allGoals'); el['q-rew'].innerHTML = ''; el['q-text'].textContent = t('hud.allGoalsText'); el['q-fill'].style.width = '100%'; el['q-tip'].textContent = t('hud.allGoalsTip', { day: s.day, coins: fmtNum(s.stats.earned) });
     }
     // hotbar
     this.slotEls.forEach((b) => {
@@ -117,7 +118,7 @@ export class UI {
       if (CROPS[id]) { cnt = s.seeds[id]; empty = !cnt; if (s.level < CROPS[id].level) locked = CROPS[id].level; }
       else if (id === 'sprinkler') { cnt = s.sprinklers; empty = !cnt; if (s.level < SPRINKLER.level) locked = SPRINKLER.level; }
       b.classList.toggle('sel', s.sel === id); b.classList.toggle('empty', empty && !locked); b.classList.toggle('locked', !!locked);
-      b.children[1].textContent = locked ? '' : cnt; b.children[3].lastChild.textContent = locked ? `Lv ${locked}` : '';
+      b.children[1].textContent = locked ? '' : cnt; b.children[3].lastChild.textContent = locked ? t('hud.lv', { n: locked }) : '';
     });
     const cap = G.game.canCap();
     el.wfill.style.width = (s.water / cap) * 100 + '%'; el.wtxt.textContent = `${s.water}/${cap}`; el.water.classList.toggle('low', s.water === 0);
@@ -131,13 +132,13 @@ export class UI {
     const s = G.state, el = this.el, label = G.game.timeLabel();
     if (!force && label === this.lastTime) return;
     this.lastTime = label;
-    el.day.textContent = `Day ${s.day}`; el.time.textContent = label;
+    el.day.textContent = t('hud.day', { n: s.day }); el.time.textContent = label;
     const h = G.game.hour(), wx = (G.rainF || 0) > 0.4 ? 'rain' : h >= 5.5 && h < 20 ? 'sun' : 'moon';
     if (wx !== this.lastWx) { this.lastWx = wx; el.wx.innerHTML = ICON[wx]; }
     const c = G.farm.counts(), parts = [];
-    if (c.ripe) parts.push(`<span class="st ripe">${c.ripe} ripe</span>`);
-    if (c.thirsty) parts.push(`<span class="st dry">${c.thirsty} thirsty</span>`);
-    if (c.growing) parts.push(`<span class="st grow">${c.growing} growing</span>`);
+    if (c.ripe) parts.push(`<span class="st ripe">${t('hud.ripe', { n: c.ripe })}</span>`);
+    if (c.thirsty) parts.push(`<span class="st dry">${t('hud.thirsty', { n: c.thirsty })}</span>`);
+    if (c.growing) parts.push(`<span class="st grow">${t('hud.growing', { n: c.growing })}</span>`);
     const html = parts.join(''); if (html !== this.lastStatus) { this.lastStatus = html; el.status.innerHTML = html; }
   }
 
@@ -149,7 +150,7 @@ export class UI {
     const d = document.createElement('div'); d.className = `toast ${kind}`; d.innerHTML = html; d.dataset.msg = html; d.dataset.until = performance.now() + secs * 1000;
     box.appendChild(d);
   }
-  questDone(q) { this.toast(`<b>Goal complete!</b> ${esc(q.text)}${q.coins ? ` &nbsp;${coin(q.coins)}` : ''}`, 'quest', 4); const e = this.el.quest; e.classList.remove('done'); void e.offsetWidth; e.classList.add('done'); }
+  questDone(q) { this.toast(`<b>${t('hud.goalDone')}</b> ${esc(t('q.' + q.id))}${q.coins ? ` &nbsp;${coin(q.coins)}` : ''}`, 'quest', 4); const e = this.el.quest; e.classList.remove('done'); void e.offsetWidth; e.classList.add('done'); }
   banner(title, sub = '') {
     const b = this.el.banner; b.firstChild.textContent = title; b.lastChild.textContent = sub;
     b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
@@ -191,7 +192,7 @@ export class UI {
     if (hot && hot.it) { title = hot.it.label(); hint = hot.it.hint(); act = hot.it.verb(); }
     else if (hot && hot.a) { title = hot.a.label || ''; hint = hot.a.kind ? '' : hot.a.why || ''; act = hot.a.kind ? hot.a.label : ''; }
     const pr = this.el.prompt, tip = this.el.tip;
-    const pk = keys && (act || title) ? (act ? `<kbd>Space</kbd>${esc(act)}` : `<span class="dim">${esc(title)}</span>`) : '';
+    const pk = keys && (act || title) ? (act ? `<kbd>${t('key.space')}</kbd>${esc(act)}` : `<span class="dim">${esc(title)}</span>`) : '';
     if (pk !== this.lastPrompt) { this.lastPrompt = pk; pr.innerHTML = pk; pr.classList.toggle('show', !!pk); }
     const tk = !keys && hot && title ? `<b>${esc(title)}</b>${hint ? `<span>${esc(hint)}</span>` : ''}` : '';
     if (tk !== this.lastTip) { this.lastTip = tk; tip.innerHTML = tk; tip.classList.toggle('show', !!tk); }
@@ -236,14 +237,14 @@ export class UI {
   sheet(kind, title, body, cls = '') {
     this.modal = kind; this.setHot(null, false, null);
     this.el.modal.className = '';
-    this.el.modal.innerHTML = `<div class="sheet ${cls}"><div class="sh-head"><h2>${title}</h2><button class="x" data-act="close" title="Close (Esc)">${ICON.close}</button></div><div class="sh-body">${body}</div></div>`;
+    this.el.modal.innerHTML = `<div class="sheet ${cls}"><div class="sh-head"><h2>${title}</h2><button class="x" data-act="close" title="${esc(t('ui.close'))}">${ICON.close}</button></div><div class="sh-body">${body}</div></div>`;
   }
   closeModal() {
     if (!this.modal) return;
     const was = this.modal; this.modal = null; this.el.modal.className = 'hidden'; this.el.modal.innerHTML = '';
     if (G.mode !== 'title' && G.mode !== 'sleep') G.mode = 'play';
     G.audio.play('click'); this.dirty = true;
-    if (was === 'help' && G.state && !G.state.help) { G.state.help = true; if (G.mode === 'play') this.toast('Follow the goals in the top-left corner. Have fun!', 'info', 5); }
+    if (was === 'help' && G.state && !G.state.help) { G.state.help = true; if (G.mode === 'play') this.toast(t('toast.follow'), 'info', 5); }
     if (was === 'credits') G.cam.focus = null;
     G.controls.reset();
   }
@@ -254,91 +255,94 @@ export class UI {
   renderMarket() {
     const s = G.state, tab = this.tab, lv = s.level;
     const nItems = ITEM_IDS.reduce((a, id) => a + (s.inv[id] || 0), 0), nOrders = s.orders.filter((o) => (s.inv[o.item] || 0) >= o.qty).length;
-    const tabs = [['sell', 'Sell', nItems], ['seeds', 'Seeds', 0], ['animals', 'Animals', 0], ['upgrades', 'Upgrades', 0], ['orders', 'Orders', nOrders]]
-      .map(([id, name, badge]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}">${name}${badge ? `<i>${badge}</i>` : ''}</button>`).join('');
-    const lockTag = (need) => `<div class="locked-tag">${ICON.lock} Level ${need}</div>`;
+    const tabs = [['sell', nItems], ['seeds', 0], ['animals', 0], ['upgrades', 0], ['orders', nOrders]]
+      .map(([id, badge]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}">${t('market.tab.' + id)}${badge ? `<i>${badge}</i>` : ''}</button>`).join('');
+    const lockTag = (need) => `<div class="locked-tag">${ICON.lock} ${t('market.level', { n: need })}</div>`;
     let body = '';
     if (tab === 'sell') {
       const rows = ITEM_IDS.filter((id) => s.inv[id] > 0).map((id) => {
         const info = itemInfo(id), n = s.inv[id];
-        return `<div class="row">${this.img(id)}<div class="r-name"><b>${info.name}</b><small>${coin(info.sell)} each</small></div><div class="r-cnt">×${n}</div><button class="btn sm" data-act="sell" data-id="${id}" data-n="1">Sell 1</button><button class="btn sm gold" data-act="sell" data-id="${id}" data-n="${n}">Sell all ${coin(n * info.sell)}</button></div>`;
+        return `<div class="row">${this.img(id)}<div class="r-name"><b>${itemName(id)}</b><small>${coin(info.sell)} ${t('market.each')}</small></div><div class="r-cnt">×${n}</div><button class="btn sm" data-act="sell" data-id="${id}" data-n="1">${t('market.sell1')}</button><button class="btn sm gold" data-act="sell" data-id="${id}" data-n="${n}">${t('market.sellAll')} ${coin(n * info.sell)}</button></div>`;
       }).join('');
-      body = rows ? `<div class="sell-top"><div>Everything in your backpack is worth <b>${coin(G.game.sellValue())}</b></div><button class="btn gold" data-act="sellall">Sell everything</button></div><div class="rows">${rows}</div>`
-        : `<div class="nothing">${this.img('wheat')}<p>Your backpack is empty.<br>Harvest some crops and come back!</p></div>`;
+      body = rows ? `<div class="sell-top"><div>${t('market.worth')} <b>${coin(G.game.sellValue())}</b></div><button class="btn gold" data-act="sellall">${t('market.sellEverything')}</button></div><div class="rows">${rows}</div>`
+        : `<div class="nothing">${this.img('wheat')}<p>${t('market.empty')}</p></div>`;
     } else if (tab === 'seeds') {
       body = `<div class="grid">${CROP_IDS.map((id) => {
         const c = CROPS[id], locked = lv < c.level;
-        return `<div class="card ${locked ? 'locked' : ''}">${this.img(id)}<h3>${c.name}</h3><p>Grows in ${fmtSecs(c.grow)}${c.regrow ? ' · <em>regrows</em>' : ''}</p><p>Sells for ${coin(c.sell)}</p><div class="own">You have ${s.seeds[id]}</div>${locked ? lockTag(c.level)
+        return `<div class="card ${locked ? 'locked' : ''}">${this.img(id)}<h3>${itemName(id)}</h3><p>${t('market.growsIn', { t: fmtSecs(c.grow) })}${c.regrow ? ` · <em>${t('market.regrows')}</em>` : ''}</p><p>${t('market.sellsFor')} ${coin(c.sell)}</p><div class="own">${t('market.youHave', { n: s.seeds[id] })}</div>${locked ? lockTag(c.level)
           : `<div class="buy"><button class="btn sm" data-act="seed" data-id="${id}" data-n="1" ${s.coins < c.seed ? 'disabled' : ''}>1 · ${coin(c.seed)}</button><button class="btn sm" data-act="seed" data-id="${id}" data-n="8" ${s.coins < c.seed * 8 ? 'disabled' : ''}>8 · ${coin(c.seed * 8)}</button></div>`}</div>`;
       }).join('')}</div>`;
     } else if (tab === 'animals') {
-      body = `<div class="grid wide">${Object.keys(ANIMALS).map((t) => {
-        const a = ANIMALS[t], pr = PRODUCTS[a.product], have = G.animals.count(t), locked = lv < a.level, full = have >= a.max;
-        return `<div class="card ${locked ? 'locked' : ''}">${this.img(t, 'big')}<h3>${a.name}</h3><p>${pr.name} every ${fmtSecs(a.every)}</p><p>${pr.name} sells for ${coin(pr.sell)}</p><div class="own">You have ${have} of ${a.max}</div>${locked ? lockTag(a.level)
-          : `<div class="buy"><button class="btn" data-act="animal" data-id="${t}" ${full || s.coins < a.cost ? 'disabled' : ''}>${full ? 'Pen is full' : `Buy · ${coin(a.cost)}`}</button></div>`}</div>`;
+      body = `<div class="grid wide">${Object.keys(ANIMALS).map((type) => {
+        const a = ANIMALS[type], pr = PRODUCTS[a.product], pn = itemName(a.product), have = G.animals.count(type), locked = lv < a.level, full = have >= a.max;
+        return `<div class="card ${locked ? 'locked' : ''}">${this.img(type, 'big')}<h3>${animalName(type)}</h3><p>${t('market.prodEvery', { name: pn, t: fmtSecs(a.every) })}</p><p>${t('market.prodSells', { name: pn })} ${coin(pr.sell)}</p><div class="own">${t('market.haveOf', { n: have, max: a.max })}</div>${locked ? lockTag(a.level)
+          : `<div class="buy"><button class="btn" data-act="animal" data-id="${type}" ${full || s.coins < a.cost ? 'disabled' : ''}>${full ? t('market.penFull') : `${t('market.buy')} · ${coin(a.cost)}`}</button></div>`}</div>`;
       }).join('')}</div>`;
     } else if (tab === 'upgrades') {
       const next = CAN_TIERS[s.can + 1], card = (icon, name, lines, own, action) => `<div class="card ${action.locked ? 'locked' : ''}">${this.img(icon, 'big')}<h3>${name}</h3>${lines.map((l) => `<p>${l}</p>`).join('')}<div class="own">${own}</div>${action.locked ? lockTag(action.locked) : action.html}</div>`;
-      const btn = (id, cost, label = 'Buy') => ({ html: `<div class="buy"><button class="btn" data-act="up" data-id="${id}" ${s.coins < cost ? 'disabled' : ''}>${label} · ${coin(cost)}</button></div>` });
-      const owned = { html: `<div class="owned-tag">${ICON.check} Owned</div>` };
+      const btn = (id, cost, label = t('market.buy')) => ({ html: `<div class="buy"><button class="btn" data-act="up" data-id="${id}" ${s.coins < cost ? 'disabled' : ''}>${label} · ${coin(cost)}</button></div>` });
+      const owned = { html: `<div class="owned-tag">${ICON.check} ${t('market.owned')}</div>` };
       body = `<div class="grid wide">${[
-        next ? card('can' + (s.can + 1), next.name, [`Holds ${next.cap} splashes`, `(yours holds ${CAN_TIERS[s.can].cap})`], '&nbsp;', lv < next.level ? { locked: next.level } : btn('can', next.cost, 'Upgrade'))
-          : card('can' + s.can, CAN_TIERS[s.can].name, [`Holds ${CAN_TIERS[s.can].cap} splashes`, 'The finest can there is'], '&nbsp;', owned),
-        card('sprinkler', 'Sprinkler', ['Waters the 8 tiles around it', 'automatically, forever'], `In your bag: ${s.sprinklers}`, lv < SPRINKLER.level ? { locked: SPRINKLER.level } : btn('sprinkler', SPRINKLER.cost)),
-        card('boots', BOOTS.name, ['Walk 35% faster', 'across the whole island'], '&nbsp;', s.boots ? owned : lv < BOOTS.level ? { locked: BOOTS.level } : btn('boots', BOOTS.cost)),
-        card('plot', 'Field plot', ['16 more tiles of farmland', 'Buy it at a FOR SALE sign'], `You own ${G.farm.ownedCount()} of 6`, { html: G.farm.ownedCount() >= 6 ? `<div class="owned-tag">${ICON.check} All owned</div>` : `<div class="note">Next plot: ${coin(G.farm.nextPlotCost())}</div>` }),
-        card('statue', STATUE.name, ['A golden trophy for the', 'finest farm on the island'], '&nbsp;', s.statue ? owned : lv < STATUE.level ? { locked: STATUE.level } : btn('statue', STATUE.cost)),
+        next ? card('can' + (s.can + 1), t('can.' + (s.can + 1)), [t('market.holds', { n: next.cap }), t('market.yoursHolds', { n: CAN_TIERS[s.can].cap })], '&nbsp;', lv < next.level ? { locked: next.level } : btn('can', next.cost, t('market.upgrade')))
+          : card('can' + s.can, t('can.' + s.can), [t('market.holds', { n: CAN_TIERS[s.can].cap }), t('market.finestCan')], '&nbsp;', owned),
+        card('sprinkler', t('up.sprinkler'), [t('market.spr1'), t('market.spr2')], t('market.inBag', { n: s.sprinklers }), lv < SPRINKLER.level ? { locked: SPRINKLER.level } : btn('sprinkler', SPRINKLER.cost)),
+        card('boots', t('up.boots'), [t('market.boots1'), t('market.boots2')], '&nbsp;', s.boots ? owned : lv < BOOTS.level ? { locked: BOOTS.level } : btn('boots', BOOTS.cost)),
+        card('plot', t('up.plot'), [t('market.plot1'), t('market.plot2')], t('market.plotOwn', { n: G.farm.ownedCount() }), { html: G.farm.ownedCount() >= 6 ? `<div class="owned-tag">${ICON.check} ${t('market.allOwned')}</div>` : `<div class="note">${t('market.nextPlot')} ${coin(G.farm.nextPlotCost())}</div>` }),
+        card('statue', t('up.statue'), [t('market.statue1'), t('market.statue2')], '&nbsp;', s.statue ? owned : lv < STATUE.level ? { locked: STATUE.level } : btn('statue', STATUE.cost)),
       ].join('')}</div>`;
     } else {
-      body = `<p class="lead">Neighbours pay extra when you fill their orders.</p><div class="grid wide">${s.orders.map((o, i) => {
-        const info = itemInfo(o.item), have = Math.min(s.inv[o.item] || 0, o.qty), ok = have >= o.qty;
-        return `<div class="card order ${ok ? 'ready' : ''}"><div class="who">${esc(o.who)} wants</div>${this.img(o.item, 'big')}<h3>${o.qty} × ${info.name}</h3><div class="obar"><i style="width:${(have / o.qty) * 100}%"></i><span>${have} / ${o.qty}</span></div><p>Pays ${coin(o.coins)} &nbsp;+${o.xp} xp</p><div class="buy"><button class="btn ${ok ? 'gold' : ''}" data-act="order" data-id="${i}" ${ok ? '' : 'disabled'}>Deliver</button></div></div>`;
+      body = `<p class="lead">${t('market.ordersLead')}</p><div class="grid wide">${s.orders.map((o, i) => {
+        const have = Math.min(s.inv[o.item] || 0, o.qty), ok = have >= o.qty;
+        return `<div class="card order ${ok ? 'ready' : ''}"><div class="who">${esc(t('market.wants', { who: t('who.' + o.who) }))}</div>${this.img(o.item, 'big')}<h3>${o.qty} × ${itemName(o.item)}</h3><div class="obar"><i style="width:${(have / o.qty) * 100}%"></i><span>${have} / ${o.qty}</span></div><p>${t('market.pays')} ${coin(o.coins)} &nbsp;+${o.xp} xp</p><div class="buy"><button class="btn ${ok ? 'gold' : ''}" data-act="order" data-id="${i}" ${ok ? '' : 'disabled'}>${t('market.deliver')}</button></div></div>`;
       }).join('')}</div>`;
     }
-    this.sheet('market', `Market <span class="purse">${coin(s.coins)}</span>`, `<div class="tabs">${tabs}</div><div class="tab-body">${body}</div>`, 'market');
+    this.sheet('market', `${t('market.title')} <span class="purse">${coin(s.coins)}</span>`, `<div class="tabs">${tabs}</div><div class="tab-body">${body}</div>`, 'market');
   }
+  langButtons() { return `<div class="seg">${LANG_IDS.map((id) => `<button class="${lang() === id ? 'on' : ''}" data-act="lang" data-id="${id}">${LANGS[id].name}</button>`).join('')}</div>`; }
   openMenu() {
     if (G.mode === 'title') return;
     G.mode = 'menu'; const a = G.audio, s = G.state;
-    this.sheet('menu', 'Paused', `
+    this.sheet('menu', t('menu.title'), `
       <div class="menu">
-        <button class="btn big" data-act="close">Back to the farm</button>
-        <button class="btn big alt" data-act="help">How to play</button>
-        <div class="two"><button class="btn alt" data-act="sfx">Sound: ${a.sfxOn ? 'on' : 'off'}</button><button class="btn alt" data-act="music">Music: ${a.musicOn ? 'on' : 'off'}</button></div>
-        <button class="btn big alt" data-act="save">Save game</button>
-        <button class="btn big red" data-act="newfarm">Start a new farm…</button>
-        <p class="stats">Day ${s.day} · Level ${s.level} · ${fmtNum(s.stats.harvested)} harvested · ${fmtNum(s.stats.earned)} coins earned</p>
-        <p class="sig">${esc(TITLE)} — built with care by <b>${esc(SIGNATURE)}</b></p>
+        <button class="btn big" data-act="close">${t('menu.back')}</button>
+        <button class="btn big alt" data-act="help">${t('menu.how')}</button>
+        <div class="two"><button class="btn alt" data-act="sfx">${t('menu.sound', { on: a.sfxOn })}</button><button class="btn alt" data-act="music">${t('menu.music', { on: a.musicOn })}</button></div>
+        <div class="opt"><span>${t('menu.language')}</span>${this.langButtons()}</div>
+        <button class="btn big alt" data-act="save">${t('menu.save')}</button>
+        <button class="btn big red" data-act="newfarm">${t('menu.new')}</button>
+        <p class="stats">${t('menu.stats', { day: s.day, level: s.level, harvested: fmtNum(s.stats.harvested), earned: fmtNum(s.stats.earned) })}</p>
+        <p class="sig">${esc(TITLE)} — ${t('sig.by')} <b>${esc(signature())}</b></p>
       </div>`, 'narrow');
   }
   openHelp() {
     if (G.mode !== 'title') G.mode = 'menu';
-    const k = (t) => `<kbd>${t}</kbd>`;
-    this.sheet('help', 'How to play', `
-      <div class="help">
-        <div><h4>Farm</h4><p><b>Click a field tile</b> and your farmer does the right thing: till, plant, water or harvest. <b>Drag across tiles</b> to queue up a whole row.</p></div>
-        <div><h4>Move</h4><p>${k('W')}${k('A')}${k('S')}${k('D')} or click anywhere. Hold ${k('Space')} while walking to farm without the mouse.</p></div>
-        <div><h4>Seeds &amp; tools</h4><p>Pick a seed in the hotbar or press ${k('1')}–${k('8')}. ${k('9')} places sprinklers, ${k('0')} is the shovel.</p></div>
-        <div><h4>Water</h4><p>Crops only grow in wet soil. Refill your can at the <b>well</b> or the <b>pond</b>. Rain waters everything for free.</p></div>
-        <div><h4>Market</h4><p>Sell your harvest, buy seeds, animals and upgrades, and fill your neighbours' orders for bonus coins.</p></div>
-        <div><h4>Camera</h4><p><b>Drag</b> to look around, <b>scroll</b> to zoom, ${k('Q')}${k('E')} to turn. ${k('H')} hides the HUD for photos, ${k('M')} mutes.</p></div>
-        <div><h4>Sleep</h4><p>After 7 PM, visit the farmhouse to sleep until morning. Watered crops keep growing overnight.</p></div>
-        <div><h4>Goal</h4><p>Grow the farm, unlock all six plots and raise the <b>Golden Meadowlark</b>.</p></div>
-      </div>
-      <div class="center"><button class="btn big" data-act="close">Let's farm!</button></div>`, 'wide');
+    const k = (key) => `<kbd>${key}</kbd>`;
+    this.sheet('help', t('help.title'), `
+      <div class="help">${['farm', 'move', 'tools', 'water', 'market', 'camera', 'sleep', 'goal'].map((id) => `<div><h4>${t(`help.${id}.h`)}</h4><p>${t('help.' + id, { k })}</p></div>`).join('')}</div>
+      <div class="center"><button class="btn big" data-act="close">${t('help.go')}</button></div>`, 'wide');
   }
   credits() {
     const s = G.state; G.mode = 'menu';
-    this.sheet('credits', 'You did it!', `
+    this.sheet('credits', t('credits.title'), `
       <div class="credits">${this.img('statue', 'hero')}
-        <p class="big">The Golden Meadowlark shines over the finest farm on the island.</p>
-        <p>${s.day} day${s.day === 1 ? '' : 's'} · ${fmtNum(s.stats.harvested)} things harvested · ${fmtNum(s.stats.earned)} coins earned · ${s.stats.orders} orders delivered</p>
+        <p class="big">${t('credits.big')}</p>
+        <p>${t('credits.stats', { days: s.day, harvested: fmtNum(s.stats.harvested), earned: fmtNum(s.stats.earned), orders: s.stats.orders })}</p>
         <div class="rule"></div>
         <p class="small">${esc(TITLE)}</p>
-        <p class="by">built with care by<br><b>${esc(SIGNATURE)}</b></p>
-        <p class="small">Thank you for playing.</p>
-        <button class="btn big" data-act="close">Keep farming</button>
+        <p class="by">${t('sig.by')}<br><b>${esc(signature())}</b></p>
+        <p class="small">${t('credits.thanks')}</p>
+        <button class="btn big" data-act="close">${t('credits.keep')}</button>
       </div>`, 'narrow');
+  }
+  /** Rebuild every piece of text after a language change, keeping whatever is open. */
+  relang() {
+    const modal = this.modal, title = G.mode === 'title';
+    for (const k of ['lastTime', 'lastStatus', 'lastWx', 'lastPrompt', 'lastTip', 'lastCoins']) this[k] = undefined;
+    this.floats = []; this.flying = 0;
+    this.build();
+    if (title) this.showTitle(this.titleHasSave);
+    this.refresh(true);
+    if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
   }
   modalClick(e) {
     if (e.target === this.el.modal) { if (this.modal !== 'credits') this.closeModal(); return; }
@@ -356,8 +360,9 @@ export class UI {
       case 'help': a.play('click'); this.openHelp(); return;
       case 'sfx': a.setSfx(!a.sfxOn); this.soundIcon(); a.play('click'); this.openMenu(); return;
       case 'music': a.setMusic(!a.musicOn); this.soundIcon(); a.play('click'); this.openMenu(); return;
-      case 'save': this.toast(game.save() ? 'Game saved' : 'Saving is not available here — progress lasts until you close the page', game.hasSave() ? 'good' : 'info', 3.5); a.play('click'); this.closeModal(); return;
-      case 'newfarm': b.dataset.act = 'newfarm2'; b.textContent = 'Really erase this farm? Click again'; a.play('error'); return;
+      case 'save': this.toast(t(game.save() ? 'menu.saved' : 'menu.noSave'), game.hasSave() ? 'good' : 'info', 3.5); a.play('click'); this.closeModal(); return;
+      case 'newfarm': b.dataset.act = 'newfarm2'; b.textContent = t('menu.newConfirm'); a.play('error'); return;
+      case 'lang': a.play('click'); setLang(id); return;
       case 'newfarm2': this.modal = null; this.el.modal.className = 'hidden'; this.el.modal.innerHTML = ''; if (this.onTitle) this.onTitle('new'); return;
       default: return;
     }
@@ -366,18 +371,19 @@ export class UI {
 
   // ── title ──────────────────────────────────────────────────────────────────
   showTitle(hasSave) {
-    const t = this.el.title; t.className = '';
+    const el = this.el.title; el.className = ''; this.titleHasSave = hasSave;
     this.root.classList.add('titlemode');
-    t.innerHTML = `
+    el.innerHTML = `
+      <div class="t-lang">${this.langButtons()}</div>
       <div class="t-wrap">
         <div class="logo"><span class="l1">Meadowlark</span><span class="l2">${this.img('sunflower')}Farm</span></div>
-        <p class="tag">A cozy little island farm</p>
+        <p class="tag">${t('title.tag')}</p>
         <div class="t-btns">
-          ${hasSave ? '<button class="btn huge" data-act="play">Continue</button><button class="btn big alt" data-act="new">New farm</button>' : '<button class="btn huge" data-act="play">Play</button>'}
-          <button class="btn big alt" data-act="how">How to play</button>
+          ${hasSave ? `<button class="btn huge" data-act="play">${t('title.continue')}</button><button class="btn big alt" data-act="new">${t('title.new')}</button>` : `<button class="btn huge" data-act="play">${t('title.play')}</button>`}
+          <button class="btn big alt" data-act="how">${t('title.how')}</button>
         </div>
       </div>
-      <div class="t-sig">built with care by <b>${esc(SIGNATURE)}</b></div>`;
+      <div class="t-sig">${t('sig.by')} <b>${esc(signature())}</b></div>`;
   }
   hideTitle() { this.el.title.className = 'hidden'; this.el.title.innerHTML = ''; this.root.classList.remove('titlemode'); }
 }

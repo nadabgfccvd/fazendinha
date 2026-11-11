@@ -51,8 +51,6 @@ export function segDist(px, pz, ax, az, bx, bz) {
   return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
 }
 
-export const fmtNum = (n) => Math.round(n).toLocaleString('en-US');
-export const fmtSecs = (s) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.round(s % 60)}s` : `${Math.max(0, Math.round(s))}s`);
 
 /** Shared game context — every system hangs off this object. */
 export const G = { icons: {}, iconCanvas: {}, interactables: [], colliders: [], t: 0, mode: 'title' };

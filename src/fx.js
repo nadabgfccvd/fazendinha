@@ -2,8 +2,6 @@
 // fireflies, butterflies and gulls.
 
 import * as THREE from 'three';
-import { M } from './materials.js';
-import { L } from './config.js';
 import { groundHeight } from './terrain.js';
 import { G, TAU, rand, clamp, pick, mulberry32 } from './utils.js';
 

@@ -8,7 +8,8 @@ import { resolveCollisions } from './nav.js';
 import { around } from './world.js';
 import { walkable } from './player.js';
 import { ANIMALS, PRODUCTS, L } from './config.js';
-import { G, TAU, clamp, damp, angleDamp, smoothstep, rand, fmtSecs } from './utils.js';
+import { G, TAU, clamp, damp, angleDamp, smoothstep, rand } from './utils.js';
+import { t, fmtSecs, itemName, animalName } from './i18n.js';
 
 const MAKE = { chicken: makeChicken, cow: makeCow, sheep: makeSheep };
 const PEN = { coop: L.coopYard, pasture: L.pasture };
@@ -28,7 +29,7 @@ export class Animals {
       const proxy = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 0.6, 4.4, 6)); proxy.position.set(x, 2.2, z); proxy.visible = false; scene.add(proxy);
       const ready = () => G.state.trees[i] >= TREE_TIME;
       const it = {
-        id: 'tree' + i, kind: 'tree', label: () => 'Apple tree', hint: () => (ready() ? 'Covered in ripe apples' : `Apples in ${fmtSecs(TREE_TIME - G.state.trees[i])}`), verb: () => (ready() ? 'Shake for apples' : 'Shake tree'),
+        id: 'tree' + i, kind: 'tree', label: () => t('it.tree'), hint: () => (ready() ? t('it.tree.ready') : t('it.tree.wait', { t: fmtSecs(TREE_TIME - G.state.trees[i]) })), verb: () => t(ready() ? 'it.tree.shake' : 'it.tree.shake0'),
         pos: { x, z }, reach: 2.3, stand: (px, pz) => around(x, z, 1.35, px, pz), proxy, ringR: 1.1,
         act: () => G.player.startAction('shake', { x, z }, () => this.shake(i)),
       };
@@ -42,7 +43,7 @@ export class Animals {
     const proxy = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.0, 1.2)); proxy.position.y = 0.5; proxy.visible = false; d.root.add(proxy);
     this.dog = { m: d, yaw: 0, path: null, pathT: 0, follow: false, idleT: 0, hop: 0, phase: 0, speed: 0, sit: 0 };
     const it = {
-      id: 'dog', kind: 'dog', label: () => 'Biscuit', hint: () => 'The best farm dog on the island', verb: () => 'Pet Biscuit',
+      id: 'dog', kind: 'dog', label: () => t('it.dog'), hint: () => t('it.dog.hint'), verb: () => t('it.dog.verb'),
       pos: d.root.position, reach: 1.9, stand: (px, pz) => around(d.root.position.x, d.root.position.z, 1.1, px, pz), proxy, ringR: 0.6,
       act: () => G.player.startAction('pet', d.root.position, () => { this.dog.hop = 0.5; G.fx.hearts(d.root.position.x, 1.0, d.root.position.z, 4); G.audio.play('bark'); G.game.emit('petdog'); }),
     };
@@ -77,7 +78,7 @@ export class Animals {
     const e = { type: rec.type, rec, m, root: m.root, bubble, state: 'idle', wait: rand(0.5, 3), tx: 0, tz: 0, yaw: rand(TAU), phase: rand(6), hop: 0, graze: 0, petted: false };
     const ready = () => rec.t >= info.every;
     e.it = {
-      id: 'animal', kind: 'animal', label: () => info.name, hint: () => (ready() ? `${PRODUCTS[info.product].name} is ready!` : `${PRODUCTS[info.product].name} in ${fmtSecs(info.every - rec.t)}`), verb: () => (ready() ? info.verb : `Pet ${info.name.toLowerCase()}`),
+      id: 'animal', kind: 'animal', label: () => animalName(rec.type), hint: () => (ready() ? t('it.prodReady', { name: itemName(info.product) }) : t('it.prodIn', { name: itemName(info.product), t: fmtSecs(info.every - rec.t) })), verb: () => t(`animal.${rec.type}.${ready() ? 'collect' : 'pet'}`),
       pos: m.root.position, reach: big ? 2.3 : 1.9, stand: (px, pz) => around(m.root.position.x, m.root.position.z, big ? 1.45 : 1.0, px, pz), proxy, ringR: big ? 1.1 : 0.6,
       act: () => G.player.startAction(ready() ? 'collect' : 'pet', m.root.position, () => this.interact(e)),
     };
@@ -108,7 +109,7 @@ export class Animals {
       G.game.emit('collect', 1, info.product);
     } else {
       G.audio.play(SOUND[e.type]); G.audio.play('pet');
-      if (!e.petted) { e.petted = true; rec.t = Math.min(info.every, rec.t + 6); G.ui.floatText(pos, 'Happy! −6s', 'pink'); }
+      if (!e.petted) { e.petted = true; rec.t = Math.min(info.every, rec.t + 6); G.ui.floatText(pos, t('float.happy'), 'pink'); }
       G.game.emit('pet');
     }
     G.ui.dirty = true;
@@ -122,7 +123,7 @@ export class Animals {
       G.game.addItem('apple', 3, pos); G.game.addXP(3, pos);
       for (let k = 0; k < 6; k++) G.fx.lit.spawn({ x: tr.x + rand(-1.3, 1.3), y: rand(2, 3.2), z: tr.z + rand(-1.3, 1.3), vy: rand(0, 1.5), vx: rand(-0.6, 0.6), vz: rand(-0.6, 0.6), size: 0.24, life: 0.9, color: 0xe22d2d, g: 14, floor: 0.12 });
       G.game.emit('apple', 3);
-    } else G.ui.floatText({ x: tr.x, y: 2.6, z: tr.z }, `Apples in ${fmtSecs(TREE_TIME - s.trees[i])}`, 'white');
+    } else G.ui.floatText({ x: tr.x, y: 2.6, z: tr.z }, t('float.applesIn', { t: fmtSecs(TREE_TIME - s.trees[i]) }), 'white');
     G.ui.dirty = true;
   }
 

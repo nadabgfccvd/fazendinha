@@ -17,16 +17,18 @@ import { Controls } from './controls.js';
 import { Game } from './game.js';
 import { UI } from './ui.js';
 import { renderIcons } from './icons.js';
+import { t, initLang, onLang } from './i18n.js';
 
 async function boot() {
   const canvas = document.getElementById('game'), root = document.getElementById('ui');
+  initLang();
   // the UI font is embedded; make sure it is ready before any canvas text is drawn
   try { await Promise.race([document.fonts.load('700 40px Fredoka'), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* ignore */ }
 
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) {
-    root.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2em;font-size:1.3em;pointer-events:auto"><div><b style="font-size:1.6em">${TITLE}</b><br><br>This game needs WebGL, which doesn't seem to be available in this browser.</div></div>`;
+    root.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2em;font-size:1.3em;pointer-events:auto"><div><b style="font-size:1.6em">${TITLE}</b><br><br>${t('webgl.missing')}</div></div>`;
     return;
   }
   const quality = { level: 3, locked: !!window.__LOCKQ, acc: 0, n: 0, warmup: 120 };
@@ -60,7 +62,7 @@ async function boot() {
   const startPlay = () => {
     ui.hideTitle(); G.mode = 'play'; G.cam.enterPlay(); G.audio.play('whoosh'); ui.dirty = true;
     if (!G.state.help) setTimeout(() => { if (G.mode === 'play' && !ui.modal) ui.openHelp(); }, 1500);
-    else ui.banner(`Day ${G.state.day}`, 'Welcome back to the farm');
+    else ui.banner(t('hud.day', { n: G.state.day }), t('banner.welcome'));
   };
   ui.onTitle = (act) => {
     G.audio.init();
@@ -68,6 +70,9 @@ async function boot() {
     if (act === 'new') { game.wipe(); game.begin(game.fresh()); }
     startPlay();
   };
+
+  // switching language repaints the 3D signs and rebuilds the HUD in place
+  onLang(() => { G.world.relabel(); G.farm.refreshPlots(); ui.relang(); });
 
   const resize = () => {
     const w = innerWidth, h = innerHeight;

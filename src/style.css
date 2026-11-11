@@ -153,6 +153,10 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
 .r-cnt { font-weight: 700; font-size: 1.2em; min-width: 2.6em; text-align: right; margin-right: .3em; }
 .nothing { text-align: center; padding: 2.5em 1em; color: var(--ink2); } .nothing img { width: 6em; height: 6em; opacity: .5; filter: grayscale(.6); } .nothing p { margin: .4em 0 0; }
 .menu { display: flex; flex-direction: column; gap: .55em; } .menu .two { display: flex; gap: .55em; } .menu .two .btn { flex: 1; }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: .8em; padding: .1em .2em; font-weight: 500; }
+.seg { display: inline-flex; background: #f1e3bf; border-radius: .8em; padding: .18em; gap: .15em; }
+.seg button { padding: .32em .9em; border-radius: .65em; font-weight: 600 !important; color: var(--ink2) !important; transition: all .12s; }
+.seg button:hover { background: #f7ecd0; } .seg button.on { background: var(--ink); color: #fff8e6 !important; }
 .menu .stats { margin: .5em 0 0; text-align: center; font-size: .86em; color: var(--ink2); } .menu .sig { margin: 0; text-align: center; font-size: .86em; color: var(--ink2); }
 .help { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: .6em; margin-bottom: 1em; }
 .help > div { background: #fff; border-radius: 1em; padding: .6em .85em .7em; box-shadow: inset 0 -.16em 0 rgba(91, 58, 30, .07); }
@@ -177,6 +181,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
 .t-btns .btn.alt { min-width: 11em; }
 .t-sig { position: absolute; left: 0; right: 0; bottom: 1.3em; text-align: center; color: #fff; font-size: 1.05em; font-weight: 400; text-shadow: 0 .08em .3em rgba(20, 40, 60, .8); animation: fadein 1.2s .8s both; }
 .t-sig b { font-weight: 600; }
+.t-lang { position: absolute; top: 1em; right: 1em; animation: fadein 1.2s .4s both; } .t-lang .seg { background: rgba(255, 248, 230, .92); box-shadow: 0 .2em 0 rgba(20, 40, 60, .25); }
 
 @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes toastin { from { opacity: 0; transform: translateY(-.7em) scale(.9); } to { opacity: 1; transform: none; } }

@@ -32,6 +32,7 @@ top-left corner all the way to the **Golden Meadowlark**.
 - Click-to-move path-finding, task queue, touch support, responsive HUD
 - Procedural sound effects, a generative soundtrack and ambience (WebAudio)
 - Auto-save to `localStorage` (when the browser allows it)
+- English and Brazilian Portuguese — picked from the browser language, switchable on the title screen and in the menu (`?lang=pt` forces one)
 
 ## Develop
 
@@ -40,11 +41,16 @@ npm install
 npm run build      # bundles src/ → index.html (minified)
 npm run dev        # rebuilds on change (unminified)
 npm run serve      # serves the folder on http://localhost:5173
+npm run lint       # eslint: missing imports, dead code, shadowed translate calls
+npm test           # unit tests (dictionaries, formats)
+npm run test:browser   # boots the built game in headless Chromium (needs: npx playwright install chromium)
 ```
 
 | File | Purpose |
 | --- | --- |
 | `src/config.js` | All balance numbers, the island layout and the signature text |
+| `src/i18n.js` · `src/lang/*.js` · `src/prefs.js` | Translation layer, the English and Portuguese dictionaries, player preferences |
+| `src/quests.js` | The chain of goals |
 | `src/main.js` | Boot and frame loop |
 | `src/game.js` | Save state, economy, levels, goals, orders, time and weather |
 | `src/farm.js` · `src/animals.js` · `src/player.js` | Field tiles and crops · livestock, orchard, dog · the farmer |
