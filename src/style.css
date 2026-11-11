@@ -258,4 +258,12 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
   #tl { width: 14.5em; } .q-tip { display: none; } #bag { width: 9.6em; } .slot { width: 2.9em; height: 2.9em; } #water { width: 3.6em; }
   #tc { width: 40vw; } .st.grow { display: none; }
 }
-@media (max-width: 560px) { #bag { bottom: 6.2em; } #quest .q-h { display: none; } #p-level { max-width: 12em; } }
+@media (max-width: 560px) {
+  #bag { bottom: 6.2em; } #quest .q-h { display: none; } #p-level { max-width: 12em; }
+  .sea i { display: none; } .sea { padding: .1em .3em; margin-left: 0; } #b-help { display: none; } #tc { width: auto; max-width: 46vw; } #clock { gap: .3em; padding: .3em .55em .3em .4em; } #time { min-width: 0; }
+  .rbtn { width: 2.4em; height: 2.4em; } #tr { gap: .3em; }
+}
+#day, #time { white-space: nowrap; }
+/* the backpack folds down to its title bar (tap it); on small screens it starts folded */
+.bag-h { cursor: pointer; pointer-events: auto; } #bag.min #chips, #bag.min #bag-empty { display: none; } #bag.min { width: auto; } #bag.min .bag-h { margin-bottom: 0; }
+.bag-h::after { content: '▾'; margin-left: .4em; opacity: .55; font-size: .9em; } #bag.min .bag-h::after { content: '▸'; }

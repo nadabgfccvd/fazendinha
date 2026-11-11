@@ -100,6 +100,9 @@ export class UI {
       if (id === 'sprinkler' && s.level < SPRINKLER.level) { this.toast(t('hud.unlockAt', { name: t('unlock.sprinkler'), n: SPRINKLER.level }), 'info', 2); return; }
       G.game.select(id);
     });
+    $('.bag-h', this.el.bag).addEventListener('click', () => { this.bagMin = !this.el.bag.classList.contains('min'); this.el.bag.classList.toggle('min', this.bagMin); G.audio.play('tab'); });
+    if (this.bagMin === undefined) this.bagMin = innerWidth <= 560;
+    this.el.bag.classList.toggle('min', this.bagMin);
     $('#f-stop').addEventListener('click', () => { G.audio.play('click'); G.fishing.end(); });
     $('#b-book').addEventListener('click', () => { G.audio.play('click'); this.openBook(); });
     $('#b-sound').addEventListener('click', () => this.toggleSound());
