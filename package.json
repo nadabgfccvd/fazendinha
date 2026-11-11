@@ -1,0 +1,18 @@
+{
+  "name": "meadowlark-farm",
+  "version": "1.0.0",
+  "description": "Meadowlark Farm — a cozy 3D farming game in a single self-contained HTML file.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

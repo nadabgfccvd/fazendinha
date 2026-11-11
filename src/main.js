@@ -1,0 +1,120 @@
+// Meadowlark Farm — entry point: boots every system and runs the frame loop.
+
+import * as THREE from 'three';
+import { G } from './utils.js';
+import * as config from './config.js';
+const { TITLE } = config;
+import { Sky } from './sky.js';
+import { World } from './world.js';
+import { windUniforms } from './materials.js';
+import { Farm } from './farm.js';
+import { Animals } from './animals.js';
+import { Player } from './player.js';
+import { FX } from './fx.js';
+import { AudioSys } from './audio.js';
+import { CamRig } from './camera.js';
+import { Controls } from './controls.js';
+import { Game } from './game.js';
+import { UI } from './ui.js';
+import { renderIcons } from './icons.js';
+
+async function boot() {
+  const canvas = document.getElementById('game'), root = document.getElementById('ui');
+  // the UI font is embedded; make sure it is ready before any canvas text is drawn
+  try { await Promise.race([document.fonts.load('700 40px Fredoka'), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* ignore */ }
+
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+  catch (e) {
+    root.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2em;font-size:1.3em;pointer-events:auto"><div><b style="font-size:1.6em">${TITLE}</b><br><br>This game needs WebGL, which doesn't seem to be available in this browser.</div></div>`;
+    return;
+  }
+  const quality = { level: 3, locked: !!window.__LOCKQ, acc: 0, n: 0, warmup: 120 };
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.5, 2000);
+  G.renderer = renderer; G.scene = scene; G.camera = camera;
+
+  G.audio = new AudioSys();
+  renderIcons();
+  G.sky = new Sky(scene);
+  G.world = new World(scene);
+  G.farm = new Farm(scene);
+  G.animals = new Animals(scene);
+  G.world.buildNav();
+  G.player = new Player(scene);
+  G.fx = new FX(scene);
+  G.cam = new CamRig(camera);
+  G.game = new Game();
+  G.ui = new UI(root);
+  G.controls = new Controls(canvas, scene);
+
+  const game = G.game, ui = G.ui;
+  G.mode = 'title';
+  game.begin(game.load() || game.fresh());
+  ui.showTitle(game.hasSave());
+
+  const startPlay = () => {
+    ui.hideTitle(); G.mode = 'play'; G.cam.enterPlay(); G.audio.play('whoosh'); ui.dirty = true;
+    if (!G.state.help) setTimeout(() => { if (G.mode === 'play' && !ui.modal) ui.openHelp(); }, 1500);
+    else ui.banner(`Day ${G.state.day}`, 'Welcome back to the farm');
+  };
+  ui.onTitle = (act) => {
+    G.audio.init();
+    if (act === 'how') { G.audio.play('click'); ui.openHelp(); return; }
+    if (act === 'new') { game.wipe(); game.begin(game.fresh()); }
+    startPlay();
+  };
+
+  const resize = () => {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? 58 : 45; camera.updateProjectionMatrix();
+  };
+  window.addEventListener('resize', resize); resize();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) game.save(); });
+  window.addEventListener('pagehide', () => game.save());
+
+  /** Advance the whole game by dt seconds. */
+  const step = (dt) => {
+    G.t += dt; const t = G.t, mode = G.mode;
+    let mv = null;
+    if (mode === 'play') mv = G.controls.update(dt, t);
+    if (mode === 'play' || mode === 'market') { game.update(dt); G.farm.update(dt, t); G.animals.update(dt, t); }
+    if (mode !== 'menu') G.player.update(dt, mv, t);
+    const rain = G.rainF || 0;
+    windUniforms.uTime.value = t; windUniforms.uWind.value = 1 + rain * 1.3; G.ocean.material.uniforms.uTime.value = t;
+    G.cam.update(dt, mode);
+    G.sky.update(G.state.time, rain, dt, G.cam.target, camera);
+    G.world.update(dt, t); G.fx.update(dt, t); ui.update(dt);
+  };
+
+  // drop rendering quality on slow machines instead of dropping frames
+  const govern = (raw) => {
+    if (quality.locked || document.hidden || raw > 0.5) return;
+    if (quality.warmup > 0) { quality.warmup--; return; }   // ignore shader-compile hitches right after start-up
+    quality.acc += raw; quality.n++;
+    if (quality.n < 80) return;
+    const avg = quality.acc / quality.n; quality.acc = 0; quality.n = 0;
+    if (avg < 0.034 || quality.level === 0) return;
+    quality.level--;
+    if (quality.level === 2) renderer.setPixelRatio(1);
+    else if (quality.level === 1) { G.sky.sun.shadow.mapSize.set(1024, 1024); if (G.sky.sun.shadow.map) { G.sky.sun.shadow.map.dispose(); G.sky.sun.shadow.map = null; } }
+    else { renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
+    renderer.setSize(innerWidth, innerHeight);
+  };
+
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const raw = clock.getDelta();
+    step(Math.min(raw, 0.05));
+    renderer.render(scene, camera);
+    govern(raw);
+    window.__frames = (window.__frames || 0) + 1;
+  });
+  window.__farm = { G, step, startPlay, quality, config };   // handy for debugging and automated tests
+  window.__ready = true;
+}
+boot();

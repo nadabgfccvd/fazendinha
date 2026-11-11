@@ -1,0 +1,383 @@
+// HUD, hotbar, market, menus, title screen and all the little pop-ups.
+
+import * as THREE from 'three';
+import { TITLE, SIGNATURE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL } from './config.js';
+import { QUESTS } from './game.js';
+import { G, clamp, fmtNum, fmtSecs } from './utils.js';
+
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const ICON = {
+  sound: svg('<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>'),
+  mute: svg('<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9.5l4.5 5M21.5 9.5l-4.5 5"/>'),
+  menu: svg('<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'),
+  close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  drop: '<svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.6 6.5 8 6.5 11.7a6.5 6.5 0 01-13 0C5.5 10.5 8.4 7.1 12 2.5z" fill="#4ab3f4" stroke="#2587cf" stroke-width="1.6"/><path d="M9 14.5a3 3 0 002.4 3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'stroke-width="3.2"'),
+  sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffc93c"/><g stroke="#ffc93c" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></g></svg>',
+  moon: '<svg viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 019.4 4.5a8 8 0 1010.1 10.1z" fill="#b9c8ff"/></svg>',
+  rain: '<svg viewBox="0 0 24 24"><path d="M7 15.5a4.2 4.2 0 01.6-8.4 5.4 5.4 0 0110.3 1.4 3.6 3.6 0 01-.6 7z" fill="#9db7cf"/><g stroke="#4ab3f4" stroke-width="2.2" stroke-linecap="round"><path d="M8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/></g></svg>',
+};
+const coin = (n) => `<span class="c"><i class="coin"></i>${fmtNum(n)}</span>`;
+const SLOTS = [...CROP_IDS, 'sprinkler', 'shovel'];
+const _v = new THREE.Vector3();
+
+export class UI {
+  constructor(root) {
+    this.root = root; this.dirty = true; this.floats = []; this.tab = 'sell'; this.modal = null; this.hotKey = ''; this.clockT = 0; this.hudOff = false; this.flying = 0;
+    this.build();
+  }
+  img(id, cls = '') { return `<img class="${cls}" src="${G.icons[id] || ''}" alt="" draggable="false">`; }
+
+  build() {
+    const slots = SLOTS.map((id, i) => `<button class="slot" data-sel="${id}" title="${esc(CROPS[id] ? CROPS[id].name + ' seeds' : id === 'shovel' ? 'Shovel — dig things up' : 'Sprinkler')}">${this.img(id)}<span class="cnt"></span><span class="key">${(i + 1) % 10}</span><span class="lock">${ICON.lock}<small></small></span></button>`).join('');
+    const chips = ITEM_IDS.map((id) => `<div class="chip" data-item="${id}" title="${esc(itemInfo(id).name)}">${this.img(id)}<b></b></div>`).join('');
+    this.root.innerHTML = `
+      <div id="hud">
+        <div id="tl">
+          <div class="pill" id="p-coins"><i class="coin big"></i><b id="coins">0</b></div>
+          <div class="pill" id="p-level"><span class="lv" id="lv">1</span><div class="xp"><i id="xpbar"></i></div><small id="xptxt"></small></div>
+          <div id="quest"><div class="q-h"><span id="q-idx"></span><span id="q-rew"></span></div><div class="q-t" id="q-text"></div><div class="q-bar"><i id="q-fill"></i></div><div class="q-tip" id="q-tip"></div></div>
+        </div>
+        <div id="tc">
+          <div class="pill" id="clock"><span id="wx"></span><b id="day"></b><span id="time"></span></div>
+          <div id="status"></div>
+          <div id="banner"><b></b><span></span></div>
+          <div id="toasts"></div>
+        </div>
+        <div id="tr">
+          <button class="rbtn" id="b-sound" title="Sound on / off (M)"></button>
+          <button class="rbtn" id="b-help" title="How to play"><b>?</b></button>
+          <button class="rbtn" id="b-menu" title="Menu (Esc)">${ICON.menu}</button>
+        </div>
+        <div id="bag"><div class="bag-h">Backpack <span id="bag-v"></span></div><div id="chips">${chips}</div><div id="bag-empty">empty — go harvest something!</div></div>
+        <div id="bottom">
+          <div id="prompt"></div>
+          <div id="bar">
+            <div id="water" title="Watering can — refill at the well or the pond">${ICON.drop}<div class="wbar"><i id="wfill"></i></div><small id="wtxt"></small></div>
+            <div id="slots">${slots}</div>
+          </div>
+        </div>
+      </div>
+      <div id="tip"></div>
+      <div id="floats"></div>
+      <div id="modal" class="hidden"></div>
+      <div id="title" class="hidden"></div>
+      <div id="fade"></div>`;
+    this.el = {};
+    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'status', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins']) this.el[id] = document.getElementById(id);
+    this.slotEls = [...this.el.slots.children]; this.chipEls = {}; for (const c of this.el.chips.children) this.chipEls[c.dataset.item] = c;
+
+    this.el.slots.addEventListener('click', (e) => {
+      const b = e.target.closest('.slot'); if (!b || G.mode !== 'play') return;
+      const id = b.dataset.sel, s = G.state;
+      if (CROPS[id] && s.level < CROPS[id].level) { this.toast(`${CROPS[id].name} seeds unlock at level ${CROPS[id].level}`, 'info', 2); return; }
+      if (id === 'sprinkler' && s.level < SPRINKLER.level) { this.toast(`Sprinklers unlock at level ${SPRINKLER.level}`, 'info', 2); return; }
+      G.game.select(id);
+    });
+    $('#b-sound').addEventListener('click', () => this.toggleSound());
+    $('#b-help').addEventListener('click', () => { G.audio.play('click'); this.openHelp(); });
+    $('#b-menu').addEventListener('click', () => { G.audio.play('click'); this.openMenu(); });
+    this.el.modal.addEventListener('click', (e) => this.modalClick(e));
+    this.el.title.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && this.onTitle) this.onTitle(b.dataset.act); });
+    this.el.banner.addEventListener('animationend', () => this.el.banner.classList.remove('show'));
+    // HUD buttons must never take keyboard focus (Space / Enter belong to the game)
+    this.el.hud.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+    this.soundIcon();
+  }
+
+  // ── HUD refresh ────────────────────────────────────────────────────────────
+  refresh(force) {
+    if (!G.state) return;
+    this.dirty = false;
+    const s = G.state, el = this.el;
+    el.coins.textContent = fmtNum(s.coins);
+    if (this.lastCoins !== undefined && s.coins > this.lastCoins) { el['p-coins'].classList.remove('bump'); void el['p-coins'].offsetWidth; el['p-coins'].classList.add('bump'); }
+    this.lastCoins = s.coins;
+    el.lv.textContent = s.level;
+    const a = LEVEL_XP[s.level], b = LEVEL_XP[Math.min(MAX_LEVEL, s.level + 1)];
+    el.xpbar.style.width = (s.level >= MAX_LEVEL ? 100 : clamp((s.xp - a) / (b - a)) * 100) + '%';
+    el.xptxt.textContent = s.level >= MAX_LEVEL ? 'max level' : `${s.xp - a} / ${b - a} xp`;
+    // goal
+    const q = QUESTS[s.quest];
+    if (q) {
+      el['q-idx'].textContent = `Goal ${s.quest + 1} of ${QUESTS.length}`;
+      el['q-rew'].innerHTML = q.coins ? coin(q.coins) : '';
+      el['q-text'].textContent = q.text + (q.n > 1 ? `  (${Math.min(s.qn, q.n)}/${q.n})` : '');
+      el['q-fill'].style.width = clamp(s.qn / q.n) * 100 + '%';
+      el['q-tip'].textContent = q.tip;
+    } else {
+      el['q-idx'].textContent = 'All goals complete'; el['q-rew'].innerHTML = ''; el['q-text'].textContent = 'The farm is yours. Enjoy it!'; el['q-fill'].style.width = '100%'; el['q-tip'].textContent = `Day ${s.day} · ${fmtNum(s.stats.earned)} coins earned`;
+    }
+    // hotbar
+    this.slotEls.forEach((b) => {
+      const id = b.dataset.sel; let cnt = '', locked = 0, empty = false;
+      if (CROPS[id]) { cnt = s.seeds[id]; empty = !cnt; if (s.level < CROPS[id].level) locked = CROPS[id].level; }
+      else if (id === 'sprinkler') { cnt = s.sprinklers; empty = !cnt; if (s.level < SPRINKLER.level) locked = SPRINKLER.level; }
+      b.classList.toggle('sel', s.sel === id); b.classList.toggle('empty', empty && !locked); b.classList.toggle('locked', !!locked);
+      b.children[1].textContent = locked ? '' : cnt; b.children[3].lastChild.textContent = locked ? `Lv ${locked}` : '';
+    });
+    const cap = G.game.canCap();
+    el.wfill.style.width = (s.water / cap) * 100 + '%'; el.wtxt.textContent = `${s.water}/${cap}`; el.water.classList.toggle('low', s.water === 0);
+    // backpack
+    let any = false;
+    for (const id of ITEM_IDS) { const n = s.inv[id] || 0, c = this.chipEls[id]; c.classList.toggle('on', n > 0); if (n > 0) { any = true; c.lastChild.textContent = n; } }
+    el['bag-empty'].style.display = any ? 'none' : ''; el['bag-v'].innerHTML = any ? coin(G.game.sellValue()) : '';
+    this.clock(true);
+  }
+  clock(force) {
+    const s = G.state, el = this.el, label = G.game.timeLabel();
+    if (!force && label === this.lastTime) return;
+    this.lastTime = label;
+    el.day.textContent = `Day ${s.day}`; el.time.textContent = label;
+    const h = G.game.hour(), wx = (G.rainF || 0) > 0.4 ? 'rain' : h >= 5.5 && h < 20 ? 'sun' : 'moon';
+    if (wx !== this.lastWx) { this.lastWx = wx; el.wx.innerHTML = ICON[wx]; }
+    const c = G.farm.counts(), parts = [];
+    if (c.ripe) parts.push(`<span class="st ripe">${c.ripe} ripe</span>`);
+    if (c.thirsty) parts.push(`<span class="st dry">${c.thirsty} thirsty</span>`);
+    if (c.growing) parts.push(`<span class="st grow">${c.growing} growing</span>`);
+    const html = parts.join(''); if (html !== this.lastStatus) { this.lastStatus = html; el.status.innerHTML = html; }
+  }
+
+  // ── pop-ups ────────────────────────────────────────────────────────────────
+  toast(html, kind = 'info', secs = 3) {
+    const box = this.el.toasts;
+    for (const c of box.children) if (c.dataset.msg === html) { c.dataset.until = performance.now() + secs * 1000; return; }
+    while (box.children.length >= 3) box.firstChild.remove();
+    const d = document.createElement('div'); d.className = `toast ${kind}`; d.innerHTML = html; d.dataset.msg = html; d.dataset.until = performance.now() + secs * 1000;
+    box.appendChild(d);
+  }
+  questDone(q) { this.toast(`<b>Goal complete!</b> ${esc(q.text)}${q.coins ? ` &nbsp;${coin(q.coins)}` : ''}`, 'quest', 4); const e = this.el.quest; e.classList.remove('done'); void e.offsetWidth; e.classList.add('done'); }
+  banner(title, sub = '') {
+    const b = this.el.banner; b.firstChild.textContent = title; b.lastChild.textContent = sub;
+    b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  }
+  project(p) {
+    _v.set(p.x, p.y, p.z).project(G.camera);
+    return { x: (_v.x * 0.5 + 0.5) * innerWidth, y: (-_v.y * 0.5 + 0.5) * innerHeight, ok: _v.z < 1 && _v.z > -1 };
+  }
+  floatText(pos, text, cls = 'white') {
+    if (this.hudOff || this.floats.length > 40) return;
+    const d = document.createElement('div'); d.className = `float ${cls}`; d.innerHTML = cls === 'coin' ? `<i class="coin"></i>${esc(text)}` : esc(text);
+    this.el.floats.appendChild(d);
+    this.floats.push({ d, x: pos.x, y: pos.y, z: pos.z, t: 0, life: 1.25 });
+  }
+  /** An item icon that arcs from the world into the backpack. */
+  flyIcon(id, pos, n = 1) {
+    if (this.hudOff || !pos || this.flying > 26 || !G.icons[id]) return;
+    const a = this.project(pos); if (!a.ok) return;
+    const chip = this.chipEls[id], target = chip && chip.classList.contains('on') ? chip : this.el.bag, r = target.getBoundingClientRect();
+    const tx = r.left + r.width / 2, ty = r.top + r.height / 2;
+    for (let k = 0; k < Math.min(n, 3); k++) {
+      const im = document.createElement('img'); im.src = G.icons[id]; im.className = 'fly'; im.style.left = a.x + 'px'; im.style.top = a.y + 'px';
+      this.el.floats.appendChild(im); this.flying++;
+      const dx = tx - a.x, dy = ty - a.y, done = () => { im.remove(); this.flying--; const c = this.chipEls[id]; if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } };
+      if (!im.animate) { done(); continue; }
+      const an = im.animate([
+        { transform: 'translate(-50%,-50%) scale(.3)', opacity: 1, offset: 0 },
+        { transform: `translate(calc(-50% + ${dx * 0.25 + k * 14}px), calc(-50% + ${Math.min(dy * 0.25, 0) - 80}px)) scale(1.2)`, opacity: 1, offset: 0.4 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.45)`, opacity: 0.9, offset: 1 },
+      ], { duration: 620 + k * 90, easing: 'cubic-bezier(.45,0,.55,1)' });
+      an.onfinish = done; an.oncancel = done;
+    }
+  }
+  fade(on, cb) { const f = this.el.fade; f.classList.toggle('on', on); if (cb) setTimeout(cb, 750); }
+
+  /** Tooltip (mouse) or action prompt (keyboard) for the thing under attention. */
+  setHot(hot, keys, mouse) {
+    let title = '', hint = '', act = '';
+    if (hot && hot.it) { title = hot.it.label(); hint = hot.it.hint(); act = hot.it.verb(); }
+    else if (hot && hot.a) { title = hot.a.label || ''; hint = hot.a.kind ? '' : hot.a.why || ''; act = hot.a.kind ? hot.a.label : ''; }
+    const pr = this.el.prompt, tip = this.el.tip;
+    const pk = keys && (act || title) ? (act ? `<kbd>Space</kbd>${esc(act)}` : `<span class="dim">${esc(title)}</span>`) : '';
+    if (pk !== this.lastPrompt) { this.lastPrompt = pk; pr.innerHTML = pk; pr.classList.toggle('show', !!pk); }
+    const tk = !keys && hot && title ? `<b>${esc(title)}</b>${hint ? `<span>${esc(hint)}</span>` : ''}` : '';
+    if (tk !== this.lastTip) { this.lastTip = tk; tip.innerHTML = tk; tip.classList.toggle('show', !!tk); }
+    if (tk) { const x = Math.min(mouse.x + 18, innerWidth - tip.offsetWidth - 8), y = Math.min(mouse.y + 20, innerHeight - tip.offsetHeight - 8); tip.style.transform = `translate(${x}px, ${y}px)`; }
+  }
+
+  update(dt) {
+    if (this.dirty) this.refresh();
+    this.clockT -= dt; if (this.clockT <= 0 && G.state) { this.clockT = 0.5; this.clock(); }
+    for (let i = this.floats.length - 1; i >= 0; i--) {
+      const f = this.floats[i]; f.t += dt;
+      if (f.t >= f.life) { f.d.remove(); this.floats.splice(i, 1); continue; }
+      const k = f.t / f.life, p = this.project({ x: f.x, y: f.y + k * 1.1, z: f.z });
+      f.d.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%) scale(${(0.6 + Math.min(1, k * 6) * 0.4).toFixed(3)})`;
+      f.d.style.opacity = p.ok ? (k > 0.7 ? (1 - k) / 0.3 : 1) : 0;
+    }
+    const now = performance.now();
+    for (const c of [...this.el.toasts.children]) { if (now > +c.dataset.until) { if (!c.classList.contains('out')) { c.classList.add('out'); setTimeout(() => c.remove(), 260); } } }
+  }
+
+  // ── sound buttons ──────────────────────────────────────────────────────────
+  soundIcon() { const a = G.audio; this.el['b-sound'].innerHTML = a.sfxOn || a.musicOn ? ICON.sound : ICON.mute; }
+  toggleSound() { const a = G.audio, on = !(a.sfxOn || a.musicOn); a.init(); a.setSfx(on); a.setMusic(on); this.soundIcon(); if (on) a.play('click'); if (this.modal === 'menu') this.openMenu(); }
+
+  /** UI-level keys. Returns true when the key was consumed. */
+  key(code) {
+    if (code === 'KeyM') { this.toggleSound(); return true; }
+    if (this.modal) {
+      if (code === 'Escape' || code === 'KeyP') this.closeModal();
+      else if (this.modal === 'market' && /^Digit[1-5]$/.test(code)) { this.tab = ['sell', 'seeds', 'animals', 'upgrades', 'orders'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderMarket(); }
+      else if ((code === 'Enter' || code === 'Space') && (this.modal === 'help' || this.modal === 'credits')) this.closeModal();
+      return true;
+    }
+    if (G.mode === 'title') { if (code === 'Enter' || code === 'Space') { if (this.onTitle) this.onTitle('play'); return true; } return false; }
+    if (code === 'Escape' || code === 'KeyP') { if (G.mode === 'play') this.openMenu(); return true; }
+    if (code === 'KeyH' && G.mode === 'play') { this.hudOff = !this.hudOff; this.root.classList.toggle('nohud', this.hudOff); return true; }
+    if (code === 'KeyB' && G.mode === 'play') { G.game.openMarket(); return true; }
+    return false;
+  }
+
+  // ── modals ─────────────────────────────────────────────────────────────────
+  sheet(kind, title, body, cls = '') {
+    this.modal = kind; this.setHot(null, false, null);
+    this.el.modal.className = '';
+    this.el.modal.innerHTML = `<div class="sheet ${cls}"><div class="sh-head"><h2>${title}</h2><button class="x" data-act="close" title="Close (Esc)">${ICON.close}</button></div><div class="sh-body">${body}</div></div>`;
+  }
+  closeModal() {
+    if (!this.modal) return;
+    const was = this.modal; this.modal = null; this.el.modal.className = 'hidden'; this.el.modal.innerHTML = '';
+    if (G.mode !== 'title' && G.mode !== 'sleep') G.mode = 'play';
+    G.audio.play('click'); this.dirty = true;
+    if (was === 'help' && G.state && !G.state.help) { G.state.help = true; if (G.mode === 'play') this.toast('Follow the goals in the top-left corner. Have fun!', 'info', 5); }
+    if (was === 'credits') G.cam.focus = null;
+    G.controls.reset();
+  }
+  openMarket(tab) {
+    if (tab) this.tab = tab;
+    G.mode = 'market'; G.audio.play('whoosh'); G.controls.reset(); this.renderMarket();
+  }
+  renderMarket() {
+    const s = G.state, tab = this.tab, lv = s.level;
+    const nItems = ITEM_IDS.reduce((a, id) => a + (s.inv[id] || 0), 0), nOrders = s.orders.filter((o) => (s.inv[o.item] || 0) >= o.qty).length;
+    const tabs = [['sell', 'Sell', nItems], ['seeds', 'Seeds', 0], ['animals', 'Animals', 0], ['upgrades', 'Upgrades', 0], ['orders', 'Orders', nOrders]]
+      .map(([id, name, badge]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}">${name}${badge ? `<i>${badge}</i>` : ''}</button>`).join('');
+    const lockTag = (need) => `<div class="locked-tag">${ICON.lock} Level ${need}</div>`;
+    let body = '';
+    if (tab === 'sell') {
+      const rows = ITEM_IDS.filter((id) => s.inv[id] > 0).map((id) => {
+        const info = itemInfo(id), n = s.inv[id];
+        return `<div class="row">${this.img(id)}<div class="r-name"><b>${info.name}</b><small>${coin(info.sell)} each</small></div><div class="r-cnt">×${n}</div><button class="btn sm" data-act="sell" data-id="${id}" data-n="1">Sell 1</button><button class="btn sm gold" data-act="sell" data-id="${id}" data-n="${n}">Sell all ${coin(n * info.sell)}</button></div>`;
+      }).join('');
+      body = rows ? `<div class="sell-top"><div>Everything in your backpack is worth <b>${coin(G.game.sellValue())}</b></div><button class="btn gold" data-act="sellall">Sell everything</button></div><div class="rows">${rows}</div>`
+        : `<div class="nothing">${this.img('wheat')}<p>Your backpack is empty.<br>Harvest some crops and come back!</p></div>`;
+    } else if (tab === 'seeds') {
+      body = `<div class="grid">${CROP_IDS.map((id) => {
+        const c = CROPS[id], locked = lv < c.level;
+        return `<div class="card ${locked ? 'locked' : ''}">${this.img(id)}<h3>${c.name}</h3><p>Grows in ${fmtSecs(c.grow)}${c.regrow ? ' · <em>regrows</em>' : ''}</p><p>Sells for ${coin(c.sell)}</p><div class="own">You have ${s.seeds[id]}</div>${locked ? lockTag(c.level)
+          : `<div class="buy"><button class="btn sm" data-act="seed" data-id="${id}" data-n="1" ${s.coins < c.seed ? 'disabled' : ''}>1 · ${coin(c.seed)}</button><button class="btn sm" data-act="seed" data-id="${id}" data-n="8" ${s.coins < c.seed * 8 ? 'disabled' : ''}>8 · ${coin(c.seed * 8)}</button></div>`}</div>`;
+      }).join('')}</div>`;
+    } else if (tab === 'animals') {
+      body = `<div class="grid wide">${Object.keys(ANIMALS).map((t) => {
+        const a = ANIMALS[t], pr = PRODUCTS[a.product], have = G.animals.count(t), locked = lv < a.level, full = have >= a.max;
+        return `<div class="card ${locked ? 'locked' : ''}">${this.img(t, 'big')}<h3>${a.name}</h3><p>${pr.name} every ${fmtSecs(a.every)}</p><p>${pr.name} sells for ${coin(pr.sell)}</p><div class="own">You have ${have} of ${a.max}</div>${locked ? lockTag(a.level)
+          : `<div class="buy"><button class="btn" data-act="animal" data-id="${t}" ${full || s.coins < a.cost ? 'disabled' : ''}>${full ? 'Pen is full' : `Buy · ${coin(a.cost)}`}</button></div>`}</div>`;
+      }).join('')}</div>`;
+    } else if (tab === 'upgrades') {
+      const next = CAN_TIERS[s.can + 1], card = (icon, name, lines, own, action) => `<div class="card ${action.locked ? 'locked' : ''}">${this.img(icon, 'big')}<h3>${name}</h3>${lines.map((l) => `<p>${l}</p>`).join('')}<div class="own">${own}</div>${action.locked ? lockTag(action.locked) : action.html}</div>`;
+      const btn = (id, cost, label = 'Buy') => ({ html: `<div class="buy"><button class="btn" data-act="up" data-id="${id}" ${s.coins < cost ? 'disabled' : ''}>${label} · ${coin(cost)}</button></div>` });
+      const owned = { html: `<div class="owned-tag">${ICON.check} Owned</div>` };
+      body = `<div class="grid wide">${[
+        next ? card('can' + (s.can + 1), next.name, [`Holds ${next.cap} splashes`, `(yours holds ${CAN_TIERS[s.can].cap})`], '&nbsp;', lv < next.level ? { locked: next.level } : btn('can', next.cost, 'Upgrade'))
+          : card('can' + s.can, CAN_TIERS[s.can].name, [`Holds ${CAN_TIERS[s.can].cap} splashes`, 'The finest can there is'], '&nbsp;', owned),
+        card('sprinkler', 'Sprinkler', ['Waters the 8 tiles around it', 'automatically, forever'], `In your bag: ${s.sprinklers}`, lv < SPRINKLER.level ? { locked: SPRINKLER.level } : btn('sprinkler', SPRINKLER.cost)),
+        card('boots', BOOTS.name, ['Walk 35% faster', 'across the whole island'], '&nbsp;', s.boots ? owned : lv < BOOTS.level ? { locked: BOOTS.level } : btn('boots', BOOTS.cost)),
+        card('plot', 'Field plot', ['16 more tiles of farmland', 'Buy it at a FOR SALE sign'], `You own ${G.farm.ownedCount()} of 6`, { html: G.farm.ownedCount() >= 6 ? `<div class="owned-tag">${ICON.check} All owned</div>` : `<div class="note">Next plot: ${coin(G.farm.nextPlotCost())}</div>` }),
+        card('statue', STATUE.name, ['A golden trophy for the', 'finest farm on the island'], '&nbsp;', s.statue ? owned : lv < STATUE.level ? { locked: STATUE.level } : btn('statue', STATUE.cost)),
+      ].join('')}</div>`;
+    } else {
+      body = `<p class="lead">Neighbours pay extra when you fill their orders.</p><div class="grid wide">${s.orders.map((o, i) => {
+        const info = itemInfo(o.item), have = Math.min(s.inv[o.item] || 0, o.qty), ok = have >= o.qty;
+        return `<div class="card order ${ok ? 'ready' : ''}"><div class="who">${esc(o.who)} wants</div>${this.img(o.item, 'big')}<h3>${o.qty} × ${info.name}</h3><div class="obar"><i style="width:${(have / o.qty) * 100}%"></i><span>${have} / ${o.qty}</span></div><p>Pays ${coin(o.coins)} &nbsp;+${o.xp} xp</p><div class="buy"><button class="btn ${ok ? 'gold' : ''}" data-act="order" data-id="${i}" ${ok ? '' : 'disabled'}>Deliver</button></div></div>`;
+      }).join('')}</div>`;
+    }
+    this.sheet('market', `Market <span class="purse">${coin(s.coins)}</span>`, `<div class="tabs">${tabs}</div><div class="tab-body">${body}</div>`, 'market');
+  }
+  openMenu() {
+    if (G.mode === 'title') return;
+    G.mode = 'menu'; const a = G.audio, s = G.state;
+    this.sheet('menu', 'Paused', `
+      <div class="menu">
+        <button class="btn big" data-act="close">Back to the farm</button>
+        <button class="btn big alt" data-act="help">How to play</button>
+        <div class="two"><button class="btn alt" data-act="sfx">Sound: ${a.sfxOn ? 'on' : 'off'}</button><button class="btn alt" data-act="music">Music: ${a.musicOn ? 'on' : 'off'}</button></div>
+        <button class="btn big alt" data-act="save">Save game</button>
+        <button class="btn big red" data-act="newfarm">Start a new farm…</button>
+        <p class="stats">Day ${s.day} · Level ${s.level} · ${fmtNum(s.stats.harvested)} harvested · ${fmtNum(s.stats.earned)} coins earned</p>
+        <p class="sig">${esc(TITLE)} — built with care by <b>${esc(SIGNATURE)}</b></p>
+      </div>`, 'narrow');
+  }
+  openHelp() {
+    if (G.mode !== 'title') G.mode = 'menu';
+    const k = (t) => `<kbd>${t}</kbd>`;
+    this.sheet('help', 'How to play', `
+      <div class="help">
+        <div><h4>Farm</h4><p><b>Click a field tile</b> and your farmer does the right thing: till, plant, water or harvest. <b>Drag across tiles</b> to queue up a whole row.</p></div>
+        <div><h4>Move</h4><p>${k('W')}${k('A')}${k('S')}${k('D')} or click anywhere. Hold ${k('Space')} while walking to farm without the mouse.</p></div>
+        <div><h4>Seeds &amp; tools</h4><p>Pick a seed in the hotbar or press ${k('1')}–${k('8')}. ${k('9')} places sprinklers, ${k('0')} is the shovel.</p></div>
+        <div><h4>Water</h4><p>Crops only grow in wet soil. Refill your can at the <b>well</b> or the <b>pond</b>. Rain waters everything for free.</p></div>
+        <div><h4>Market</h4><p>Sell your harvest, buy seeds, animals and upgrades, and fill your neighbours' orders for bonus coins.</p></div>
+        <div><h4>Camera</h4><p><b>Drag</b> to look around, <b>scroll</b> to zoom, ${k('Q')}${k('E')} to turn. ${k('H')} hides the HUD for photos, ${k('M')} mutes.</p></div>
+        <div><h4>Sleep</h4><p>After 7 PM, visit the farmhouse to sleep until morning. Watered crops keep growing overnight.</p></div>
+        <div><h4>Goal</h4><p>Grow the farm, unlock all six plots and raise the <b>Golden Meadowlark</b>.</p></div>
+      </div>
+      <div class="center"><button class="btn big" data-act="close">Let's farm!</button></div>`, 'wide');
+  }
+  credits() {
+    const s = G.state; G.mode = 'menu';
+    this.sheet('credits', 'You did it!', `
+      <div class="credits">${this.img('statue', 'hero')}
+        <p class="big">The Golden Meadowlark shines over the finest farm on the island.</p>
+        <p>${s.day} day${s.day === 1 ? '' : 's'} · ${fmtNum(s.stats.harvested)} things harvested · ${fmtNum(s.stats.earned)} coins earned · ${s.stats.orders} orders delivered</p>
+        <div class="rule"></div>
+        <p class="small">${esc(TITLE)}</p>
+        <p class="by">built with care by<br><b>${esc(SIGNATURE)}</b></p>
+        <p class="small">Thank you for playing.</p>
+        <button class="btn big" data-act="close">Keep farming</button>
+      </div>`, 'narrow');
+  }
+  modalClick(e) {
+    if (e.target === this.el.modal) { if (this.modal !== 'credits') this.closeModal(); return; }
+    const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+    const act = b.dataset.act, id = b.dataset.id, game = G.game, a = G.audio;
+    switch (act) {
+      case 'close': this.closeModal(); return;
+      case 'tab': this.tab = id; a.play('tab'); break;
+      case 'sell': game.sell(id, +b.dataset.n); break;
+      case 'sellall': game.sellAll(); break;
+      case 'seed': game.buySeed(id, +b.dataset.n); break;
+      case 'animal': game.buyAnimal(id); break;
+      case 'up': game.buyUpgrade(id); if (id === 'statue' && G.state.statue) { this.closeModal(); return; } break;
+      case 'order': game.deliverOrder(+id); break;
+      case 'help': a.play('click'); this.openHelp(); return;
+      case 'sfx': a.setSfx(!a.sfxOn); this.soundIcon(); a.play('click'); this.openMenu(); return;
+      case 'music': a.setMusic(!a.musicOn); this.soundIcon(); a.play('click'); this.openMenu(); return;
+      case 'save': this.toast(game.save() ? 'Game saved' : 'Saving is not available here — progress lasts until you close the page', game.hasSave() ? 'good' : 'info', 3.5); a.play('click'); this.closeModal(); return;
+      case 'newfarm': b.dataset.act = 'newfarm2'; b.textContent = 'Really erase this farm? Click again'; a.play('error'); return;
+      case 'newfarm2': this.modal = null; this.el.modal.className = 'hidden'; this.el.modal.innerHTML = ''; if (this.onTitle) this.onTitle('new'); return;
+      default: return;
+    }
+    if (this.modal === 'market') this.renderMarket();
+  }
+
+  // ── title ──────────────────────────────────────────────────────────────────
+  showTitle(hasSave) {
+    const t = this.el.title; t.className = '';
+    this.root.classList.add('titlemode');
+    t.innerHTML = `
+      <div class="t-wrap">
+        <div class="logo"><span class="l1">Meadowlark</span><span class="l2">${this.img('sunflower')}Farm</span></div>
+        <p class="tag">A cozy little island farm</p>
+        <div class="t-btns">
+          ${hasSave ? '<button class="btn huge" data-act="play">Continue</button><button class="btn big alt" data-act="new">New farm</button>' : '<button class="btn huge" data-act="play">Play</button>'}
+          <button class="btn big alt" data-act="how">How to play</button>
+        </div>
+      </div>
+      <div class="t-sig">built with care by <b>${esc(SIGNATURE)}</b></div>`;
+  }
+  hideTitle() { this.el.title.className = 'hidden'; this.el.title.innerHTML = ''; this.root.classList.remove('titlemode'); }
+}

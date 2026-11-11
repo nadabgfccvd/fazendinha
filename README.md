@@ -1,2 +1,57 @@
-# fazendinha
-Joguinho de fazenda vibe-code
+# Meadowlark Farm
+
+A cozy 3D farming game on a little island — in **one self-contained HTML file**.
+
+Open `index.html` in any modern browser. No install, no network, no external assets:
+every model, icon, sound and song is generated in code.
+
+## Play
+
+| Do this | How |
+| --- | --- |
+| Farm | **Click a field tile.** The farmer tills, plants, waters or harvests — whatever the tile needs. **Drag across tiles** to queue a whole row. |
+| Move | `W` `A` `S` `D` / arrow keys, or click anywhere |
+| Farm with the keyboard | Hold `Space` while walking |
+| Pick a seed / tool | Click the hotbar or press `1`–`8` · `9` sprinkler · `0` shovel |
+| Camera | Drag to look around · scroll to zoom · `Q` / `E` to turn |
+| Market shortcut | `B` |
+| Menu · mute · hide HUD | `Esc` · `M` · `H` |
+
+Crops only grow in wet soil. Refill the watering can at the **well** or the **pond**; rain waters
+everything for free. Sell at the **Market**, buy seeds, animals and upgrades, fill your
+neighbours' orders, and sleep in the farmhouse after 7 PM. Follow the 18 goals in the
+top-left corner all the way to the **Golden Meadowlark**.
+
+## What's in it
+
+- 8 crops with 4 growth stages each (two of them regrow), 6 buyable field plots (96 tiles)
+- Chickens, cows and sheep that wander their pens, plus an orchard and Biscuit the dog
+- Market with selling, seeds, animals, upgrades and customer orders
+- Levels and unlocks, sprinklers, three watering cans, swift boots
+- Full day/night cycle, rain and rainbows, fireflies, butterflies, gulls, wind in the grass
+- Click-to-move path-finding, task queue, touch support, responsive HUD
+- Procedural sound effects, a generative soundtrack and ambience (WebAudio)
+- Auto-save to `localStorage` (when the browser allows it)
+
+## Develop
+
+```bash
+npm install
+npm run build      # bundles src/ → index.html (minified)
+npm run dev        # rebuilds on change (unminified)
+npm run serve      # serves the folder on http://localhost:5173
+```
+
+| File | Purpose |
+| --- | --- |
+| `src/config.js` | All balance numbers, the island layout and the signature text |
+| `src/main.js` | Boot and frame loop |
+| `src/game.js` | Save state, economy, levels, goals, orders, time and weather |
+| `src/farm.js` · `src/animals.js` · `src/player.js` | Field tiles and crops · livestock, orchard, dog · the farmer |
+| `src/world.js` · `src/terrain.js` · `src/sky.js` · `src/buildings.js` · `src/models.js` | The island and everything on it |
+| `src/controls.js` · `src/camera.js` · `src/nav.js` | Input, camera, collision and A* path-finding |
+| `src/ui.js` · `src/style.css` | HUD, market, menus, title screen |
+| `src/fx.js` · `src/audio.js` · `src/icons.js` | Particles and ambient life · sound · 3D-rendered icons |
+| `src/geo.js` · `src/materials.js` · `src/utils.js` | Low-poly geometry builder, materials, helpers |
+
+Built with [three.js](https://threejs.org) (MIT). UI font: Fredoka (SIL Open Font License, see `assets/FONT-LICENSE.txt`).
