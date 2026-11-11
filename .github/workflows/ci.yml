@@ -33,3 +33,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser test (software WebGL)
         run: npm run test:browser
+      - name: Real mouse and keyboard test
+        run: npm run test:input

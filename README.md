@@ -93,6 +93,7 @@ npm run serve          # serves the folder on http://localhost:5173
 npm run lint           # eslint
 npm test               # unit tests
 npm run test:browser   # boots the built game in headless Chromium (needs: npx playwright install chromium)
+npm run test:input     # drives it with a real mouse and keyboard
 npm run bot            # a bot plays the whole game and reports when each goal fell
 ```
 

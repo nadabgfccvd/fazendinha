@@ -93,6 +93,7 @@ npm run serve          # serve a pasta em http://localhost:5173
 npm run lint           # eslint
 npm test               # testes unitários
 npm run test:browser   # abre o jogo no Chromium sem interface (precisa de: npx playwright install chromium)
+npm run test:input     # o mesmo, com mouse e teclado de verdade
 npm run bot            # um robô joga o jogo inteiro e informa quando cada objetivo foi concluído
 ```
 

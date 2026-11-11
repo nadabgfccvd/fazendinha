@@ -12,6 +12,7 @@ npm run serve          # http://localhost:5173
 npm run lint           # eslint (missing imports, dead code, shadowed translate calls)
 npm test               # unit tests: dictionaries, seasons, fishing rules, achievements
 npm run test:browser   # boots the built game in headless Chromium and exercises every system
+npm run test:input     # the same build driven with a real mouse and keyboard (picking, HUD, sheets)
 npm run bot            # a bot plays the whole game; prints when each goal fell (-- 120 --human for human pacing)
 ```
 
