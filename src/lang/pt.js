@@ -107,7 +107,7 @@ export default {
 
   // ── mercado ────────────────────────────────────────────────────────────────
   'market.title': 'Mercado',
-  'market.tab.sell': 'Vender', 'market.tab.seeds': 'Sementes', 'market.tab.animals': 'Animais', 'market.tab.upgrades': 'Melhorias', 'market.tab.orders': 'Pedidos',
+  'market.tab.sell': 'Vender', 'market.tab.seeds': 'Sementes', 'market.tab.animals': 'Animais', 'market.tab.upgrades': 'Melhorias', 'market.tab.orders': 'Pedidos', 'market.tab.decor': 'Decoração',
   'market.level': 'Nível {n}',
   'market.each': 'cada',
   'market.sell1': 'Vender 1',
@@ -168,6 +168,18 @@ export default {
   'toast.collected': ({ n }) => `Você buscou ${n} ${n === 1 ? 'item' : 'itens'}`,
   'toast.slots': 'Cada oficina agora faz {n} trabalhos por vez',
 
+  // ── decorações ─────────────────────────────────────────────────────────────
+  'decor.flowerpot': 'Vaso de flores', 'decor.fence': 'Cerquinha', 'decor.barrel': 'Barril', 'decor.haybale': 'Fardo de feno',
+  'decor.bench': 'Banco', 'decor.gnome': 'Anão de jardim', 'decor.scarecrow': 'Espantalho', 'decor.lamp': 'Poste de luz',
+  'decor.lead': 'Coloque onde quiser. Clique numa decoração depois para recolhê-la — as moedas voltam.',
+  'decor.place': 'Colocar',
+  'decor.bar': ({ name, cost, n, max }) => `${name} · ${cost} moedas — clique no chão para colocar (${n}/${max})`,
+  'decor.turn': 'Girar', 'decor.done': 'Pronto',
+  'decor.hint': 'Decoração · vale {coins} moedas', 'decor.take': 'Recolher',
+  'decor.taken': 'Você recolheu: {name} · +{coins} moedas',
+  'decor.no.spot': 'Não cabe aí', 'decor.no.blocks': 'Isso bloquearia o caminho', 'decor.no.coins': 'Moedas insuficientes',
+  'decor.no.full': 'A ilha já tem todas as decorações que cabem', 'decor.no.unknown': 'Isso não pode ser colocado',
+
   // ── pescaria ───────────────────────────────────────────────────────────────
   'fish.spot.sea': 'Ponto de pesca · píer', 'fish.spot.pond': 'Ponto de pesca · lago',
   'fish.hint.sea': 'Peixes do mar — uns de dia, outros à noite ou na chuva',
@@ -218,6 +230,8 @@ export default {
   'ach.level10': 'Fazendeiro experiente', 'ach.level10.d': 'Chegue ao nível 10',
   'ach.year': 'Quatro estações', 'ach.year.d': 'Cuide da fazenda por um ano inteiro',
   'ach.earn50k': 'Magnata', 'ach.earn50k.d': 'Ganhe 50.000 moedas',
+  'ach.decor10': 'Lar, doce lar', 'ach.decor10.d': 'Tenha 10 decorações na ilha',
+  'ach.lighthouse': 'Guardião da luz', 'ach.lighthouse.d': 'Construa o farol',
   'ach.statue': 'Cotovia Dourada', 'ach.statue.d': 'Erga a estátua',
 
   // ── menu, ajuda, créditos, título ──────────────────────────────────────────

@@ -17,6 +17,7 @@ externos: todos os modelos, ícones, texturas, sons e músicas são gerados por 
 | ![Inverno](docs/img/winter.jpg) | ![O farol à noite](docs/img/lighthouse.jpg) |
 | ![O Mercado em português](docs/img/mercado.jpg) | ![Pescaria no píer](docs/img/fishing.jpg) |
 | ![O almanaque](docs/img/almanac.jpg) | ![Monte seu fazendeiro](docs/img/look.jpg) |
+| ![Decorando](docs/img/decor.jpg) | ![A cozinha da casa](docs/img/kitchen.jpg) |
 
 ## Como jogar
 
@@ -61,11 +62,13 @@ Brasil) e pode ser trocado na tela de título; `?lang=pt` força o português.
   hora, da estação e do clima, com um minijogo de segurar e soltar
 - Mercado com venda, sementes, animais, melhorias e pedidos dos vizinhos — que chegam pelo píer e
   esperam ao lado da barraca com o que querem num balão (troque os pedidos que não der para atender)
-- 28 objetivos com uma seta para guiar, 15 níveis, 18 conquistas e um almanaque que registra tudo o
+- 28 objetivos com uma seta para guiar, 15 níveis, 20 conquistas e um almanaque que registra tudo o
   que você plantou, produziu e pescou
 
 **Do seu jeito**
 - Dê nome à fazenda e monte o fazendeiro (pele, cabelo, penteado, chapéu, camisa, macacão)
+- Decore: bancos, postes de luz, vasos de flores, cerquinhas, um anão de jardim… coloque em qualquer
+  lugar da ilha e recolha de novo recebendo as moedas de volta
 - Modo foto com câmera livre, qualquer hora, estação e clima, lente e filtros de cor
 - Configurações de idioma, volume do som e da música, qualidade gráfica e tremor da câmera
 - Salvamento automático no `localStorage`, e códigos de jogo salvo para copiar para outro aparelho

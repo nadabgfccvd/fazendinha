@@ -129,6 +129,18 @@ ok('a fish is landed by holding and releasing the mouse button', caught);
 await page.keyboard.press('Escape');
 ok('Esc stops fishing', await G(() => window.__farm.G.mode === 'play'));
 
+// decorations with the mouse: Market → Decor → Place, then click the ground
+await G(() => { const G = window.__farm.G; G.state.coins = 500; G.state.decor.length = 0; G.decor.sync(); G.player.place(4, -5, 0); });   // back from the dock to the middle of the farm
+await advance(3);
+await page.keyboard.press('KeyB'); await page.keyboard.press('Digit6');
+await page.click('#modal [data-act="decor"][data-id="gnome"]');
+ok('choosing a decoration starts placing', await G(() => window.__farm.G.mode === 'place' && !document.querySelector('#place').classList.contains('hidden')));
+const spot = await screen(7, 0.1, -4);
+await page.mouse.move(spot[0], spot[1]); await page.keyboard.press('KeyR'); await page.mouse.click(spot[0], spot[1]);
+ok('clicking the ground puts the gnome down (turned with R)', await G(() => { const d = window.__farm.G.state.decor; return d.length === 1 && d[0].id === 'gnome' && Math.hypot(d[0].x - 7, d[0].z + 4) < 0.8 && d[0].r > 0.7 && window.__farm.G.state.coins === 300; }), await G(() => window.__farm.G.state.decor));
+await page.keyboard.press('Escape');
+ok('Esc finishes placing', await G(() => window.__farm.G.mode === 'play'));
+
 // photo mode with keys
 await page.keyboard.press('KeyC');
 ok('C opens photo mode', await G(() => window.__farm.G.mode === 'photo'));

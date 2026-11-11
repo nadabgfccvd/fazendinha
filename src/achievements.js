@@ -26,6 +26,8 @@ export const ACHIEVEMENTS = [
   { id: 'level10', check: (s) => s.level, n: 10, coins: 400 },
   { id: 'year', check: (s) => s.day - 1, n: YEAR_DAYS, coins: 300 },
   { id: 'earn50k', check: stat('earned'), n: 50000, coins: 1000 },
+  { id: 'decor10', check: (s) => (s.decor || []).length, n: 10, coins: 300 },
+  { id: 'lighthouse', check: (s) => (s.lighthouse ? 1 : 0), n: 1, coins: 0 },
   { id: 'statue', check: (s) => (s.statue ? 1 : 0), n: 1, coins: 0 },
 ];
 

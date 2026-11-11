@@ -5,7 +5,7 @@ import { ACHIEVEMENTS, newlyEarned } from '../src/achievements.js';
 import { LANG_IDS, setLang, t } from '../src/i18n.js';
 import { CROP_IDS, GOOD_IDS, FISH_IDS } from '../src/config.js';
 
-const blank = () => ({ stats: {}, tiles: Array.from({ length: 96 }, () => ({ s: 0 })), animals: [], fish: {}, level: 1, day: 1, statue: false, ach: [] });
+const blank = () => ({ stats: {}, tiles: Array.from({ length: 96 }, () => ({ s: 0 })), animals: [], fish: {}, level: 1, day: 1, statue: false, lighthouse: false, decor: [], ach: [] });
 
 test('ids are unique, targets positive, and every achievement has a name and a description', () => {
   const ids = ACHIEVEMENTS.map((a) => a.id);
@@ -30,7 +30,7 @@ test('a farm that has done everything earns every achievement exactly once', () 
   for (const id of GOOD_IDS) s.stats['make:' + id] = 2;
   for (const id of FISH_IDS) s.fish[id] = { n: 1, max: id === 'tuna' ? 150 : 20 };
   for (let i = 0; i < 9; i++) s.tiles[i].s = 1;
-  s.animals = Array.from({ length: 14 }, () => ({ type: 'chicken' })); s.level = 12; s.day = 14; s.statue = true;
+  s.animals = Array.from({ length: 14 }, () => ({ type: 'chicken' })); s.level = 12; s.day = 14; s.statue = true; s.lighthouse = true; s.decor = Array.from({ length: 10 }, () => ({ id: 'gnome' }));
   const got = newlyEarned(s).map((a) => a.id);
   assert.deepEqual(got.sort(), ACHIEVEMENTS.map((a) => a.id).sort());
   s.ach = got;

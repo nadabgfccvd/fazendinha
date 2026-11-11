@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, VERSION, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE } from './config.js';
+import { TITLE, VERSION, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -78,6 +78,7 @@ export class UI {
             <div class="f-reel" id="f-reel"><div class="f-track"><i class="f-zone" id="f-zone"></i><span class="f-fish" id="f-fish">${ICON.fish}</span></div><div class="f-prog"><i id="f-prog"></i></div></div>
             <button class="btn sm alt" id="f-stop">${t('fish.stop')} <kbd>Esc</kbd></button>
           </div>
+          <div id="place" class="hidden"><div class="f-msg" id="pl-msg"></div><div class="pl-btns"><button class="btn sm alt" data-pl="turn">${t('decor.turn')} <kbd>R</kbd></button><button class="btn sm" data-pl="done">${t('decor.done')} <kbd>Esc</kbd></button></div></div>
           <div id="prompt"></div>
           <div id="bar">
             <div id="water" title="${esc(t('hud.water'))}">${ICON.drop}<div class="wbar"><i id="wfill"></i></div><small id="wtxt"></small></div>
@@ -91,7 +92,7 @@ export class UI {
       <div id="title" class="hidden"></div>
       <div id="fade"></div>`;
     this.el = {};
-    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'season', 'status', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins', 'fish', 'f-msg', 'f-reel', 'f-zone', 'f-fish', 'f-prog']) this.el[id] = document.getElementById(id);
+    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'season', 'status', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins', 'fish', 'f-msg', 'f-reel', 'f-zone', 'f-fish', 'f-prog', 'place', 'pl-msg']) this.el[id] = document.getElementById(id);
     this.slotEls = [...this.el.slots.children]; this.chipEls = {}; for (const c of this.el.chips.children) this.chipEls[c.dataset.item] = c;
 
     this.el.slots.addEventListener('click', (e) => {
@@ -104,6 +105,7 @@ export class UI {
     $('.bag-h', this.el.bag).addEventListener('click', () => { this.bagMin = !this.el.bag.classList.contains('min'); this.el.bag.classList.toggle('min', this.bagMin); G.audio.play('tab'); });
     if (this.bagMin === undefined) this.bagMin = innerWidth <= 560;
     this.el.bag.classList.toggle('min', this.bagMin);
+    this.el.place.addEventListener('click', (e) => { const b = e.target.closest('[data-pl]'); if (!b) return; if (b.dataset.pl === 'turn') G.decor.turn(1); else G.decor.end(); });
     $('#f-stop').addEventListener('click', () => { G.audio.play('click'); G.fishing.end(); });
     $('#b-book').addEventListener('click', () => { G.audio.play('click'); this.openBook(); });
     $('#b-sound').addEventListener('click', () => this.toggleSound());
@@ -178,6 +180,12 @@ export class UI {
     if (c.thirsty) parts.push(`<span class="st dry">${t('hud.thirsty', { n: c.thirsty })}</span>`);
     if (c.growing) parts.push(`<span class="st grow">${t('hud.growing', { n: c.growing })}</span>`);
     const html = parts.join(''); if (html !== this.lastStatus) { this.lastStatus = html; el.status.innerHTML = html; }
+  }
+
+  // ── placing decorations ────────────────────────────────────────────────────
+  placeBar(id) {
+    const on = !!id; this.el.place.classList.toggle('hidden', !on); this.root.classList.toggle('placing', on); this.setHot(null, false, null);
+    if (on) this.el['pl-msg'].textContent = t('decor.bar', { name: t('decor.' + id), cost: fmtNum(DECOR[id].cost), n: G.state.decor.length, max: DECOR_MAX });
   }
 
   // ── fishing panel ──────────────────────────────────────────────────────────
@@ -282,7 +290,7 @@ export class UI {
       if (code === 'Tab' || (inSheet && (code === 'Enter' || code === 'Space' || code.startsWith('Arrow')))) return false;
       if (code === 'Escape' || code === 'KeyP' || (code === 'KeyJ' && this.modal === 'book')) this.closeModal();
       else if (this.modal === 'book' && /^Digit[1-3]$/.test(code)) { this.bookTab = ['items', 'fish', 'ach'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderBook(); }
-      else if (this.modal === 'market' && /^Digit[1-5]$/.test(code)) { this.tab = ['sell', 'seeds', 'animals', 'upgrades', 'orders'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderMarket(); }
+      else if (this.modal === 'market' && /^Digit[1-6]$/.test(code)) { this.tab = ['sell', 'seeds', 'animals', 'upgrades', 'orders', 'decor'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderMarket(); }
       else if ((code === 'Enter' || code === 'Space') && (this.modal === 'help' || this.modal === 'credits')) this.closeModal();
       else if ((code === 'Enter' || code === 'Space') && this.modal === 'shop' && this.shop === 'kitchen' && G.game.canSleep()) { this.closeModal(); G.game.trySleep(); }
       return true;
@@ -299,6 +307,7 @@ export class UI {
   // ── modals ─────────────────────────────────────────────────────────────────
   sheet(kind, title, body, cls = '') {
     if (G.fishing && G.fishing.on) G.fishing.end();   // any sheet packs the rod away
+    if (G.decor && G.decor.on) G.decor.end();
     this.modal = kind; this.setHot(null, false, null);
     this.el.modal.className = '';
     this.el.modal.innerHTML = `<div class="sheet ${cls}"><div class="sh-head"><h2>${title}</h2><button class="x" data-act="close" title="${esc(t('ui.close'))}">${ICON.close}</button></div><div class="sh-body">${body}</div></div>`;
@@ -324,7 +333,7 @@ export class UI {
   renderMarket() {
     const s = G.state, tab = this.tab, lv = s.level, game = G.game, fest = game.festival();
     const nItems = ITEM_IDS.reduce((a, id) => a + (s.inv[id] || 0), 0), nOrders = s.orders.filter((o) => (s.inv[o.item] || 0) >= o.qty).length;
-    const tabs = [['sell', nItems], ['seeds', 0], ['animals', 0], ['upgrades', 0], ['orders', nOrders]]
+    const tabs = [['sell', nItems], ['seeds', 0], ['animals', 0], ['upgrades', 0], ['orders', nOrders], ['decor', 0]]
       .map(([id, badge]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}">${t('market.tab.' + id)}${badge ? `<i>${badge}</i>` : ''}</button>`).join('');
     const lockTag = (need) => `<div class="locked-tag">${ICON.lock} ${t('market.level', { n: need })}</div>`;
     const seasonTag = (id) => (CROPS[id].best === G.season ? `<p class="sea-tag in">${t('market.inSeason')}</p>` : G.season === 'winter' && !CROPS[id].hardy && !s.frames ? `<p class="sea-tag slow">${t('market.slowWinter')}</p>` : `<p class="sea-tag">${t('market.bestIn', { season: t('season.' + CROPS[id].best) })}</p>`);
@@ -365,6 +374,9 @@ export class UI {
         card('lighthouse', t('up.lighthouse'), [t('market.lh1'), t('market.lh2')], '&nbsp;', s.lighthouse ? owned : lv < LIGHTHOUSE.level ? { locked: LIGHTHOUSE.level } : btn('lighthouse', LIGHTHOUSE.cost)),
         card('statue', t('up.statue'), [t('market.statue1'), t('market.statue2')], '&nbsp;', s.statue ? owned : lv < STATUE.level ? { locked: STATUE.level } : btn('statue', STATUE.cost)),
       ].join('')}</div>`;
+    } else if (tab === 'decor') {
+      const full = s.decor.length >= DECOR_MAX;
+      body = `<p class="lead">${t('decor.lead')} <b>${s.decor.length}/${DECOR_MAX}</b></p><div class="grid wide">${DECOR_IDS.map((id) => `<div class="card">${this.img('decor_' + id, 'big')}<h3>${t('decor.' + id)}</h3><div class="buy"><button class="btn" data-act="decor" data-id="${id}" ${full || s.coins < DECOR[id].cost ? 'disabled' : ''}>${t('decor.place')} · ${coin(DECOR[id].cost)}</button></div></div>`).join('')}</div>`;
     } else {
       const wait = s.swapT || 0; this.swapShown = Math.ceil(wait);
       body = `<p class="lead">${t('market.ordersLead')}</p><div class="grid wide">${s.orders.map((o, i) => {
@@ -578,6 +590,7 @@ export class UI {
       case 'up': game.buyUpgrade(id); if (id === 'statue' && G.state.statue) { this.closeModal(); return; } break;
       case 'order': game.deliverOrder(+id); break;
       case 'swap': game.swapOrder(+id); break;
+      case 'decor': this.closeModal(); G.decor.begin(id); return;
       case 'photo': this.closeModal(); G.photo.enter(); return;
       case 'look': game.setLook(id, +b.dataset.n); a.play('tab'); this.openLook(this.lookFirst); return;
       case 'lookopen': a.play('click'); this.openLook(false); return;

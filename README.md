@@ -17,6 +17,7 @@ icon, texture, sound and song is generated in code.
 | ![Winter](docs/img/winter.jpg) | ![The lighthouse at night](docs/img/lighthouse.jpg) |
 | ![The farmhouse kitchen](docs/img/kitchen.jpg) | ![Fishing at the dock](docs/img/fishing.jpg) |
 | ![The almanac](docs/img/almanac.jpg) | ![Dress your farmer](docs/img/look.jpg) |
+| ![Decorating](docs/img/decor.jpg) | ![The Market in Portuguese](docs/img/mercado.jpg) |
 
 ## Play
 
@@ -62,11 +63,13 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
   with a hold-and-release reeling mini-game
 - A market with selling, seeds, animals, upgrades, and orders from the neighbours — who walk up
   from the dock and wait by the stall with what they want in a bubble (swap the orders you cannot fill)
-- 28 goals with a pointer to guide you, 15 levels, 18 achievements, and an almanac that records
+- 28 goals with a pointer to guide you, 15 levels, 20 achievements, and an almanac that records
   everything you have grown, made and caught
 
 **Yours**
 - Name the farm and dress the farmer (skin, hair, hairstyle, hat, shirt, overalls)
+- Decorate: benches, lamps, flower pots, fences, a garden gnome … put down anywhere on the island and
+  picked up again for a full refund
 - Photo mode with a free camera, any hour, season and weather, lens and colour filters
 - Settings for language, sound and music volume, graphics quality and camera shake
 - Auto-save to `localStorage`, plus save codes you can copy to another device (or keep, where the

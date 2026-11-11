@@ -22,7 +22,7 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
   hold-and-release reeling mini-game. First catches and size records are kept.
 - **Goals.** The chain grew from 18 to 28 goals and now leads through all of the above. A golden
   arrow (and a pointer at the screen edge) shows where the current goal wants you to go.
-- **Achievements and the almanac.** 18 achievements with rewards; an almanac of everything grown,
+- **Achievements and the almanac.** 20 achievements with rewards; an almanac of everything grown,
   made and caught, with hints on where and when each fish bites.
 - **"Sell everything"** keeps what your open orders are waiting for (and says so).
 - **Orders** can be swapped for another one, and may ask for goods and fish. The **neighbours** behind
@@ -35,6 +35,9 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
   with a lamp that lights up and a beam that sweeps round at night.
 
 ### Yours to shape
+- **Decorations**: eight things to buy at the Market (flower pot, picket fence, barrel, hay bale, bench,
+  garden gnome, scarecrow, street lamp) and put down anywhere on the island, turned as you like.
+  A placement that would cut off the way to anything is refused; picking one up refunds it in full.
 - **Name the farm, dress the farmer**: skin, hair colour, hairstyle, hat, shirt, overalls; the name
   is painted on a sign by the field.
 - **Photo mode**: free camera, any hour, season, weather, lens and colour filter; saves a PNG.

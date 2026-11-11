@@ -147,7 +147,7 @@ await check('almanac renders its three tabs; an earned achievement pays out once
   G.ui.closeModal();
   s.ach = s.ach.filter((id) => id !== 'fish10'); s.stats.fish = 10; const coins = s.coins;
   G.game.checkAchievements(); const paid = s.coins - coins; G.game.checkAchievements();
-  return (out[0] === 25 && out[1] === 11 && out[2] === 18 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
+  return (out[0] === 25 && out[1] === 11 && out[2] === 20 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
 });
 await check('photo mode: change hour, season and weather, take a picture, and everything is restored', () => {
   const F = window.__farm, G = F.G, s = G.state;
@@ -233,6 +233,23 @@ await check('cold frames remove the winter slowdown; the lighthouse can be bough
   const back = game.adopt(JSON.parse(game.snapshot()));
   game.setSeason('spring', true); s.frames = false; s.lighthouse = false; G.world.showLighthouse(false);   // leave the farm as the later checks expect it
   return (Math.abs(cold / framed - 0.65) < 0.02 && lit && bought && back.lighthouse && back.frames) || { cold, framed, lit, bought };
+});
+await check('decorations: place, refuse bad spots, keep every path open, pick up for a refund, survive a reload', () => {
+  const F = window.__farm, G = F.G, game = G.game, dec = G.decor; let s = G.state;
+  s.coins = 1000; s.decor.length = 0; dec.sync(); G.player.place(F.config.L.spawn.x, F.config.L.spawn.z, 0);
+  const ok = dec.place('bench', 6.5, -4, 0.5), onField = dec.place('gnome', 0, 3, 0), inHouse = dec.place('gnome', F.config.L.house.x, F.config.L.house.z, 0);
+  s.coins = 10; const poor = dec.place('lamp', 7.5, -4.5, 0); s.coins = 1000;
+  const first = ok === null && onField === 'spot' && inHouse === 'spot' && poor === 'coins' && s.decor.length === 1 && dec.items.length === 1 && !G.nav.free(6.5, -4);
+  // wall off the market's front step with bales: the last one must be refused or the market must stay reachable
+  const tries = []; for (const [x, z] of [[-1.5, -7.3], [1.5, -7.3], [0, -6.2], [-1.2, -6.4], [1.2, -6.4], [0, -7.3], [-0.6, -8.2], [0.6, -8.2]]) tries.push(dec.place('haybale', x, z, 0));
+  G.controls.reset(); G.controls.tasks = [{ kind: 'it', it: G.interactables.find((it) => it.id === 'market') }];
+  let k = 0; for (; k < 30 * 60 && G.ui.modal !== 'market'; k++) F.step(1 / 30);
+  const reachable = G.ui.modal === 'market'; if (G.ui.modal) G.ui.closeModal();
+  const before = s.coins, n = s.decor.length; dec.pickUp(dec.items[0]); const refund = s.coins - before === 120 && s.decor.length === n - 1 && G.nav.free(6.5, -4);
+  game.begin(game.adopt(JSON.parse(game.snapshot()))); s = G.state;
+  const reloaded = dec.items.length === s.decor.length && s.decor.length === n - 1;
+  s.decor.length = 0; dec.sync();
+  return (first && reachable && refund && reloaded && tries.includes('blocks')) || { first, tries, reachable, refund, reloaded, ok, onField, inHouse, poor };
 });
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());

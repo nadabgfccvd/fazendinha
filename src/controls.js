@@ -29,7 +29,7 @@ export class Controls {
     c.addEventListener('pointerup', (e) => this.up(e));
     c.addEventListener('pointercancel', (e) => this.up(e, true));
     c.addEventListener('pointerleave', () => { this.mouse.on = false; });
-    c.addEventListener('wheel', (e) => { e.preventDefault(); if (G.mode === 'play' || G.mode === 'photo') G.cam.zoom(Math.exp(clamp(e.deltaY, -200, 200) * 0.0012)); }, { passive: false });
+    c.addEventListener('wheel', (e) => { e.preventDefault(); if (G.mode === 'play' || G.mode === 'photo' || G.mode === 'place') G.cam.zoom(Math.exp(clamp(e.deltaY, -200, 200) * 0.0012)); }, { passive: false });
     c.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => this.keydown(e));
     window.addEventListener('keyup', (e) => { this.keys.delete(e.code); if (ACT.has(e.code)) { this.actHeld = false; if (G.mode === 'fish') G.fishing.press(false); } });
@@ -69,8 +69,9 @@ export class Controls {
   // ── pointer ────────────────────────────────────────────────────────────────
   down(e) {
     if (G.mode === 'fish') { G.audio.init(); if (e.button === 0 || e.pointerType !== 'mouse') G.fishing.press(true); return; }
-    const photo = G.mode === 'photo';
-    if (G.mode !== 'play' && !photo) return;
+    const photo = G.mode === 'photo', placing = G.mode === 'place';
+    if (G.mode !== 'play' && !photo && !placing) return;
+    if (placing && e.button === 2) { G.decor.end(); return; }
     G.audio.init();
     this.canvas.focus({ preventScroll: true });
     try { this.canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
@@ -82,11 +83,12 @@ export class Controls {
     if (!rotateOnly) {
       const p = this.pick(e.clientX, e.clientY);
       this.drag.pick = p;
-      if (p && !p.it && p.tile >= 0 && G.farm.owned(p.tile) && G.farm.actionFor(p.tile).kind) { this.drag.mode = 'paint'; this.drag.last = p.tile; this.queueTile(p.tile, true); }
+      if (!placing && p && !p.it && p.tile >= 0 && G.farm.owned(p.tile) && G.farm.actionFor(p.tile).kind) { this.drag.mode = 'paint'; this.drag.last = p.tile; this.queueTile(p.tile, true); }
     }
   }
   move(e) {
     this.mouse.x = e.clientX; this.mouse.y = e.clientY; this.mouse.on = true;
+    if (G.mode === 'place' && !(this.drag && this.drag.mode === 'rotate')) G.decor.hover(e.clientX, e.clientY);
     if (e.pointerType === 'mouse') this.lastInput = 'mouse';
     const pt = this.pointers.get(e.pointerId); if (pt) { pt.x = e.clientX; pt.y = e.clientY; }
     if (this.pinch && this.pointers.size === 2) {
@@ -111,6 +113,7 @@ export class Controls {
     const dr = this.drag; if (!dr || dr.id !== e.pointerId) return;
     this.drag = null;
     if (!cancel && dr.mode === 'click' && G.mode === 'play') this.click(dr.pick);
+    else if (!cancel && dr.mode === 'click' && G.mode === 'place') G.decor.click(e.clientX, e.clientY);
   }
   click(p) {
     if (!p) return;
@@ -136,6 +139,7 @@ export class Controls {
   keydown(e) {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     const k = e.code;
+    if (G.mode === 'place') { e.preventDefault(); if (e.repeat) return; if (k === 'Escape' || k === 'Enter') G.decor.end(); else if (k === 'KeyR' || k === 'KeyE') G.decor.turn(1); else if (k === 'KeyQ') G.decor.turn(-1); return; }
     if (G.mode === 'photo') { if (!e.repeat && G.photo.key(k)) { e.preventDefault(); return; } this.keys.add(k); if (MOVE[k] || k === 'Space') e.preventDefault(); return; }
     if (G.mode === 'fish' && !G.ui.modal) {   // one button fishes; moving or Esc packs up
       if (ACT.has(k)) { e.preventDefault(); if (!e.repeat) G.fishing.press(true); return; }

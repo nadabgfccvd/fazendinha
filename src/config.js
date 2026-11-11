@@ -113,6 +113,21 @@ export const WORKSHOP_IDS = Object.keys(WORKSHOPS);
 export const SHOP_SLOTS = 2;                                   // jobs a workshop can run at once …
 export const SLOT_UPGRADES = [{ cost: 500, level: 5 }, { cost: 2000, level: 8 }];   // … plus one per upgrade bought
 
+// ── Decorations: bought at the Market, put down anywhere, picked up again for a full refund ──
+// r: how much room it takes (radius) · h: height of its click target
+export const DECOR = {
+  flowerpot: { cost: 40,  r: 0.3 },
+  fence:     { cost: 30,  r: 0.62 },
+  barrel:    { cost: 60,  r: 0.38 },
+  haybale:   { cost: 60,  r: 0.6 },
+  bench:     { cost: 120, r: 0.7 },
+  gnome:     { cost: 200, r: 0.26, h: 0.9 },
+  scarecrow: { cost: 250, r: 0.4, h: 2 },
+  lamp:      { cost: 300, r: 0.28, h: 3 },
+};
+export const DECOR_IDS = Object.keys(DECOR);
+export const DECOR_MAX = 40;
+
 // ── Fishing ──────────────────────────────────────────────────────────────────
 // at: where it lives · w: how common · hard: 1 (easy) … 5 (a real fight) · cm: size range
 // time: 'day' | 'night' (default any) · seasons (default all) · wet: only bites in rain, storm or snow

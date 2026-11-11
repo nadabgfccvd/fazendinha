@@ -107,7 +107,7 @@ export default {
 
   // ── market ─────────────────────────────────────────────────────────────────
   'market.title': 'Market',
-  'market.tab.sell': 'Sell', 'market.tab.seeds': 'Seeds', 'market.tab.animals': 'Animals', 'market.tab.upgrades': 'Upgrades', 'market.tab.orders': 'Orders',
+  'market.tab.sell': 'Sell', 'market.tab.seeds': 'Seeds', 'market.tab.animals': 'Animals', 'market.tab.upgrades': 'Upgrades', 'market.tab.orders': 'Orders', 'market.tab.decor': 'Decor',
   'market.level': 'Level {n}',
   'market.each': 'each',
   'market.sell1': 'Sell 1',
@@ -168,6 +168,18 @@ export default {
   'toast.collected': ({ n }) => `Collected ${n} ${n === 1 ? 'item' : 'items'}`,
   'toast.slots': 'Every workshop can now run {n} jobs at a time',
 
+  // ── decorations ────────────────────────────────────────────────────────────
+  'decor.flowerpot': 'Flower pot', 'decor.fence': 'Picket fence', 'decor.barrel': 'Barrel', 'decor.haybale': 'Hay bale',
+  'decor.bench': 'Bench', 'decor.gnome': 'Garden gnome', 'decor.scarecrow': 'Scarecrow', 'decor.lamp': 'Street lamp',
+  'decor.lead': 'Put these wherever you like. Click one later to pick it up again — you get your coins back.',
+  'decor.place': 'Place',
+  'decor.bar': ({ name, cost, n, max }) => `${name} · ${cost} coins — click the ground to put it down (${n}/${max})`,
+  'decor.turn': 'Turn', 'decor.done': 'Done',
+  'decor.hint': 'A decoration · worth {coins} coins', 'decor.take': 'Pick up',
+  'decor.taken': '{name} picked up · +{coins} coins',
+  'decor.no.spot': 'It does not fit there', 'decor.no.blocks': 'That would block the way', 'decor.no.coins': 'Not enough coins',
+  'decor.no.full': 'The island has all the decorations it can hold', 'decor.no.unknown': 'That cannot be placed',
+
   // ── fishing ────────────────────────────────────────────────────────────────
   'fish.spot.sea': 'Fishing spot · dock', 'fish.spot.pond': 'Fishing spot · pond',
   'fish.hint.sea': 'Sea fish — different ones by day, at night and in the rain',
@@ -218,6 +230,8 @@ export default {
   'ach.level10': 'Seasoned farmer', 'ach.level10.d': 'Reach level 10',
   'ach.year': 'Four seasons', 'ach.year.d': 'Farm for a whole year',
   'ach.earn50k': 'Tycoon', 'ach.earn50k.d': 'Earn 50,000 coins',
+  'ach.decor10': 'Home sweet home', 'ach.decor10.d': 'Have 10 decorations on the island',
+  'ach.lighthouse': 'Keeper of the light', 'ach.lighthouse.d': 'Build the lighthouse',
   'ach.statue': 'Golden Meadowlark', 'ach.statue.d': 'Raise the statue',
 
   // ── menu, help, credits, title ─────────────────────────────────────────────

@@ -29,6 +29,7 @@ The browser tools need a Chromium once: `npx playwright install chromium` (on a 
 | The field | `farm.js` |
 | Animals, orchard, the dog | `animals.js` |
 | The neighbours who place orders | `visitors.js` |
+| Decorations (placing, saving, keeping paths open) | `decor.js` |
 | Fishing (staging) | `fishing.js` |
 | The farmer, input, camera, path-finding | `player.js`, `controls.js`, `camera.js`, `nav.js` |
 | The island | `world.js`, `terrain.js`, `sky.js`, `buildings.js` |
@@ -74,7 +75,7 @@ seasons, `{ tag: 'ever' }` stays green but takes snow. Things that must never be
 animals, tools) use `M.char`.
 
 **Modes.** `G.mode` is one of `title`, `play`, `market` (any sheet during which time keeps running),
-`menu` (paused), `sleep`, `fish`, `photo`. Opening any sheet packs the fishing rod away.
+`menu` (paused), `sleep`, `fish`, `photo`, `place` (putting a decoration down). Opening any sheet packs the fishing rod away.
 
 ## Debugging and screenshots
 

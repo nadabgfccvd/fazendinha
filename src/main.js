@@ -12,6 +12,7 @@ import { Animals } from './animals.js';
 import { Fishing } from './fishing.js';
 import { Visitors } from './visitors.js';
 import { Ambient } from './ambient.js';
+import { Decor } from './decor.js';
 import { Guide } from './guide.js';
 import { Photo } from './photo.js';
 import { Player } from './player.js';
@@ -64,6 +65,7 @@ async function boot() {
   G.animals = new Animals(scene);
   G.fishing = new Fishing(scene);
   G.visitors = new Visitors(scene);
+  G.decor = new Decor(scene);
   G.world.buildNav();
   G.player = new Player(scene);
   G.fx = new FX(scene);

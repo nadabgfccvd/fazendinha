@@ -26,7 +26,7 @@ export class Game {
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
       shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [], look: { ...DEFAULT_LOOK }, farm: '',
-      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false,
+      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [],
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -38,6 +38,7 @@ export class Game {
     if (s.v === 1) { s.qdone = QUEST_IDS_V1.slice(0, s.quest | 0); delete s.quest; s.v = 2; }   // v1 stored an index into the old goal list
     for (const k in f) if (s[k] === undefined) s[k] = f[k];
     for (const id of WORKSHOP_IDS) if (!Array.isArray(s.shops[id])) s.shops[id] = [];
+    if (!Array.isArray(s.decor)) s.decor = [];
     for (const k in f.seeds) if (s.seeds[k] === undefined) s.seeds[k] = 0;
     for (const k in f.inv) if (s.inv[k] === undefined) s.inv[k] = 0;
     for (const o of s.orders) { if (OLD_WHO[o.who]) o.who = OLD_WHO[o.who]; else if (!CUSTOMERS.includes(o.who)) o.who = CUSTOMERS[0]; }
@@ -81,7 +82,7 @@ export class Game {
     G.farm.sync(); G.animals.sync(); G.visitors.sync(); G.player.setLook(s.look); G.player.refreshCan(); G.world.relabel();
     const sx = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.px : L.spawn.x, sz = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.pz : L.spawn.z;
     G.player.place(sx, sz, 0);
-    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse);
+    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse); G.decor.sync();
     G.controls.reset(); G.ui.dirty = true; G.ui.refresh(true);
   }
   setSeason(season, instant) { G.season = season; G.world.setSeason(season, instant); if (G.ui) G.ui.dirty = true; }
