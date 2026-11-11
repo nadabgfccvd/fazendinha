@@ -39,7 +39,9 @@ await page.evaluate((human) => {
     return k;
   }
   // orders the bot works towards: things it grows or makes anyway (no fishing trips, no orchard runs)
-  const wanted = (o) => !C.FISH[o.item] && o.item !== 'apple' && game.canProduce(o.item);
+  // (it never plants the regrowing crops, so tomato and strawberry — and what is made from them — are out too)
+  const AVOID = new Set(['apple', 'juice', 'tomato', 'ketchup', 'strawberry', 'jam']);
+  const wanted = (o) => !C.FISH[o.item] && !AVOID.has(o.item) && game.canProduce(o.item);
   function marketVisit() {
     const st = s(); B.visits++;
     for (let i = 0; i < st.orders.length; i++) if (inv(st.orders[i].item) >= st.orders[i].qty) game.deliverOrder(i);
