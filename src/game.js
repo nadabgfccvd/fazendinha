@@ -1,9 +1,8 @@
 // Game rules: the save state, economy, levels, goals, orders, time and weather.
 
-import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES } from './config.js';
+import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME } from './config.js';
 import { G, clamp, damp, rand, pick } from './utils.js';
 import { t, fmtNum, fmtClock, itemName } from './i18n.js';
-import { TREE_TIME } from './animals.js';
 import { NT } from './farm.js';
 import { QUESTS, QUEST_IDS_V1, currentQuest } from './quests.js';
 import { seasonOf, rollWeather } from './seasons.js';

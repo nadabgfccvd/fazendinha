@@ -7,14 +7,13 @@ import { groundHeight } from './terrain.js';
 import { resolveCollisions } from './nav.js';
 import { around } from './world.js';
 import { walkable } from './player.js';
-import { ANIMALS, PRODUCTS, L } from './config.js';
+import { ANIMALS, PRODUCTS, L, TREE_TIME } from './config.js';
 import { G, TAU, clamp, damp, angleDamp, smoothstep, rand } from './utils.js';
 import { t, fmtSecs, itemName, animalName } from './i18n.js';
 
 const MAKE = { chicken: makeChicken, cow: makeCow, sheep: makeSheep };
 const PEN = { coop: L.coopYard, pasture: L.pasture };
 const SOUND = { chicken: 'cluck', cow: 'moo', sheep: 'baa' };
-export const TREE_TIME = 75;
 
 export class Animals {
   constructor(scene) {

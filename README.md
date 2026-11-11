@@ -46,6 +46,7 @@ npm run serve      # serves the folder on http://localhost:5173
 npm run lint       # eslint: missing imports, dead code, shadowed translate calls
 npm test           # unit tests (dictionaries, formats)
 npm run test:browser   # boots the built game in headless Chromium (needs: npx playwright install chromium)
+npm run bot            # a bot plays the whole game and reports when each goal fell (add -- 120 --human for human pacing)
 ```
 
 | File | Purpose |

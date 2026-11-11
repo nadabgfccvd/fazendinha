@@ -93,6 +93,8 @@ export const SLOT_UPGRADES = [{ cost: 500, level: 5 }, { cost: 2000, level: 8 }]
 export const ITEM_IDS = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS];
 export const itemInfo = (id) => CROPS[id] || PRODUCTS[id] || GOODS[id];
 
+export const TREE_TIME = 75;   // seconds an apple tree needs to bear fruit again
+
 // ── Animals ──────────────────────────────────────────────────────────────────
 export const ANIMALS = {
   chicken: { cost: 120, every: 40,  product: 'egg',  level: 2, max: 6, pen: 'coop',    speed: 1.3 },
