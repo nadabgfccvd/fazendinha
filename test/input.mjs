@@ -82,6 +82,17 @@ ok('buying a seed with a click costs coins', await G((c) => window.__farm.G.stat
 await page.keyboard.press('Escape');
 ok('Esc closes the market', await G(() => window.__farm.G.mode === 'play'));
 
+// keyboard only: Tab to a button inside the market, Enter to press it
+await page.keyboard.press('KeyB');
+ok('B opens the market', await G(() => window.__farm.G.ui.modal === 'market'));
+await page.keyboard.press('Digit2');
+const seedsBefore = await G(() => window.__farm.G.state.seeds.wheat);
+let reached = false;
+for (let k = 0; k < 12 && !reached; k++) { await page.keyboard.press('Tab'); reached = await G(() => { const a = document.activeElement; return !!a && a.dataset && a.dataset.act === 'seed' && a.dataset.id === 'wheat' && a.dataset.n === '1'; }); }
+await page.keyboard.press('Enter');
+ok('Tab reaches a Buy button and Enter presses it', reached && await G((n) => window.__farm.G.state.seeds.wheat === n + 1, seedsBefore));
+await page.keyboard.press('Escape');
+
 // HUD buttons
 await page.click('#b-book');
 ok('the book button opens the almanac', await G(() => window.__farm.G.ui.modal === 'book'));

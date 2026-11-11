@@ -277,6 +277,9 @@ export class UI {
   key(code) {
     if (code === 'KeyM') { this.toggleSound(); return true; }
     if (this.modal) {
+      // keyboard-only play: Tab walks through the buttons of a sheet, Enter / Space press the focused one
+      const focus = document.activeElement, inSheet = !!focus && focus !== document.body && this.el.modal.contains(focus);
+      if (code === 'Tab' || (inSheet && (code === 'Enter' || code === 'Space' || code.startsWith('Arrow')))) return false;
       if (code === 'Escape' || code === 'KeyP' || (code === 'KeyJ' && this.modal === 'book')) this.closeModal();
       else if (this.modal === 'book' && /^Digit[1-3]$/.test(code)) { this.bookTab = ['items', 'fish', 'ach'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderBook(); }
       else if (this.modal === 'market' && /^Digit[1-5]$/.test(code)) { this.tab = ['sell', 'seeds', 'animals', 'upgrades', 'orders'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderMarket(); }

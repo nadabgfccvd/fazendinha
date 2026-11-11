@@ -52,6 +52,7 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
 - A four-card welcome instead of the full guide on first launch.
 - The HUD fits phones: folding backpack, compact clock.
 - The title screen shows the farm and day of the save you are about to continue.
+- Sheets can be used from the keyboard alone: Tab walks through the buttons, Enter presses one.
 - Interface size setting, optional frame-rate counter, and a message (instead of a frozen picture) if
   the browser takes the graphics context away.
 
