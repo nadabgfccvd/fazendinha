@@ -33,6 +33,12 @@ await check('language switch on the title screen', () => {
   document.querySelector('#title [data-act="lang"][data-id="en"]').click();
   return (pt === 'Uma fazendinha aconchegante numa ilha' && html === 'pt-BR' && document.querySelector('#title .tag').textContent === 'A cozy little island farm') || [pt, html];
 });
+await check('everything that can be shown has an icon', () => {
+  const F = window.__farm, G = F.G, C = F.config;
+  const ids = [...C.ITEM_IDS, ...C.DECOR_IDS.map((d) => 'decor_' + d), 'chicken', 'cow', 'sheep', 'hand', 'sprinkler', 'shovel', 'boots', 'plot', 'statue', 'rod', 'slots', 'frames', 'lighthouse', 'can0', 'can1', 'can2', 'bottle'];
+  const missing = ids.filter((id) => !(G.icons[id] || '').startsWith('data:image/png'));
+  return missing.length === 0 || missing;
+});
 await check('starting a new game enters play mode', () => { const F = window.__farm; F.G.state.help = true; F.startPlay(); F.G.guide.update(1, 0); if (!F.G.guide.has) return 'no goal pointer for the first goal'; for (let i = 0; i < 30; i++) F.step(1 / 30); return F.G.mode === 'play' && F.G.state.coins === 40; });
 await check('till → plant → water → grow → harvest', () => {
   const F = window.__farm, G = F.G, s = G.state, i = G.farm.plotOf.findIndex((p) => p === 0);

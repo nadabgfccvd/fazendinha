@@ -45,3 +45,34 @@ test('clock and number formats follow the language', () => {
   setLang('pt', false); assert.equal(fmtClock(19.5), '19:30'); assert.equal(fmtNum(12345), '12.345');
   setLang('en', false);
 });
+
+test('every literal key used in the source exists in the English dictionary', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const dir = new URL('../src/', import.meta.url), missing = [];
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.js'))) {
+    const src = readFileSync(new URL(f, dir), 'utf8');
+    // t('key') and t('key', …) with a plain string, plus the two-way picks t(cond ? 'a' : 'b')
+    for (const m of src.matchAll(/\bt\(\s*'([^'$]+)'\s*[,)]/g)) if (!(m[1] in en)) missing.push(`${f}: ${m[1]}`);
+    for (const m of src.matchAll(/\bt\([^()'`]*\?\s*'([^'$]+)'\s*:\s*'([^'$]+)'\s*[,)]/g)) for (const k of [m[1], m[2]]) if (!(k in en)) missing.push(`${f}: ${k}`);
+  }
+  assert.deepEqual([...new Set(missing)], []);
+});
+
+test('keys built from a prefix have an entry for every id they can be built with', async () => {
+  const cfg = await import('../src/config.js');
+  const { ACHIEVEMENTS } = await import('../src/achievements.js');
+  const { SEASONS } = await import('../src/seasons.js');
+  const need = [
+    ...cfg.DECOR_IDS.map((i) => 'decor.' + i), ...cfg.WORKSHOP_IDS.flatMap((i) => ['shop.' + i, `shop.${i}.hint`, 'shop.lead.' + i]),
+    ...ACHIEVEMENTS.flatMap((a) => ['ach.' + a.id, `ach.${a.id}.d`]), ...SEASONS.flatMap((s) => ['season.' + s, 'season.arrived.' + s, 'season.sub.' + s]),
+    ...Object.values(cfg.FESTIVALS).flatMap((f) => ['fest.' + f.id, `fest.${f.id}.d`]), ...['clear', 'rain', 'storm', 'snow'].map((w) => 'wx.' + w),
+    ...['rain', 'storm', 'snow'].flatMap((w) => [`banner.${w}Day`, `toast.${w}Start`]), ...['sell', 'seeds', 'animals', 'upgrades', 'orders', 'decor'].map((x) => 'market.tab.' + x),
+    ...['items', 'fish', 'ach'].map((x) => 'book.tab.' + x), ...['sea', 'pond'].flatMap((x) => ['fish.spot.' + x, 'fish.hint.' + x, 'fish.at.' + x]),
+    ...['day', 'night', 'any'].map((x) => 'fish.time.' + x), ...['spot', 'blocks', 'coins', 'full', 'unknown'].map((x) => 'decor.no.' + x),
+    ...['harvest', 'water', 'plant', 'idle', 'home'].map((x) => 'hand.work.' + x), ...[1, 2, 3, 4, 5, 6].map((n) => 'beach.note.' + n),
+    ...['auto', 'high', 'medium', 'low'].map((x) => 'set.q.' + x), ...['clear', 'rain', 'snow'].map((x) => 'photo.w.' + x), ...['none', 'warm', 'cool', 'mono', 'retro'].map((x) => 'photo.f.' + x),
+    ...cfg.LOOKS.style.map((x) => 'look.style.' + x), ...cfg.LOOKS.hat.map((x) => 'look.hat.' + x),
+    ...['farm', 'move', 'tools', 'water', 'market', 'shops', 'fish', 'camera', 'sleep', 'seasons', 'goal'].flatMap((x) => ['help.' + x, `help.${x}.h`]),
+  ];
+  assert.deepEqual(need.filter((k) => !(k in en)), []);
+});
