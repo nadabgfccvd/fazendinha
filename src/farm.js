@@ -154,7 +154,7 @@ export class Farm {
       const info = CROPS[T.c], name = itemName(T.c);
       if (T.g >= info.grow) return { kind: 'harvest', label: t('tile.harvest', { name }) };
       if (T.w <= 0) return s.water > 0 ? { kind: 'water', label: t('tile.water', { name }) } : { kind: null, label: t('tile.thirsty', { name }), why: t('tile.canEmpty') };
-      const left = fmtSecs((info.grow - T.g) / growthRate(T.c, G.season));
+      const left = fmtSecs((info.grow - T.g) / growthRate(T.c, G.season, s.frames));
       return { kind: null, label: t('tile.left', { name, t: left }), why: t('tile.growing', { name, t: left }), quiet: true };
     }
     if (sel === 'sprinkler') return s.sprinklers > 0 ? { kind: 'sprinkler', label: t('tile.placeSprinkler') } : { kind: null, label: t('tile.soil'), why: t('tile.noSprinklers') };
@@ -259,7 +259,7 @@ export class Farm {
   /** Advance growth by `sec` seconds on every watered crop (used when sleeping). */
   boost(sec) {
     const tiles = G.state.tiles;
-    for (let i = 0; i < NT; i++) { const T = tiles[i]; if (T.c && T.w > 0 && T.g < CROPS[T.c].grow) { T.g = Math.min(CROPS[T.c].grow, T.g + sec * growthRate(T.c, G.season)); this.setCrop(i, false); } }
+    for (let i = 0; i < NT; i++) { const T = tiles[i]; if (T.c && T.w > 0 && T.g < CROPS[T.c].grow) { T.g = Math.min(CROPS[T.c].grow, T.g + sec * growthRate(T.c, G.season, G.state.frames)); this.setCrop(i, false); } }
   }
   counts() {
     let ripe = 0, thirsty = 0, growing = 0; const tiles = G.state.tiles;
@@ -278,7 +278,7 @@ export class Farm {
       if (T.c) {
         const info = CROPS[T.c], m = this.crops[i];
         if (T.g < info.grow && T.w > 0) {
-          T.g = Math.min(info.grow, T.g + dt * growthRate(T.c, season));
+          T.g = Math.min(info.grow, T.g + dt * growthRate(T.c, season, s.frames));
           if (m && this.stageOf(T) !== m.userData.stage) {
             this.setCrop(i);
             if (T.g >= info.grow) { ripened = true; G.fx.sparkle(this.cx[i], 0.7, this.cz[i], 7); G.game.emit('ripe'); }

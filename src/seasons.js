@@ -12,12 +12,12 @@ export const dayOfSeason = (day) => ((Math.max(1, day) - 1) % SEASON_DAYS) + 1;
 export const yearOf = (day) => Math.floor((Math.max(1, day) - 1) / YEAR_DAYS) + 1;
 export const isSeasonStart = (day) => dayOfSeason(day) === 1;
 
-/** Growth-speed multiplier of a crop in a season. */
-export function growthRate(cropId, season) {
+/** Growth-speed multiplier of a crop in a season. `frames`: the field has cold frames, so winter does not slow anything. */
+export function growthRate(cropId, season, frames = false) {
   const c = CROPS[cropId];
   if (!c) return 1;
   if (c.best === season) return SEASON_GROWTH.best;
-  if (season === 'winter' && !c.hardy) return SEASON_GROWTH.winter;
+  if (season === 'winter' && !c.hardy && !frames) return SEASON_GROWTH.winter;
   return 1;
 }
 /** Crops that grow faster in the given season. */

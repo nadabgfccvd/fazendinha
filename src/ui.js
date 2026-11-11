@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, VERSION, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX } from './config.js';
+import { TITLE, VERSION, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -327,7 +327,7 @@ export class UI {
     const tabs = [['sell', nItems], ['seeds', 0], ['animals', 0], ['upgrades', 0], ['orders', nOrders]]
       .map(([id, badge]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}">${t('market.tab.' + id)}${badge ? `<i>${badge}</i>` : ''}</button>`).join('');
     const lockTag = (need) => `<div class="locked-tag">${ICON.lock} ${t('market.level', { n: need })}</div>`;
-    const seasonTag = (id) => (CROPS[id].best === G.season ? `<p class="sea-tag in">${t('market.inSeason')}</p>` : G.season === 'winter' && !CROPS[id].hardy ? `<p class="sea-tag slow">${t('market.slowWinter')}</p>` : `<p class="sea-tag">${t('market.bestIn', { season: t('season.' + CROPS[id].best) })}</p>`);
+    const seasonTag = (id) => (CROPS[id].best === G.season ? `<p class="sea-tag in">${t('market.inSeason')}</p>` : G.season === 'winter' && !CROPS[id].hardy && !s.frames ? `<p class="sea-tag slow">${t('market.slowWinter')}</p>` : `<p class="sea-tag">${t('market.bestIn', { season: t('season.' + CROPS[id].best) })}</p>`);
     let body = '';
     if (tab === 'sell') {
       const rows = ITEM_IDS.filter((id) => s.inv[id] > 0).map((id) => {
@@ -339,7 +339,7 @@ export class UI {
     } else if (tab === 'seeds') {
       body = `<div class="grid">${CROP_IDS.map((id) => {
         const c = CROPS[id], locked = lv < c.level;
-        return `<div class="card ${locked ? 'locked' : ''}">${this.img(id)}<h3>${itemName(id)}</h3><p>${t('market.growsIn', { t: fmtSecs(c.grow / growthRate(id, G.season)) })}${c.regrow ? ` · <em>${t('market.regrows')}</em>` : ''}</p><p>${t('market.sellsFor')} ${coin(game.price(id))}</p>${seasonTag(id)}<div class="own">${t('market.youHave', { n: s.seeds[id] })}</div>${locked ? lockTag(c.level)
+        return `<div class="card ${locked ? 'locked' : ''}">${this.img(id)}<h3>${itemName(id)}</h3><p>${t('market.growsIn', { t: fmtSecs(c.grow / growthRate(id, G.season, s.frames)) })}${c.regrow ? ` · <em>${t('market.regrows')}</em>` : ''}</p><p>${t('market.sellsFor')} ${coin(game.price(id))}</p>${seasonTag(id)}<div class="own">${t('market.youHave', { n: s.seeds[id] })}</div>${locked ? lockTag(c.level)
           : `<div class="buy"><button class="btn sm" data-act="seed" data-id="${id}" data-n="1" ${s.coins < game.seedCost(id) ? 'disabled' : ''}>1 · ${coin(game.seedCost(id))}</button><button class="btn sm" data-act="seed" data-id="${id}" data-n="8" ${s.coins < game.seedCost(id) * 8 ? 'disabled' : ''}>8 · ${coin(game.seedCost(id) * 8)}</button></div>`}</div>`;
       }).join('')}</div>`;
     } else if (tab === 'animals') {
@@ -361,6 +361,8 @@ export class UI {
         card('rod', t('up.rod'), [t('market.rod1'), t('market.rod2')], '&nbsp;', s.rod ? owned : lv < ROD.level ? { locked: ROD.level } : btn('rod', ROD.cost)),
         (SLOT_UPGRADES[s.slots] ? card('slots', t('up.slots'), [t('market.slots1'), t('market.slots2')], t('market.slotsOwn', { n: G.game.shopSlots() }), lv < SLOT_UPGRADES[s.slots].level ? { locked: SLOT_UPGRADES[s.slots].level } : btn('slots', SLOT_UPGRADES[s.slots].cost))
           : card('slots', t('up.slots'), [t('market.slots1'), t('market.slots2')], t('market.slotsOwn', { n: G.game.shopSlots() }), owned)),
+        card('frames', t('up.frames'), [t('market.fr1'), t('market.fr2')], '&nbsp;', s.frames ? owned : lv < FRAMES.level ? { locked: FRAMES.level } : btn('frames', FRAMES.cost)),
+        card('lighthouse', t('up.lighthouse'), [t('market.lh1'), t('market.lh2')], '&nbsp;', s.lighthouse ? owned : lv < LIGHTHOUSE.level ? { locked: LIGHTHOUSE.level } : btn('lighthouse', LIGHTHOUSE.cost)),
         card('statue', t('up.statue'), [t('market.statue1'), t('market.statue2')], '&nbsp;', s.statue ? owned : lv < STATUE.level ? { locked: STATUE.level } : btn('statue', STATUE.cost)),
       ].join('')}</div>`;
     } else {

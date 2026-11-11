@@ -218,6 +218,31 @@ export class World {
     const statics = new THREE.Mesh(S.build(), M.solid); statics.castShadow = statics.receiveShadow = true; scene.add(statics);
     scene.add(new THREE.Mesh(GL.build(), M.glow));
 
+    // the lighthouse stands on its own rock off the south-east shore (hidden until bought)
+    {
+      const lh = L.lighthouse, b = new Builder(520), wl = ISLAND.water;
+      for (const [x, z, r, h] of [[0, 0, 3.4, 1.7], [2.6, 1.2, 2.2, 1.1], [-2.4, 1.6, 2.4, 1.2], [1, -2.6, 2.0, 1.0], [-2.2, -1.8, 1.9, 0.9]]) b.ico(r, 1, 0x8f8c87, x, wl + h * 0.25, z, { sy: h / r, noise: 0.35, face: 0.09 });
+      const y0 = wl + 1.5;
+      b.cyl(1.05, 1.75, 8.2, 10, 0xfaf4e6, 0, y0, 0, { jit: 0, face: 0.02 });
+      for (const [yy, rb, rt] of [[1.2, 1.67, 1.56], [4.4, 1.4, 1.29]]) b.cyl(rt, rb, 1.3, 10, 0xd9453a, 0, y0 + yy, 0, { jit: 0 });
+      b.box(0.7, 1.4, 0.2, P_DOOR, 0, y0, 1.72);
+      b.cyl(1.6, 1.6, 0.22, 10, 0x55595f, 0, y0 + 8.2, 0); for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU; b.box(0.07, 0.6, 0.07, 0x55595f, Math.cos(a) * 1.5, y0 + 8.4, Math.sin(a) * 1.5); }
+      b.cyl(1.55, 1.55, 0.07, 10, 0x55595f, 0, y0 + 9.0, 0);
+      b.cone(1.25, 1.2, 10, 0xd9453a, 0, y0 + 9.9, 0); b.cyl(0.07, 0.07, 0.7, 5, 0x55595f, 0, y0 + 11.1, 0);
+      const tower = new THREE.Mesh(b.build(), M.solid); tower.castShadow = tower.receiveShadow = true;
+      const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.5, 10), M.glow); lamp.position.y = y0 + 9.15;
+      // the beam: two faint cones of light sweeping round
+      const cone = new THREE.ConeGeometry(2.3, 60, 12, 3, true).translate(0, -30, 0).rotateZ(Math.PI / 2);   // a narrow shaft, 60 long
+      // bright at the lamp, fading to nothing: with additive blending a black vertex is an invisible one
+      const cp = cone.attributes.position, cc = new Float32Array(cp.count * 3);
+      for (let i = 0; i < cp.count; i++) { const k = 1 - clamp(Math.hypot(cp.getX(i), cp.getY(i), cp.getZ(i)) / 60); cc[i * 3] = cc[i * 3 + 1] = cc[i * 3 + 2] = k; }
+      cone.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+      const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff1b8, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
+      const beam = new THREE.Group(), b1 = new THREE.Mesh(cone, beamMat), b2 = new THREE.Mesh(cone, beamMat); b2.rotation.y = Math.PI; b1.renderOrder = b2.renderOrder = 7;   // after the (transparent) sea, or the water paints over the light
+      beam.add(b1, b2); beam.position.y = y0 + 9.15; beam.rotation.z = -0.05;
+      const grp = new THREE.Group(); grp.add(tower, lamp, beam); grp.position.set(lh.x, 0, lh.z); grp.visible = false; scene.add(grp);
+      this.lighthouse = grp; this.beam = beam; this.beamMat = beamMat;
+    }
     // golden statue (hidden until bought)
     this.statue = new THREE.Mesh(MD.statueGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: 0xffb300, emissiveIntensity: 0.18 }));
     this.statue.position.set(L.statue.x, 0, L.statue.z); this.statue.scale.setScalar(1.5); this.statue.castShadow = true; this.statue.visible = false;
@@ -431,6 +456,8 @@ export class World {
     });
   }
 
+  showLighthouse(on) { this.lighthouse.visible = !!on; }
+
   /** Dress the island for a season. `instant` skips the gradual change (loading, waking up). */
   setSeason(name, instant = false) {
     this.season = name; this.look = SEASON_LOOK[name];
@@ -454,6 +481,7 @@ export class World {
   update(dt, t) {
     const sky = G.sky;
     if (this.look) this.easeSeason(1 - Math.exp(-dt * 0.5));
+    if (this.lighthouse.visible) { this.beam.rotation.y = t * 0.55; this.beamMat.opacity = clamp(sky.glow) * 0.3; }
     const st = G.state;
     this.blades.rotation.z -= dt * (0.55 + sky.rain * 0.9 + (st && G.game.shopBusy('mill') ? 1.7 : 0));
     if (st) for (const id of WORKSHOP_IDS) {
@@ -498,4 +526,4 @@ export function around(cx, cz, r, px, pz) {
   let dx = px - cx, dz = pz - cz; const d = Math.hypot(dx, dz) || 1;
   return { x: cx + (dx / d) * r, z: cz + (dz / d) * r };
 }
-const _ice = new THREE.Color(0xd6ecf8);
+const _ice = new THREE.Color(0xd6ecf8), P_DOOR = 0x7d5230;

@@ -1,6 +1,6 @@
 // Game rules: the save state, economy, levels, goals, orders, time and weather.
 
-import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE, FISH_IDS } from './config.js';
+import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE, FISH_IDS, FRAMES, LIGHTHOUSE } from './config.js';
 import { G, clamp, damp, rand, pick } from './utils.js';
 import { t, fmtNum, fmtClock, itemName } from './i18n.js';
 import { NT } from './farm.js';
@@ -26,7 +26,7 @@ export class Game {
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
       shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [], look: { ...DEFAULT_LOOK }, farm: '',
-      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 },
+      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false,
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -81,7 +81,7 @@ export class Game {
     G.farm.sync(); G.animals.sync(); G.visitors.sync(); G.player.setLook(s.look); G.player.refreshCan(); G.world.relabel();
     const sx = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.px : L.spawn.x, sz = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.pz : L.spawn.z;
     G.player.place(sx, sz, 0);
-    this.showStatue(s.statue);
+    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse);
     G.controls.reset(); G.ui.dirty = true; G.ui.refresh(true);
   }
   setSeason(season, instant) { G.season = season; G.world.setSeason(season, instant); if (G.ui) G.ui.dirty = true; }
@@ -187,6 +187,12 @@ export class Game {
     } else if (id === 'sprinkler') {
       if (s.level < SPRINKLER.level || !this.spend(SPRINKLER.cost)) return;
       s.sprinklers++; s.sel = 'sprinkler'; G.ui.toast(t('toast.sprinkler'), 'good');
+    } else if (id === 'frames') {
+      if (s.frames || s.level < FRAMES.level || !this.spend(FRAMES.cost)) return;
+      s.frames = true; G.ui.toast(t('toast.frames'), 'good', 5);
+    } else if (id === 'lighthouse') {
+      if (s.lighthouse || s.level < LIGHTHOUSE.level || !this.spend(LIGHTHOUSE.cost)) return;
+      s.lighthouse = true; G.world.showLighthouse(true); G.ui.toast(t('toast.lighthouse'), 'good', 6); G.audio.play('win', 0.5);
     } else if (id === 'rod') {
       if (s.rod || s.level < ROD.level || !this.spend(ROD.cost)) return;
       s.rod = true; G.ui.toast(t('toast.rod'), 'good', 5);

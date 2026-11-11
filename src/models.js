@@ -259,6 +259,20 @@ const itemBuilders = {
     sprout(b, -0.2, 0.0, 0.3); sprout(b, 0.25, 0.3, 0.24); sprout(b, 0.2, -0.3, 0.26);
   },
   statue(b) { statueParts(b); },
+  lighthouse(b) {
+    b.ico(0.5, 0, 0x8f8c87, 0, 0.1, 0, { sx: 1.7, sy: 0.5, sz: 1.5, noise: 0.08, face: 0.08 });
+    b.cyl(0.2, 0.32, 1.25, 8, 0xfaf4e6, 0, 0.25, 0, { jit: 0 });
+    b.cyl(0.275, 0.3, 0.22, 8, 0xd9453a, 0, 0.45, 0, { jit: 0 }); b.cyl(0.235, 0.255, 0.22, 8, 0xd9453a, 0, 0.95, 0, { jit: 0 });
+    b.cyl(0.3, 0.3, 0.05, 8, 0x55595f, 0, 1.5, 0); b.cyl(0.16, 0.16, 0.24, 8, 0xffe58a, 0, 1.55, 0, { jit: 0 }); b.cone(0.24, 0.24, 8, 0xd9453a, 0, 1.79, 0);
+  },
+  frames(b) {
+    b.box(1, 0.1, 0.8, 0x9a6a44, 0, 0, 0);
+    sprout(b, -0.22, 0.05, 0.3); sprout(b, 0.22, -0.05, 0.28);
+    for (const z of [-0.4, 0.4]) b.box(1.04, 0.5, 0.04, 0xbfe6f7, 0, 0.1, z, { jit: 0 });
+    for (const x of [-0.5, 0.5]) b.box(0.04, 0.5, 0.8, 0xbfe6f7, x, 0.1, 0, { jit: 0 });
+    b.gable(0.84, 0.3, 1.04, 0xd6f0fb, 0, 0.6, 0, { ry: Math.PI / 2, jit: 0 });
+    for (const x of [-0.5, 0, 0.5]) b.box(0.05, 0.52, 0.86, 0xf4f1e6, x, 0.1, 0);
+  },
   can0(b) { b.geo(canGeometry(0x7fb2cf), 0, 0.2, 0, { s: 2.2, ry: 0.5 }); },
   can1(b) { b.geo(canGeometry(0xd07a3c), 0, 0.2, 0, { s: 2.2, ry: 0.5 }); },
   can2(b) { b.geo(canGeometry(0xf6c535), 0, 0.2, 0, { s: 2.2, ry: 0.5 }); },

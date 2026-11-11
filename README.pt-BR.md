@@ -14,7 +14,7 @@ externos: todos os modelos, ícones, texturas, sons e músicas são gerados por 
 | | |
 | --- | --- |
 | ![A fazenda no verão](docs/img/farm.jpg) | ![Fim de tarde no outono](docs/img/autumn.jpg) |
-| ![Inverno](docs/img/winter.jpg) | ![Noite](docs/img/night.jpg) |
+| ![Inverno](docs/img/winter.jpg) | ![O farol à noite](docs/img/lighthouse.jpg) |
 | ![O Mercado em português](docs/img/mercado.jpg) | ![Pescaria no píer](docs/img/fishing.jpg) |
 | ![O almanaque](docs/img/almanac.jpg) | ![Monte seu fazendeiro](docs/img/look.jpg) |
 
@@ -43,7 +43,8 @@ Brasil) e pode ser trocado na tela de título; `?lang=pt` força o português.
 
 **Fazenda**
 - 8 plantas com 4 fases de crescimento cada (duas rebrotam), 6 lotes de terra para comprar (96 canteiros)
-- Irrigadores, três regadores, botas velozes
+- Irrigadores, três regadores, botas velozes, estufas para o inverno
+- Um farol para construir quando a fazenda estiver rica, com um facho de luz que varre a noite
 - Galinhas, vacas e ovelhas soltas nos cercados, um pomar e o cachorro Biscoito
 
 **Uma ilha viva**

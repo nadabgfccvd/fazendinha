@@ -23,7 +23,7 @@ export class Fishing {
     this.float = new THREE.Mesh(fb.build(), M.char); this.float.visible = false; scene.add(this.float);
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(8 * 3), 3).setUsage(THREE.DynamicDrawUsage));
     this.line = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xf5f8fc, transparent: true, opacity: 0.9, fog: false }));
-    this.line.frustumCulled = false; this.line.visible = false; scene.add(this.line);
+    this.line.frustumCulled = false; this.line.visible = false; this.line.renderOrder = 7; scene.add(this.line);   // drawn after the sea
     // the catch, jumping out of the water
     this.prize = new THREE.Mesh(new THREE.BufferGeometry(), M.char); this.prize.visible = false; this.prize.castShadow = true; scene.add(this.prize);
 

@@ -154,6 +154,8 @@ export const CAN_TIERS = [
 export const SPRINKLER = { cost: 180, level: 4 };
 export const BOOTS = { cost: 350, level: 3, bonus: 1.35 };
 export const STATUE = { cost: 10000, level: 7 };
+export const FRAMES = { cost: 4000, level: 6 };          // cold frames: winter no longer slows the crops
+export const LIGHTHOUSE = { cost: 15000, level: 9 };     // a late-game landmark on the rocks off the south-east shore
 
 // Total XP needed to *be* level n (index = level)
 export const LEVEL_XP = [0, 0, 30, 90, 200, 380, 640, 1000, 1450, 2000, 2700, 3500, 4500, 5700, 7000, 8500];
@@ -165,8 +167,9 @@ export const UNLOCKS = {
   3: ['seeds.corn', 'can.1', 'up.boots', 'shop.kitchen'],
   4: ['seeds.strawberry', 'unlock.sprinkler', 'unlock.cow', 'shop.barn'],
   5: ['seeds.eggplant', 'can.2', 'up.slots'],
-  6: ['seeds.pumpkin', 'unlock.sheep'],
+  6: ['seeds.pumpkin', 'unlock.sheep', 'up.frames'],
   7: ['seeds.sunflower', 'unlock.statue'],
+  9: ['up.lighthouse'],
 };
 
 export const ORDER_SWAP_WAIT = 40;   // seconds before another order can be swapped for a new one
@@ -190,7 +193,8 @@ export const L = {
   windmill: { x: 30.2, z: -18.4 },
   dock:     { x: -2, z0: 25.2, z1: 37.5, w: 2.8, y: 0.14 },
   sign:     { x: 1.4, z: 23.4 },
-  nameSign: { x: -5.4, z: -2.15 },                // the farm's own name, by the field
+  nameSign: { x: -5.4, z: -2.15 },
+  lighthouse: { x: 45, z: 33 },                   // on its own rock in the sea                // the farm's own name, by the field
   // fishing spots: where the farmer stands, which way they face (yaw) and how far out the float lands
   fishing:  { sea: { x: -2, z: 36.5, yaw: 0, cast: 4.4 }, pond: { x: 13.3, z: 15.5, yaw: Math.PI / 2, cast: 3.3 } },
   statue:   { x: -2, z: 12.7 },

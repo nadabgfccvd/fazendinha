@@ -29,6 +29,11 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
   them now exist: ten characters who walk up from the dock, wait by the market with a bubble showing
   what they would like, wave when you pass, and walk home happy after a delivery.
 
+### For the late game
+- **Cold frames** (level 6): glass covers for the field, so winter no longer slows the crops.
+- **The lighthouse** (level 9, 15,000 coins): a landmark on its own rock off the south-east shore,
+  with a lamp that lights up and a beam that sweeps round at night.
+
 ### Yours to shape
 - **Name the farm, dress the farmer**: skin, hair colour, hairstyle, hat, shirt, overalls; the name
   is painted on a sign by the field.

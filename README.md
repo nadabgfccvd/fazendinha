@@ -14,7 +14,7 @@ icon, texture, sound and song is generated in code.
 | | |
 | --- | --- |
 | ![The farm in summer](docs/img/farm.jpg) | ![Autumn evening](docs/img/autumn.jpg) |
-| ![Winter](docs/img/winter.jpg) | ![Night](docs/img/night.jpg) |
+| ![Winter](docs/img/winter.jpg) | ![The lighthouse at night](docs/img/lighthouse.jpg) |
 | ![The farmhouse kitchen](docs/img/kitchen.jpg) | ![Fishing at the dock](docs/img/fishing.jpg) |
 | ![The almanac](docs/img/almanac.jpg) | ![Dress your farmer](docs/img/look.jpg) |
 
@@ -44,7 +44,8 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
 
 **Farming**
 - 8 crops with 4 growth stages each (two of them regrow), 6 buyable field plots (96 tiles)
-- Sprinklers, three watering cans, swift boots
+- Sprinklers, three watering cans, swift boots, cold frames for the winter
+- A lighthouse to build once the farm is rich, with a beam that sweeps the night
 - Chickens, cows and sheep that wander their pens, an orchard, and Biscuit the dog
 
 **A living island**

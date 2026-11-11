@@ -223,6 +223,17 @@ await check('"Sell everything" keeps what the open orders are waiting for', () =
   G.visitors.sync();
   return (first && second && byHand) || { first, second, byHand, inv: [s.inv.wheat, s.inv.egg, s.inv.carrot], got: s.coins - coins, spare, all };
 });
+await check('cold frames remove the winter slowdown; the lighthouse can be bought and is saved', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game, i = G.farm.plotOf.findIndex((p) => p === 0);
+  const grow = () => { const T = s.tiles[i]; T.t = 1; T.c = 'corn'; T.g = 0; T.h = 0; T.s = 0; for (let k = 0; k < 50; k++) { T.w = 60; G.farm.update(1 / 10, 0); } const g = T.g; T.c = 0; T.g = 0; return g; };
+  game.setSeason('winter', true); s.frames = false; const cold = grow(); s.frames = true; const framed = grow(); s.frames = false;
+  s.level = 9; s.coins = 20000; s.lighthouse = false; G.world.showLighthouse(false);
+  game.buyUpgrade('lighthouse'); const lit = s.lighthouse && G.world.lighthouse.visible && s.coins === 5000;
+  game.buyUpgrade('frames'); const bought = s.frames && s.coins === 1000;
+  const back = game.adopt(JSON.parse(game.snapshot()));
+  game.setSeason('spring', true); s.frames = false; s.lighthouse = false; G.world.showLighthouse(false);   // leave the farm as the later checks expect it
+  return (Math.abs(cold / framed - 0.65) < 0.02 && lit && bought && back.lighthouse && back.frames) || { cold, framed, lit, bought };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;
