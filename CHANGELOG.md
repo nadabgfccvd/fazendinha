@@ -1,0 +1,57 @@
+# Changelog
+
+## 2.0 — the long improvement session (2026-11-11)
+
+Everything since the first version ("First shot", commit `488804e`). The timestamped history is in
+[`docs/WORKLOG.md`](docs/WORKLOG.md).
+
+### New things to do
+- **Seasons.** Four seasons of three days each. Spring blossom, deep summer green, gold and red
+  autumn leaves that fall from the trees, snow on every roof and branch in winter and a frozen pond.
+  Every crop has a best season (+30 % growth); most slow down in winter, wheat and carrots do not.
+- **Weather.** Summer thunderstorms with lightning and thunder, snowfall in winter, next to the rain
+  and rainbows that were already there.
+- **Workshops.** The windmill, the farmhouse kitchen and the barn turn produce into 12 goods (flour,
+  sunflower oil, bread, carrot cake, apple juice, ketchup, popcorn, jam, pumpkin pie, mayonnaise,
+  cheese, cloth). Jobs run while you farm and finish overnight; a second and third job slot can be
+  bought.
+- **Fishing.** A rod, two fishing spots, 11 species that depend on hour, season and weather, and a
+  hold-and-release reeling mini-game. First catches and size records are kept.
+- **Goals.** The chain grew from 18 to 28 goals and now leads through all of the above. A golden
+  arrow (and a pointer at the screen edge) shows where the current goal wants you to go.
+- **Achievements and the almanac.** 18 achievements with rewards; an almanac of everything grown,
+  made and caught, with hints on where and when each fish bites.
+- **Orders** can be swapped for another one, and may ask for goods and fish.
+
+### Yours to shape
+- **Name the farm, dress the farmer**: skin, hair colour, hairstyle, hat, shirt, overalls; the name
+  is painted on a sign by the field.
+- **Photo mode**: free camera, any hour, season, weather, lens and colour filter; saves a PNG.
+- **Settings**: language, separate volume for sound and music, graphics presets, camera shake, goal
+  pointer.
+- **Save codes**: export the farm as text or a file and load it on another device.
+
+### Languages
+- **Brazilian Portuguese**, complete, next to English. Picked from the browser, switchable at any
+  time without reloading; the 3D signs, numbers and the clock follow the language.
+
+### Quality of life
+- A four-card welcome instead of the full guide on first launch.
+- The HUD fits phones: folding backpack, compact clock.
+- The title screen shows the farm and day of the save you are about to continue.
+
+### Engineering
+- Save format 2 (finished goals by id); version 1 saves load and are migrated.
+- ESLint, including a custom rule for the one mistake this code base invites (a local `t` hiding
+  the translate function).
+- Unit tests for dictionaries, calendar, fishing rules and achievements; a browser test that boots
+  the built game and exercises every system; a bot that plays all 28 goals to the end.
+- Tools to take scripted screenshots and to regenerate the README gallery.
+
+### Balance, as measured by the bot
+- All 28 goals: about 30–50 minutes of play at machine speed, about 70 minutes with human-like
+  pauses (two in-game years).
+
+## 1.0 — "First shot"
+The original one-prompt version: 8 crops, 6 plots, three kinds of animals, the market with orders
+and upgrades, 18 goals, day and night, rain, the Golden Meadowlark.

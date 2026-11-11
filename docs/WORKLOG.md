@@ -17,5 +17,10 @@ The session started at **2026-11-11 19:56 UTC**, when the repository was first c
 | 2026-11-11 20:42 | `0ecc7a3` | Add workshops: windmill, farmhouse kitchen and barn with 12 recipes |
 | 2026-11-11 20:54 | `bbc1b10` | Add a play-through bot for regression and pacing checks |
 | 2026-11-11 21:14 | `69f76a4` | Add fishing, seven more goals and order swapping |
+| 2026-11-11 21:21 | `ef45d54` | Add a goal pointer and a shorter welcome |
+| 2026-11-11 21:27 | `2822824` | Add the almanac and 18 achievements |
+| 2026-11-11 21:31 | `152aee7` | Add photo mode |
+| 2026-11-11 21:37 | `472984c` | Name the farm and dress the farmer |
+| 2026-11-11 21:40 | `e0f8b91` | Fit the HUD on phones: folding backpack, tighter clock |
 
 _This table is regenerated from `git log` — run `python3 tools/worklog.py` after committing._

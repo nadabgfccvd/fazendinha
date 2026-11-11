@@ -44,7 +44,9 @@ for (const part of script.split('|||').map((s) => s.trim()).filter(Boolean)) {
   }
   if (name && name !== '-') {
     await page.waitForTimeout(+(process.env.SHOT_WAIT || 800));
-    await page.screenshot({ path: path.join(outDir, name + '.png') });
+    // 'name' saves a PNG; 'name.jpg' saves a JPEG (smaller, used for the README gallery)
+    if (/\.jpe?g$/.test(name)) await page.screenshot({ path: path.join(outDir, name), type: 'jpeg', quality: +(process.env.SHOT_QUALITY || 86) });
+    else await page.screenshot({ path: path.join(outDir, name + '.png') });
   }
 }
 if (errors.length) { console.log('--- page errors/warnings ---'); for (const e of [...new Set(errors)].slice(0, 20)) console.log(e); }
