@@ -137,7 +137,7 @@ ok('picking winter in photo mode changes the island', await G(() => window.__far
 await page.keyboard.press('Escape');
 ok('Esc leaves photo mode and restores the season', await G(() => window.__farm.G.mode === 'play' && window.__farm.G.season === 'spring'));
 
-ok('no page errors', errors.length === 0, errors.slice(0, 3));
+ok('no page errors, no frame that threw', errors.length === 0 && !(await G(() => window.__errors)), errors.slice(0, 3));
 await browser.close();
 console.log(failed ? `\n${failed} check(s) failed` : '\nall input checks passed');
 process.exit(failed ? 1 : 0);

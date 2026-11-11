@@ -254,6 +254,7 @@ export default {
   'set.hints': 'Goal pointer',
   'set.ui': 'Interface size', 'set.ui.s': 'Small', 'set.ui.m': 'Normal', 'set.ui.l': 'Large',
   'set.fps': 'Show frame rate',
+  'err.frame': 'Something went wrong for a moment. Your farm is saved — reload the page if anything looks stuck.',
   'gl.lost': 'The graphics were interrupted. Your farm is saved.', 'gl.reload': 'Reload',
   'set.on': 'On', 'set.off': 'Off',
   'set.saveData': 'Save data',

@@ -254,6 +254,7 @@ export default {
   'set.hints': 'Seta do objetivo',
   'set.ui': 'Tamanho da interface', 'set.ui.s': 'Pequeno', 'set.ui.m': 'Normal', 'set.ui.l': 'Grande',
   'set.fps': 'Mostrar quadros por segundo',
+  'err.frame': 'Algo deu errado por um instante. Sua fazenda está salva — recarregue a página se algo parecer travado.',
   'gl.lost': 'Os gráficos foram interrompidos. Sua fazenda está salva.', 'gl.reload': 'Recarregar',
   'set.on': 'Ligado', 'set.off': 'Desligado',
   'set.saveData': 'Dados do jogo',

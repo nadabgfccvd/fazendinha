@@ -57,6 +57,8 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
   the browser takes the graphics context away.
 
 ### Engineering
+- A frame that throws no longer freezes the game: the error is logged, the farm is saved, a message
+  appears and the next frame carries on.
 - Save format 2 (finished goals by id); version 1 saves load and are migrated.
 - ESLint, including a custom rule for the one mistake this code base invites (a local `t` hiding
   the translate function).

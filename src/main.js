@@ -152,8 +152,13 @@ async function boot() {
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const raw = clock.getDelta();
-    step(Math.min(raw, 0.05));
-    renderer.render(scene, camera);
+    // one bad frame must not freeze the farm: three.js stops asking for frames when the callback throws
+    try { step(Math.min(raw, 0.05)); renderer.render(scene, camera); }
+    catch (e) {
+      window.__errors = (window.__errors || 0) + 1;
+      if (window.__errors <= 3) console.error(e);
+      if (window.__errors === 1) { try { game.save(); ui.toast(t('err.frame'), 'bad', 9); } catch (e2) { /* nothing more to do */ } }
+    }
     govern(raw);
     if (prefs.fps) { fpsAcc += raw; fpsN++; if (fpsAcc >= 0.5) { fpsEl.textContent = `${Math.round(fpsN / fpsAcc)} fps`; fpsAcc = 0; fpsN = 0; } } else if (fpsEl.textContent) fpsEl.textContent = '';
     window.__frames = (window.__frames || 0) + 1;

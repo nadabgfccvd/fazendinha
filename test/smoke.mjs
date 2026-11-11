@@ -246,7 +246,7 @@ await check('seasonal growth: a tomato grows faster in summer than in winter', (
   return (a > c && c > b && Math.abs(a / c - 1.3) < 0.02 && Math.abs(b / c - 0.65) < 0.02) || [a, b, c];
 });
 await check('a full in-game day passes without errors', () => { const F = window.__farm, d = F.G.state.day; for (let k = 0; k < 30 * 330; k++) F.step(1 / 30); return F.G.state.day > d || F.G.state.day; });
-await check('frames are being rendered', () => window.__frames > 5);
+await check('frames are being rendered, and none of them threw', () => (window.__frames > 5 && !window.__errors) || { frames: window.__frames, errors: window.__errors });
 
 if (errors.length) { failed++; console.log('FAIL page errors:'); for (const e of [...new Set(errors)].slice(0, 10)) console.log('   ' + e); }
 await browser.close();
