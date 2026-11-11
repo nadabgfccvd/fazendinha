@@ -7,6 +7,8 @@ Um joguinho de fazenda 3D aconchegante, numa ilha — em **um único arquivo HTM
 Abra o `index.html` em qualquer navegador moderno. Sem instalação, sem internet, sem arquivos
 externos: todos os modelos, ícones, texturas, sons e músicas são gerados por código.
 
+![A ilha num dia de festa, com um balão passando](docs/img/island.jpg)
+
 ![Tela de título](docs/img/title.jpg)
 
 | | |

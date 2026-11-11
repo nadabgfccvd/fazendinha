@@ -11,6 +11,7 @@ import { Farm } from './farm.js';
 import { Animals } from './animals.js';
 import { Fishing } from './fishing.js';
 import { Visitors } from './visitors.js';
+import { Ambient } from './ambient.js';
 import { Guide } from './guide.js';
 import { Photo } from './photo.js';
 import { Player } from './player.js';
@@ -66,6 +67,7 @@ async function boot() {
   G.world.buildNav();
   G.player = new Player(scene);
   G.fx = new FX(scene);
+  G.ambient = new Ambient(scene);
   G.cam = new CamRig(camera);
   G.game = new Game();
   G.ui = new UI(root);
@@ -115,7 +117,7 @@ async function boot() {
     G.cam.update(dt, mode);
     G.sky.update(mode === 'photo' ? G.photo.time : G.state.time, rain, dt, G.cam.target, camera);
     G.fishing.update(dt, t); G.guide.update(dt, t);
-    G.world.update(dt, t); G.fx.update(dt, t); ui.update(dt);
+    G.world.update(dt, t); G.fx.update(dt, t); G.ambient.update(dt, t); ui.update(dt);
   };
 
   // rendering quality: 3 = full, 2 = no hi-dpi, 1 = smaller shadow map, 0 = no shadows

@@ -42,6 +42,8 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
   time without reloading; the 3D signs, numbers and the clock follow the language.
 
 ### Small pleasures
+- **Dolphins** leap out at sea on calm days; storms now show the **lightning bolt** as well as the
+  flash; on fair days there is **bunting** over the market and a **hot-air balloon** drifts past.
 - Each morning a line about yesterday and **tomorrow's weather**.
 - **Biscuit** digs up coins or seeds the first time you pet him each day.
 - Birdsong on dry spring and summer days.

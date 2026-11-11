@@ -7,6 +7,8 @@ A cozy 3D farming game on a little island — in **one self-contained HTML file*
 Open `index.html` in any modern browser. No install, no network, no external assets: every model,
 icon, texture, sound and song is generated in code.
 
+![The island on a fair day, with a hot-air balloon drifting past](docs/img/island.jpg)
+
 ![Title screen](docs/img/title.jpg)
 
 | | |

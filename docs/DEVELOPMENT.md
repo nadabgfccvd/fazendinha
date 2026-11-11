@@ -34,7 +34,7 @@ The browser tools need a Chromium once: `npx playwright install chromium` (on a 
 | The island | `world.js`, `terrain.js`, `sky.js`, `buildings.js` |
 | Models (they double as icons) | `models.js`, `models-goods.js`, `models-fish.js`, `geo.js`, `icons.js` |
 | Materials and the wind / season shader patches | `materials.js` |
-| Particles and ambient life, sound | `fx.js`, `audio.js` |
+| Particles and ambient life, sound | `fx.js`, `ambient.js`, `audio.js` |
 | HUD, sheets, title screen | `ui.js`, `style.css`, `index.html` |
 | Goal pointer, photo mode | `guide.js`, `photo.js` |
 | Text | `i18n.js`, `lang/en.js`, `lang/pt.js` |
