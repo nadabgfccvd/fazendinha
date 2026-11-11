@@ -16,6 +16,7 @@ every model, icon, sound and song is generated in code.
 | Camera | Drag to look around · scroll to zoom · `Q` / `E` to turn |
 | Market · almanac | `B` · `J` |
 | Menu · mute · hide HUD | `Esc` · `M` · `H` |
+| Photo mode | `C` — fly the camera, pick the hour, season, weather and a filter, save a PNG |
 
 Crops only grow in wet soil. Refill the watering can at the **well** or the **pond**; rain waters
 everything for free. Sell at the **Market**, buy seeds, animals and upgrades, fill your
@@ -57,7 +58,7 @@ npm run bot            # a bot plays the whole game and reports when each goal f
 | `src/config.js` | All balance numbers, the island layout and the signature text |
 | `src/i18n.js` · `src/lang/*.js` · `src/prefs.js` | Translation layer, the English and Portuguese dictionaries, player preferences |
 | `src/quests.js` · `src/achievements.js` · `src/seasons.js` | The chain of goals · achievements · the calendar, seasonal growth and weather odds |
-| `src/guide.js` | The goal pointer |
+| `src/guide.js` · `src/photo.js` | The goal pointer · photo mode |
 | `src/main.js` | Boot and frame loop |
 | `src/game.js` | Save state, economy, levels, goals, orders, time and weather |
 | `src/farm.js` · `src/animals.js` · `src/player.js` | Field tiles and crops · livestock, orchard, dog · the farmer |

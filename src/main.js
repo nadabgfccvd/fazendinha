@@ -11,6 +11,7 @@ import { Farm } from './farm.js';
 import { Animals } from './animals.js';
 import { Fishing } from './fishing.js';
 import { Guide } from './guide.js';
+import { Photo } from './photo.js';
 import { Player } from './player.js';
 import { FX } from './fx.js';
 import { AudioSys } from './audio.js';
@@ -59,6 +60,7 @@ async function boot() {
   G.ui = new UI(root);
   G.controls = new Controls(canvas, scene);
   G.guide = new Guide(scene, document.getElementById('app'));
+  G.photo = new Photo(document.getElementById('app'), canvas, () => renderer.render(scene, camera));
 
   const game = G.game, ui = G.ui;
   G.mode = 'title';
@@ -82,7 +84,7 @@ async function boot() {
 
   const resize = () => {
     const w = innerWidth, h = innerHeight;
-    renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? 58 : 45; camera.updateProjectionMatrix();
+    renderer.setSize(w, h); camera.aspect = w / h; if (G.mode !== 'photo') camera.fov = w < h ? 58 : 45; camera.updateProjectionMatrix();
   };
   window.addEventListener('resize', resize); resize();
   document.addEventListener('visibilitychange', () => { if (document.hidden) game.save(); });
@@ -94,11 +96,12 @@ async function boot() {
     let mv = null;
     if (mode === 'play') mv = G.controls.update(dt, t);
     if (mode === 'play' || mode === 'market' || mode === 'fish') { game.update(dt); G.farm.update(dt, t); G.animals.update(dt, t); }
+    if (mode === 'photo') G.photo.update(dt, G.controls.keys);
     if (mode !== 'menu') G.player.update(dt, mv, t);
     const rain = Math.max(G.rainF || 0, (G.snowF || 0) * 0.6);
     windUniforms.uTime.value = t; windUniforms.uWind.value = 1 + rain * 1.3; G.ocean.material.uniforms.uTime.value = t;
     G.cam.update(dt, mode);
-    G.sky.update(G.state.time, rain, dt, G.cam.target, camera);
+    G.sky.update(mode === 'photo' ? G.photo.time : G.state.time, rain, dt, G.cam.target, camera);
     G.fishing.update(dt, t); G.guide.update(dt, t);
     G.world.update(dt, t); G.fx.update(dt, t); ui.update(dt);
   };

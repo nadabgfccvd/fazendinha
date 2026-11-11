@@ -141,6 +141,19 @@ await check('almanac renders its three tabs; an earned achievement pays out once
   G.game.checkAchievements(); const paid = s.coins - coins; G.game.checkAchievements();
   return (out[0] === 24 && out[1] === 11 && out[2] === 18 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
 });
+await check('photo mode: change hour, season and weather, take a picture, and everything is restored', () => {
+  const F = window.__farm, G = F.G, s = G.state;
+  s.day = 17; G.game.setSeason('summer', true); s.time = 10 / 24; G.rainF = 0; G.snowF = 0; s.rain = null;   // day 17 is a summer day
+  const before = { time: s.time, season: G.season, fov: G.camera.fov, coins: s.coins, day: s.day };
+  G.photo.enter(); const inMode = G.mode === 'photo';
+  G.photo.o.season = 'winter'; G.photo.o.weather = 'snow'; G.photo.o.hour = 18; G.photo.o.fov = 30; G.photo.o.filter = 'retro'; G.photo.apply();
+  for (let k = 0; k < 60; k++) F.step(1 / 30);
+  const during = G.season === 'winter' && G.snowF === 1 && G.camera.fov === 30 && s.time === before.time && s.day === before.day;
+  const url = G.photo.take(), gotPng = typeof url === 'string' && url.startsWith('data:image/png') && url.length > 5000;
+  G.photo.exit();
+  const after = G.mode === 'play' && G.season === 'summer' && G.snowF === 0 && G.camera.fov === before.fov && s.time === before.time && s.coins === before.coins && !G.cam.free;
+  return (inMode && during && gotPng && after) || { inMode, during, gotPng, after };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

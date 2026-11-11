@@ -29,7 +29,7 @@ export class Controls {
     c.addEventListener('pointerup', (e) => this.up(e));
     c.addEventListener('pointercancel', (e) => this.up(e, true));
     c.addEventListener('pointerleave', () => { this.mouse.on = false; });
-    c.addEventListener('wheel', (e) => { e.preventDefault(); if (G.mode === 'play') G.cam.zoom(Math.exp(clamp(e.deltaY, -200, 200) * 0.0012)); }, { passive: false });
+    c.addEventListener('wheel', (e) => { e.preventDefault(); if (G.mode === 'play' || G.mode === 'photo') G.cam.zoom(Math.exp(clamp(e.deltaY, -200, 200) * 0.0012)); }, { passive: false });
     c.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => this.keydown(e));
     window.addEventListener('keyup', (e) => { this.keys.delete(e.code); if (ACT.has(e.code)) { this.actHeld = false; if (G.mode === 'fish') G.fishing.press(false); } });
@@ -69,14 +69,15 @@ export class Controls {
   // ── pointer ────────────────────────────────────────────────────────────────
   down(e) {
     if (G.mode === 'fish') { G.audio.init(); if (e.button === 0 || e.pointerType !== 'mouse') G.fishing.press(true); return; }
-    if (G.mode !== 'play') return;
+    const photo = G.mode === 'photo';
+    if (G.mode !== 'play' && !photo) return;
     G.audio.init();
     this.canvas.focus({ preventScroll: true });
     try { this.canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     this.lastInput = 'mouse'; this.mouse.x = e.clientX; this.mouse.y = e.clientY; this.mouse.on = true;
     if (this.pointers.size === 2) { const [a, b] = [...this.pointers.values()]; this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2 }; this.drag = null; return; }
-    const rotateOnly = e.button === 2 || e.button === 1;
+    const rotateOnly = photo || e.button === 2 || e.button === 1;
     this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, mode: rotateOnly ? 'rotate' : 'click', last: -1 };
     if (!rotateOnly) {
       const p = this.pick(e.clientX, e.clientY);
@@ -135,6 +136,7 @@ export class Controls {
   keydown(e) {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     const k = e.code;
+    if (G.mode === 'photo') { if (!e.repeat && G.photo.key(k)) { e.preventDefault(); return; } this.keys.add(k); if (MOVE[k] || k === 'Space') e.preventDefault(); return; }
     if (G.mode === 'fish' && !G.ui.modal) {   // one button fishes; moving or Esc packs up
       if (ACT.has(k)) { e.preventDefault(); if (!e.repeat) G.fishing.press(true); return; }
       if (k === 'Escape') { e.preventDefault(); G.fishing.end(); return; }

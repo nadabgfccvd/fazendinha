@@ -282,6 +282,7 @@ export class UI {
     if (code === 'Escape' || code === 'KeyP') { if (G.mode === 'play') this.openMenu(); return true; }
     if (code === 'KeyH' && G.mode === 'play') { this.hudOff = !this.hudOff; this.root.classList.toggle('nohud', this.hudOff); return true; }
     if (code === 'KeyB' && G.mode === 'play') { G.game.openMarket(); return true; }
+    if (code === 'KeyC' && G.mode === 'play') { G.photo.enter(); return true; }
     if (code === 'KeyJ' && G.mode === 'play') { G.audio.play('click'); this.openBook(); return true; }
     return false;
   }
@@ -433,7 +434,7 @@ export class UI {
         <button class="btn big" data-act="close">${t('menu.back')}</button>
         <button class="btn big alt" data-act="help">${t('menu.how')}</button>
         <div class="two"><button class="btn alt" data-act="book">${t('menu.book')}</button><button class="btn alt" data-act="settings">${t('menu.settings')}</button></div>
-        <button class="btn big alt" data-act="save">${t('menu.save')}</button>
+        <div class="two"><button class="btn alt" data-act="photo">${t('menu.photo')}</button><button class="btn alt" data-act="save">${t('menu.save')}</button></div>
         <button class="btn big red" data-act="newfarm">${t('menu.new')}</button>
         <p class="stats">${t('menu.stats', { season: t('season.' + G.season), year: yearOf(s.day), day: s.day, level: s.level, harvested: fmtNum(s.stats.harvested), earned: fmtNum(s.stats.earned) })}</p>
         <p class="sig">${esc(TITLE)} — ${t('sig.by')} <b>${esc(signature())}</b></p>
@@ -531,6 +532,7 @@ export class UI {
       case 'up': game.buyUpgrade(id); if (id === 'statue' && G.state.statue) { this.closeModal(); return; } break;
       case 'order': game.deliverOrder(+id); break;
       case 'swap': game.swapOrder(+id); break;
+      case 'photo': this.closeModal(); G.photo.enter(); return;
       case 'booktab': this.bookTab = id; a.play('tab'); this.renderBook(); return;
       case 'book': a.play('click'); this.openBook(); return;
       case 'make': game.make(id); this.renderShop(); return;
