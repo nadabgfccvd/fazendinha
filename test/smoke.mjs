@@ -71,6 +71,37 @@ await check('settings and save-data sheets open; quality presets apply', () => {
   G.ui.openData(); const b = document.querySelector('#save-out').value.startsWith('MLF1.'); G.ui.closeModal();
   return (a && low && high && b && G.mode === 'play') || [a, low, high, b, G.mode];
 });
+await check('windmill: wheat becomes flour, and the goal for it completes', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game;
+  s.level = Math.max(s.level, 2); s.inv.wheat = 5; s.shops.mill = [];
+  const blockedEarly = (() => { const l = s.level; s.level = 1; const b = game.makeBlock('flour'); s.level = l; return b; })();
+  const ok = game.make('flour'), wheatLeft = s.inv.wheat, busy = game.shopBusy('mill');
+  for (let k = 0; k < 30 * 22; k++) F.step(1 / 30);
+  const ready = game.shopReady('mill'), got = game.collect('mill', null);
+  return (blockedEarly === 'locked' && ok && wheatLeft === 3 && busy && ready === 1 && got === 1 && s.inv.flour === 1 && s.stats['make:flour'] === 1 && s.shops.mill.length === 0) || { blockedEarly, ok, wheatLeft, busy, ready, got, flour: s.inv.flour };
+});
+await check('workshop sheets render for all three workshops', () => {
+  const F = window.__farm, G = F.G; G.state.level = Math.max(G.state.level, 4); const out = [];
+  for (const id of ['mill', 'kitchen', 'barn']) { G.ui.openShop(id); out.push(document.querySelectorAll('#modal .recipe').length); G.ui.closeModal(); }
+  return (out[0] === 2 && out[1] === 7 && out[2] === 3 && G.mode === 'play') || out;
+});
+await check('the farmer can walk to every workshop and open it', () => {
+  const F = window.__farm, G = F.G, out = {};
+  G.state.level = Math.max(G.state.level, 4); G.state.time = 10 / 24;
+  for (const id of ['mill', 'barn', 'house']) {
+    G.player.place(F.config.L.spawn.x, F.config.L.spawn.z, 0); G.controls.reset();
+    G.controls.tasks = [{ kind: 'it', it: G.interactables.find((it) => it.id === id) }];
+    let k = 0; for (; k < 30 * 60 && G.ui.modal !== 'shop'; k++) F.step(1 / 30);
+    out[id] = G.ui.modal === 'shop' ? G.ui.shop : 'never arrived'; if (G.ui.modal) G.ui.closeModal();
+  }
+  return (out.mill === 'mill' && out.barn === 'barn' && out.house === 'kitchen') || out;
+});
+await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
+  const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
+  old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;
+  const s = G.game.adopt(old);
+  return (s && s.v === 2 && s.qdone.length === 9 && s.qdone[8] === 'chicken' && Array.isArray(s.shops.mill) && s.slots === 0 && G.game.adopt({ v: 3 }) === null) || s;
+});
 await check('a year passes: four seasons, weather, no errors', () => {
   const F = window.__farm, G = F.G, seen = new Set(), wx = new Set(), start = G.state.day;
   const snowU = [];

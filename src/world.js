@@ -9,9 +9,9 @@ import { buildTerrain, buildOcean, islandSDF, terrainHeight, pathDist } from './
 import * as MD from './models.js';
 import * as BD from './buildings.js';
 import { Nav } from './nav.js';
-import { L, ISLAND, KEEP_OUT, PATHS, FIELD, TILE, TITLE, HILLS } from './config.js';
+import { L, ISLAND, KEEP_OUT, PATHS, FIELD, TILE, TITLE, HILLS, WORKSHOPS, WORKSHOP_IDS } from './config.js';
 import { G, TAU, mulberry32, clamp, lerp, damp } from './utils.js';
-import { t, signature } from './i18n.js';
+import { t, signature, fmtSecs } from './i18n.js';
 
 const FONT = '"Fredoka", "Trebuchet MS", "Segoe UI", sans-serif';
 
@@ -67,7 +67,7 @@ export class World {
 
     // ── Barn + silo ──────────────────────────────────────────────────────────
     const bg = BD.barnGeo();
-    S.geo(bg.solid, L.barn.x, 0, L.barn.z); GL.geo(bg.glow, L.barn.x, 0, L.barn.z);
+    this.barn = own(bg.solid, L.barn.x, L.barn.z); this.barn.position.y = 0; GL.geo(bg.glow, L.barn.x, 0, L.barn.z);
     box(L.barn.x - 4.15, L.barn.z - 3.65, L.barn.x + 4.15, L.barn.z + 3.65);
     circle(L.barn.x - 5.25, L.barn.z + 1.8, 1.05); circle(L.barn.x + 5.05, L.barn.z + 2.65, 0.95); circle(L.barn.x - 2.9, L.barn.z + 4.2, 0.5);
     S.geo(BD.siloGeo(), L.silo.x, 0, L.silo.z, { ry: -0.5 }); circle(L.silo.x, L.silo.z, 1.7);
@@ -102,7 +102,7 @@ export class World {
 
     // ── Windmill ─────────────────────────────────────────────────────────────
     const wg = BD.windmillGeo(), wy = terrainHeight(L.windmill.x, L.windmill.z), wr = -0.64;
-    S.geo(wg.solid, L.windmill.x, wy, L.windmill.z, { ry: wr }); GL.geo(wg.glow, L.windmill.x, wy, L.windmill.z, { ry: wr });
+    this.mill = own(wg.solid, L.windmill.x, L.windmill.z, wr); GL.geo(wg.glow, L.windmill.x, wy, L.windmill.z, { ry: wr });
     circle(L.windmill.x, L.windmill.z, 2.55);
     this.blades = new THREE.Mesh(wg.blades, M.solid); this.blades.castShadow = true;
     const hub = new THREE.Vector3(...wg.hub).applyAxisAngle(new THREE.Vector3(0, 1, 0), wr);
@@ -356,7 +356,7 @@ export class World {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.set(x, y + h / 2, z); m.visible = false; this.scene.add(m); return m;
     };
     const glowOn = (mesh) => (on) => { mesh.userData.hover = on ? 1 : 0; };
-    this.hoverMeshes = [this.house, this.market, this.well, this.sign];
+    this.hoverMeshes = [this.house, this.market, this.well, this.sign, this.mill, this.barn];
     const add = (it) => { it.proxy.userData.it = it; G.interactables.push(it); return it; };
 
     add({
@@ -378,11 +378,41 @@ export class World {
       act: () => { const p = G.player.pos, a = Math.atan2(L.pond.x - p.x, L.pond.z - p.z); G.player.startAction('refill', { x: L.pond.x, z: L.pond.z }, () => G.game.refillCan(p.x + Math.sin(a) * 1.1, 0, p.z + Math.cos(a) * 1.1)); },
     });
     add({
-      id: 'house', kind: 'house', label: () => t('it.house'), hint: () => t(G.game.canSleep() ? 'it.house.sleep' : 'it.house.later'), verb: () => t(G.game.canSleep() ? 'it.house.verb' : 'it.house.verb0'),
+      id: 'house', kind: 'house', label: () => t('it.house'),
+      hint: () => (G.game.shopReady('kitchen') ? t('shop.readyHint', { n: G.game.shopReady('kitchen') }) : G.game.shopOpen('kitchen') ? t('it.house.cook') : t(G.game.canSleep() ? 'it.house.sleep' : 'it.house.later')),
+      verb: () => (G.game.shopOpen('kitchen') ? t(G.game.shopReady('kitchen') ? 'shop.collect' : 'shop.verb') : t(G.game.canSleep() ? 'it.house.verb' : 'it.house.verb0')),
       pos: { x: L.house.x, z: L.house.z + 3.4 }, reach: 2.4, stand: () => ({ x: L.house.x, z: L.house.z + 4.7 }),
       proxy: proxy(7.6, 5.6, 6, L.house.x, 0, L.house.z), hover: glowOn(this.house),
-      act: () => G.game.trySleep(),
+      act: () => G.game.openShop('kitchen', { x: L.house.x, y: 2.2, z: L.house.z + 3 }),
     });
+    // workshops: the windmill and the barn (the kitchen is inside the farmhouse)
+    const shopHint = (id) => {
+      const game = G.game, n = game.shopReady(id);
+      if (!game.shopOpen(id)) return t('shop.lockedHint', { n: WORKSHOPS[id].level });
+      if (n) return t('shop.readyHint', { n });
+      const left = Math.max(0, ...G.state.shops[id].map((j) => j.t));
+      return left > 0 ? t('shop.workingHint', { t: fmtSecs(left) }) : t(`shop.${id}.hint`);
+    };
+    const wm = L.windmill, door = { x: wm.x + Math.sin(-0.64) * 3.2, z: wm.z + Math.cos(-0.64) * 3.2 };
+    add({
+      id: 'mill', kind: 'shop', label: () => t('shop.mill'), hint: () => shopHint('mill'), verb: () => t(G.game.shopReady('mill') ? 'shop.collect' : 'shop.verb'),
+      pos: { x: wm.x, z: wm.z }, reach: 3.9, stand: () => door, ring: 0,
+      proxy: proxy(4.6, 9, 4.6, wm.x, terrainHeight(wm.x, wm.z), wm.z), hover: glowOn(this.mill),
+      act: () => G.game.openShop('mill', { x: door.x, y: terrainHeight(wm.x, wm.z) + 2, z: door.z }),
+    });
+    add({
+      id: 'barn', kind: 'shop', label: () => t('shop.barn'), hint: () => shopHint('barn'), verb: () => t(G.game.shopReady('barn') ? 'shop.collect' : 'shop.verb'),
+      pos: { x: L.barn.x, z: L.barn.z + 3.6 }, reach: 2.6, stand: () => ({ x: L.barn.x, z: L.barn.z + 4.75 }), ring: 0,
+      proxy: proxy(8.2, 6.5, 7.2, L.barn.x, 0, L.barn.z), hover: glowOn(this.barn),
+      act: () => G.game.openShop('barn', { x: L.barn.x, y: 2.2, z: L.barn.z + 3.6 }),
+    });
+    // "something is ready" bubbles above the three workshops
+    this.shopBubbles = {};
+    const wy = terrainHeight(wm.x, wm.z);
+    for (const [id, x, y, z] of [['mill', door.x + Math.sin(-0.64) * -1.1, wy + 3.4, door.z + Math.cos(-0.64) * -1.1], ['kitchen', L.house.x, 3.6, L.house.z + 3.1], ['barn', L.barn.x, 4.6, L.barn.z + 3.9]]) {
+      const sp = new THREE.Sprite(); sp.center.set(0.5, 0); sp.position.set(x, y, z); sp.visible = false; sp.renderOrder = 8; sp.userData = { y, item: null };
+      this.scene.add(sp); this.shopBubbles[id] = sp;
+    }
     add({
       id: 'sign', kind: 'sign', label: () => t('it.sign'), hint: () => t('it.sign.hint', { title: TITLE, sig: signature() }), verb: () => t('it.sign.verb'),
       pos: { x: L.sign.x, z: L.sign.z + 0.4 }, reach: 2.2, stand: () => ({ x: L.sign.x, z: L.sign.z + 1.5 }),
@@ -414,7 +444,14 @@ export class World {
   update(dt, t) {
     const sky = G.sky;
     if (this.look) this.easeSeason(1 - Math.exp(-dt * 0.5));
-    this.blades.rotation.z -= dt * (0.55 + sky.rain * 0.9);
+    const st = G.state;
+    this.blades.rotation.z -= dt * (0.55 + sky.rain * 0.9 + (st && G.game.shopBusy('mill') ? 1.7 : 0));
+    if (st) for (const id of WORKSHOP_IDS) {
+      const sp = this.shopBubbles[id], job = st.shops[id].find((j) => j.t <= 0);
+      sp.visible = !!job; if (!job) continue;
+      if (sp.userData.item !== job.r) { sp.userData.item = job.r; sp.material = G.animals.bubbleMat(job.r); }
+      sp.position.y = sp.userData.y + Math.sin(t * 3.2) * 0.1; sp.scale.setScalar(1.5 + Math.sin(t * 6.4) * 0.06);
+    }
     this.boat.position.y = ISLAND.water + 0.1 + Math.sin(t * 1.3) * 0.07;
     this.boat.rotation.z = Math.sin(t * 1.1) * 0.06; this.boat.rotation.x = Math.sin(t * 0.8 + 1) * 0.04;
     this.buoys.forEach((b, i) => { b.position.y = ISLAND.water + Math.sin(t * 1.2 + i * 2) * 0.1; b.rotation.z = Math.sin(t * 0.9 + i) * 0.14; b.rotation.x = Math.cos(t * 0.7 + i) * 0.1; });

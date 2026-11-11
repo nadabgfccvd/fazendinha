@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL } from './config.js';
+import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, GOODS, RECIPES, SLOT_UPGRADES } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -119,9 +119,9 @@ export class UI {
     el.xpbar.style.width = (s.level >= MAX_LEVEL ? 100 : clamp((s.xp - a) / (b - a)) * 100) + '%';
     el.xptxt.textContent = s.level >= MAX_LEVEL ? t('hud.maxLevel') : t('hud.xp', { a: s.xp - a, b: b - a });
     // goal
-    const q = QUESTS[s.quest];
+    const q = G.game.quest();
     if (q) {
-      el['q-idx'].textContent = t('hud.goalOf', { i: s.quest + 1, n: QUESTS.length });
+      el['q-idx'].textContent = t('hud.goalOf', { i: s.qdone.length + 1, n: QUESTS.length });
       el['q-rew'].innerHTML = q.coins ? coin(q.coins) : '';
       el['q-text'].textContent = t('q.' + q.id) + (q.n > 1 ? `  (${Math.min(s.qn, q.n)}/${q.n})` : '');
       el['q-fill'].style.width = clamp(s.qn / q.n) * 100 + '%';
@@ -222,6 +222,7 @@ export class UI {
 
   update(dt) {
     if (this.dirty) this.refresh();
+    if (this.modal === 'shop') { this.shopT = (this.shopT || 0) - dt; if (this.shopT <= 0) { this.shopT = 0.25; this.tickShop(); } }
     this.clockT -= dt; if (this.clockT <= 0 && G.state) { this.clockT = 0.5; this.clock(); }
     for (let i = this.floats.length - 1; i >= 0; i--) {
       const f = this.floats[i]; f.t += dt;
@@ -245,6 +246,7 @@ export class UI {
       if (code === 'Escape' || code === 'KeyP') this.closeModal();
       else if (this.modal === 'market' && /^Digit[1-5]$/.test(code)) { this.tab = ['sell', 'seeds', 'animals', 'upgrades', 'orders'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderMarket(); }
       else if ((code === 'Enter' || code === 'Space') && (this.modal === 'help' || this.modal === 'credits')) this.closeModal();
+      else if ((code === 'Enter' || code === 'Space') && this.modal === 'shop' && this.shop === 'kitchen' && G.game.canSleep()) { this.closeModal(); G.game.trySleep(); }
       return true;
     }
     if (G.mode === 'title') { if (code === 'Enter' || code === 'Space') { if (this.onTitle) this.onTitle('play'); return true; } return false; }
@@ -310,6 +312,8 @@ export class UI {
         card('sprinkler', t('up.sprinkler'), [t('market.spr1'), t('market.spr2')], t('market.inBag', { n: s.sprinklers }), lv < SPRINKLER.level ? { locked: SPRINKLER.level } : btn('sprinkler', SPRINKLER.cost)),
         card('boots', t('up.boots'), [t('market.boots1'), t('market.boots2')], '&nbsp;', s.boots ? owned : lv < BOOTS.level ? { locked: BOOTS.level } : btn('boots', BOOTS.cost)),
         card('plot', t('up.plot'), [t('market.plot1'), t('market.plot2')], t('market.plotOwn', { n: G.farm.ownedCount() }), { html: G.farm.ownedCount() >= 6 ? `<div class="owned-tag">${ICON.check} ${t('market.allOwned')}</div>` : `<div class="note">${t('market.nextPlot')} ${coin(G.farm.nextPlotCost())}</div>` }),
+        (SLOT_UPGRADES[s.slots] ? card('slots', t('up.slots'), [t('market.slots1'), t('market.slots2')], t('market.slotsOwn', { n: G.game.shopSlots() }), lv < SLOT_UPGRADES[s.slots].level ? { locked: SLOT_UPGRADES[s.slots].level } : btn('slots', SLOT_UPGRADES[s.slots].cost))
+          : card('slots', t('up.slots'), [t('market.slots1'), t('market.slots2')], t('market.slotsOwn', { n: G.game.shopSlots() }), owned)),
         card('statue', t('up.statue'), [t('market.statue1'), t('market.statue2')], '&nbsp;', s.statue ? owned : lv < STATUE.level ? { locked: STATUE.level } : btn('statue', STATUE.cost)),
       ].join('')}</div>`;
     } else {
@@ -321,6 +325,41 @@ export class UI {
     this.sheet('market', `${t('market.title')} <span class="purse">${coin(s.coins)}</span>`, `<div class="tabs">${tabs}</div><div class="tab-body">${body}</div>`, 'market');
   }
   langButtons() { return `<div class="seg">${LANG_IDS.map((id) => `<button class="${lang() === id ? 'on' : ''}" data-act="lang" data-id="${id}">${LANGS[id].name}</button>`).join('')}</div>`; }
+  // ── workshops ──────────────────────────────────────────────────────────────
+  openShop(id) { this.shop = id; G.mode = 'market'; G.audio.play('whoosh'); G.controls.reset(); this.renderShop(); }
+  renderShop() {
+    const s = G.state, id = this.shop, game = G.game, jobs = s.shops[id], slots = game.shopSlots();
+    let strip = '';
+    for (let i = 0; i < slots; i++) {
+      const j = jobs[i];
+      if (!j) { strip += `<div class="job empty"><span>${t('shop.free')}</span></div>`; continue; }
+      const done = j.t <= 0;
+      strip += `<div class="job ${done ? 'done' : ''}" data-job="${i}">${this.img(j.r)}<div class="jb"><b>${itemName(j.r)}</b><div class="jbar"><i style="width:${(1 - j.t / RECIPES[j.r].time) * 100}%"></i></div><small>${done ? t('shop.ready') : fmtSecs(j.t)}</small></div></div>`;
+    }
+    const ready = game.shopReady(id);
+    const cards = Object.keys(RECIPES).filter((r) => RECIPES[r].at === id).map((r) => {
+      const rec = RECIPES[r], block = game.makeBlock(r);
+      const ings = Object.keys(rec.in).map((k) => `<span class="ing ${(s.inv[k] || 0) >= rec.in[k] ? '' : 'lack'}" title="${esc(itemName(k))}">${this.img(k)}<b>${s.inv[k] || 0}/${rec.in[k]}</b></span>`).join('<i class="plus">+</i>');
+      return `<div class="card recipe">${this.img(r, 'big')}<h3>${itemName(r)}</h3><div class="ings">${ings}</div><p>${t('shop.takes', { t: fmtSecs(rec.time) })} · ${t('market.sellsFor')} ${coin(GOODS[r].sell)}</p><div class="buy"><button class="btn" data-act="make" data-id="${r}" ${block ? 'disabled' : ''}>${block === 'busy' ? t('shop.busy') : t('shop.make')}</button></div></div>`;
+    }).join('');
+    const bed = id !== 'kitchen' ? '' : game.canSleep()
+      ? `<div class="bed late"><span>${ICON.moon} ${t('shop.sleepNow')}</span><button class="btn gold" data-act="sleep">${t('shop.sleep')}</button></div>`
+      : `<div class="bed"><span>${ICON.moon} ${t('shop.sleepLater')}</span></div>`;
+    this.shopKey = jobs.map((j) => j.r + (j.t <= 0 ? '!' : '')).join(',');
+    this.sheet('shop', `${t('shop.' + id)} <span class="purse">${coin(s.coins)}</span>`, `${bed}
+      <div class="jobs">${strip}${ready ? `<button class="btn gold" data-act="collect">${t('shop.collectAll')}</button>` : ''}</div>
+      <p class="lead">${t('shop.lead.' + id)}</p>
+      <div class="grid wide">${cards}</div>`, 'market');
+  }
+  /** Keep the progress bars of the open workshop moving. */
+  tickShop() {
+    const jobs = G.state.shops[this.shop], key = jobs.map((j) => j.r + (j.t <= 0 ? '!' : '')).join(',');
+    if (key !== this.shopKey) { this.renderShop(); return; }
+    for (const n of this.el.modal.querySelectorAll('[data-job]')) {
+      const j = jobs[+n.dataset.job]; if (!j || j.t <= 0) continue;
+      n.querySelector('i').style.width = (1 - j.t / RECIPES[j.r].time) * 100 + '%'; n.querySelector('small').textContent = fmtSecs(j.t);
+    }
+  }
   openMenu() {
     if (G.mode === 'title') return;
     G.mode = 'menu'; const s = G.state;
@@ -382,7 +421,7 @@ export class UI {
     if (G.mode !== 'title') G.mode = 'menu';
     const k = (key) => `<kbd>${key}</kbd>`;
     this.sheet('help', t('help.title'), `
-      <div class="help">${['farm', 'move', 'tools', 'water', 'market', 'camera', 'sleep', 'seasons', 'goal'].map((id) => `<div><h4>${t(`help.${id}.h`)}</h4><p>${t('help.' + id, { k })}</p></div>`).join('')}</div>
+      <div class="help">${['farm', 'move', 'tools', 'water', 'market', 'shops', 'camera', 'sleep', 'seasons', 'goal'].map((id) => `<div><h4>${t(`help.${id}.h`)}</h4><p>${t('help.' + id, { k })}</p></div>`).join('')}</div>
       <div class="center"><button class="btn big" data-act="close">${t('help.go')}</button></div>`, 'wide');
   }
   credits() {
@@ -407,7 +446,7 @@ export class UI {
     if (title) this.showTitle(this.titleHasSave);
     this.refresh(true);
     if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
-    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData();
+    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop();
   }
   modalClick(e) {
     if (e.target === this.el.modal) { if (this.modal !== 'credits') this.closeModal(); return; }
@@ -422,6 +461,9 @@ export class UI {
       case 'animal': game.buyAnimal(id); break;
       case 'up': game.buyUpgrade(id); if (id === 'statue' && G.state.statue) { this.closeModal(); return; } break;
       case 'order': game.deliverOrder(+id); break;
+      case 'make': game.make(id); this.renderShop(); return;
+      case 'collect': game.collect(this.shop, null); this.renderShop(); return;
+      case 'sleep': this.closeModal(); game.trySleep(); return;
       case 'help': a.play('click'); this.openHelp(); return;
       case 'menu': a.play('click'); this.openMenu(); return;
       case 'settings': a.play('click'); this.openSettings(); return;

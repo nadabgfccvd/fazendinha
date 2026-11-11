@@ -1,11 +1,11 @@
 // Game rules: the save state, economy, levels, goals, orders, time and weather.
 
-import { SAVE_KEY, CROPS, CROP_IDS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L } from './config.js';
+import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES } from './config.js';
 import { G, clamp, damp, rand, pick } from './utils.js';
-import { t, fmtNum, fmtClock } from './i18n.js';
+import { t, fmtNum, fmtClock, itemName } from './i18n.js';
 import { TREE_TIME } from './animals.js';
 import { NT } from './farm.js';
-import { QUESTS } from './quests.js';
+import { QUESTS, QUEST_IDS_V1, currentQuest } from './quests.js';
 import { seasonOf, rollWeather } from './seasons.js';
 
 // customer names used by saves from before the game was translated
@@ -22,17 +22,20 @@ export class Game {
     const tiles = [];
     for (let i = 0; i < NT; i++) tiles.push({ t: 0, w: 0, c: 0, g: 0, h: 0, s: 0 });
     return {
-      v: 1, coins: 40, xp: 0, level: 1, day: 1, time: 8 / 24, water: CAN_TIERS[0].cap, can: 0, boots: false, statue: false, won: false,
+      v: 2, coins: 40, xp: 0, level: 1, day: 1, time: 8 / 24, water: CAN_TIERS[0].cap, can: 0, boots: false, statue: false, won: false,
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
-      animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], quest: 0, qn: 0, orders: [], rain: null,
+      animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
+      shops: { mill: [], kitchen: [], barn: [] }, slots: 0,
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
   /** Validate a parsed save and fill in anything newer versions added. Returns null when it is not a save. */
   adopt(s) {
     const f = this.fresh();
-    if (!s || typeof s !== 'object' || s.v !== 1 || !Array.isArray(s.tiles) || s.tiles.length !== NT || !s.seeds || !s.inv || !Array.isArray(s.plots)) return null;
+    if (!s || typeof s !== 'object' || (s.v !== 1 && s.v !== 2) || !Array.isArray(s.tiles) || s.tiles.length !== NT || !s.seeds || !s.inv || !Array.isArray(s.plots)) return null;
+    if (s.v === 1) { s.qdone = QUEST_IDS_V1.slice(0, s.quest | 0); delete s.quest; s.v = 2; }   // v1 stored an index into the old goal list
     for (const k in f) if (s[k] === undefined) s[k] = f[k];
+    for (const id of WORKSHOP_IDS) if (!Array.isArray(s.shops[id])) s.shops[id] = [];
     for (const k in f.seeds) if (s.seeds[k] === undefined) s.seeds[k] = 0;
     for (const k in f.inv) if (s.inv[k] === undefined) s.inv[k] = 0;
     for (const o of s.orders) { if (OLD_WHO[o.who]) o.who = OLD_WHO[o.who]; else if (!CUSTOMERS.includes(o.who)) o.who = CUSTOMERS[0]; }
@@ -166,6 +169,9 @@ export class Game {
     } else if (id === 'sprinkler') {
       if (s.level < SPRINKLER.level || !this.spend(SPRINKLER.cost)) return;
       s.sprinklers++; s.sel = 'sprinkler'; G.ui.toast(t('toast.sprinkler'), 'good');
+    } else if (id === 'slots') {
+      const up = SLOT_UPGRADES[s.slots]; if (!up || s.level < up.level || !this.spend(up.cost)) return;
+      s.slots++; G.ui.toast(t('toast.slots', { n: this.shopSlots() }), 'good');
     } else if (id === 'statue') {
       if (s.statue || s.level < STATUE.level || !this.spend(STATUE.cost)) return;
       s.statue = true; G.audio.play('buy'); this.checkQuest(); this.save(); this.win(); return;
@@ -183,9 +189,10 @@ export class Game {
     const s = G.state, pool = CROP_IDS.filter((id) => CROPS[id].level <= s.level);
     pool.push('apple');
     for (const k in ANIMALS) if (s.animals.some((a) => a.type === k)) pool.push(ANIMALS[k].product);
+    for (const id of GOOD_IDS) if (this.canProduce(id)) pool.push(id);
     const taken = s.orders.map((o) => o.item), free = pool.filter((id) => !taken.includes(id));
     const item = pick(free.length ? free : pool), info = itemInfo(item);
-    const qty = clamp(Math.round((26 + s.level * 26 + Math.random() * 30) / info.sell), 2, 14);
+    const qty = GOODS[item] ? clamp(Math.round((26 + s.level * 26 + Math.random() * 30) / info.sell), 1, 5) : clamp(Math.round((26 + s.level * 26 + Math.random() * 30) / info.sell), 2, 14);
     const who = pick(CUSTOMERS.filter((c) => !s.orders.some((o) => o.who === c)));
     return { who, item, qty, coins: Math.ceil((qty * info.sell * 1.75) / 5) * 5, xp: Math.round(qty * info.xp * 0.6) + 4 };
   }
@@ -205,16 +212,67 @@ export class Game {
     if (data) st[`${ev}:${data}`] = (st[`${ev}:${data}`] || 0) + n;
     this.checkQuest();
   }
+  quest() { return currentQuest(G.state); }
   checkQuest() {
     const s = G.state;
     for (let guard = 0; guard < QUESTS.length; guard++) {
-      const q = QUESTS[s.quest]; if (!q) return;
+      const q = currentQuest(s); if (!q) return;
       const v = Math.min(q.n, q.check(s));
       if (v !== s.qn) { s.qn = v; G.ui.dirty = true; }
       if (v < q.n) return;
-      s.quest++; s.qn = 0; s.coins += q.coins; if (q.coins) s.stats.earned += q.coins;
+      s.qdone.push(q.id); s.qn = 0; s.coins += q.coins; if (q.coins) s.stats.earned += q.coins;
       G.ui.questDone(q); G.audio.play('quest', 0.2); G.ui.dirty = true;
     }
+  }
+
+  // ── workshops ──────────────────────────────────────────────────────────────
+  shopSlots() { return SHOP_SLOTS + G.state.slots; }
+  shopOpen(id) { return G.state.level >= WORKSHOPS[id].level; }
+  /** Why a recipe cannot be started right now: null (it can), 'locked', 'busy' or 'missing'. */
+  makeBlock(r) {
+    const s = G.state, rec = RECIPES[r];
+    if (!this.shopOpen(rec.at)) return 'locked';
+    if (s.shops[rec.at].length >= this.shopSlots()) return 'busy';
+    for (const id in rec.in) if ((s.inv[id] || 0) < rec.in[id]) return 'missing';
+    return null;
+  }
+  make(r) {
+    const s = G.state, rec = RECIPES[r];
+    if (this.makeBlock(r)) { G.audio.play('error'); return false; }
+    for (const id in rec.in) s.inv[id] -= rec.in[id];
+    s.shops[rec.at].push({ r, t: rec.time });
+    G.audio.play('pop'); this.emit('craft', 1, r); G.ui.dirty = true;
+    return true;
+  }
+  /** Walk into a workshop: pick up what is finished, then show its recipes. */
+  openShop(id, pos) {
+    if (!this.shopOpen(id)) {
+      if (id === 'kitchen') { this.trySleep(); return; }   // until the kitchen opens, the farmhouse is just a bed
+      G.ui.toast(t('shop.lockedToast', { shop: t('shop.' + id), n: WORKSHOPS[id].level }), 'info', 3); G.audio.play('error'); return;
+    }
+    const n = this.collect(id, pos);
+    if (n) G.ui.toast(t('toast.collected', { n }), 'good', 2.5);
+    G.ui.openShop(id);
+  }
+  shopBusy(id) { return G.state.shops[id].some((j) => j.t > 0); }
+  shopReady(id) { return G.state.shops[id].filter((j) => j.t <= 0).length; }
+  /** Pick up everything a workshop has finished. `pos` is where the icons fly from. */
+  collect(id, pos) {
+    const s = G.state, done = s.shops[id].filter((j) => j.t <= 0); if (!done.length) return 0;
+    s.shops[id] = s.shops[id].filter((j) => j.t > 0);
+    let xp = 0;
+    for (const j of done) { this.addItem(j.r, 1, pos); xp += GOODS[j.r].xp; this.emit('make', 1, j.r); }
+    this.addXP(xp, pos); G.audio.play('harvest'); G.ui.dirty = true;
+    return done.length;
+  }
+  /** Can the player currently produce this item (so that ordering it is fair)? */
+  canProduce(id, depth = 0) {
+    const s = G.state;
+    if (CROPS[id]) return CROPS[id].level <= s.level;
+    if (id === 'apple') return true;
+    if (PRODUCTS[id]) return s.animals.some((a) => ANIMALS[a.type].product === id);
+    const rec = RECIPES[id];
+    return !!rec && depth < 4 && this.shopOpen(rec.at) && Object.keys(rec.in).every((k) => this.canProduce(k, depth + 1));
   }
 
   // ── sleep, days, weather ───────────────────────────────────────────────────
@@ -227,6 +285,7 @@ export class Game {
       s.time = 6.5 / 24; this.prevHour = 6.5; this.newDay();
       G.farm.boost(30); for (const a of s.animals) a.t = Math.min(ANIMALS[a.type].every, a.t + 30);
       s.trees = s.trees.map((v) => Math.min(TREE_TIME, v + 30)); s.water = this.canCap();
+      for (const id of WORKSHOP_IDS) for (const j of s.shops[id]) j.t = 0;   // the workshops work through the night
       G.player.place(L.house.x, L.house.z + 4.6, 0);
       setTimeout(() => { G.ui.fade(false); G.mode = 'play'; this.sleeping = false; G.audio.play('morning'); G.ui.dirty = true; }, 900);
     });
@@ -275,6 +334,13 @@ export class Game {
         const b = G.cam.basis(), c = G.cam.target, side = rand(-9, 9), depth = rand(1, 10);   // always inside the current view
         G.fx.firework(c.x + b.rx * side + b.fx * depth, rand(4, 8.5), c.z + b.rz * side + b.fz * depth, pick([0xff5a7a, 0xffd23f, 0x62d96b, 0x4cb6ff, 0xc79bff, 0xff9a3c]));
         G.audio.play('firework', 0.2);
+      }
+    }
+    for (const id of WORKSHOP_IDS) {
+      for (const j of s.shops[id]) {
+        if (j.t <= 0) continue;
+        j.t -= dt;
+        if (j.t <= 0) { j.t = 0; G.ui.toast(t('toast.jobDone', { name: itemName(j.r), shop: t('shop.' + id) }), 'good', 3.5); G.audio.play('ripe', 0.3); G.ui.dirty = true; }
       }
     }
     this.saveT += dt; if (this.saveT > 20) { this.saveT = 0; this.save(); }

@@ -193,7 +193,7 @@ export class FX {
     // chimney smoke
     this.smokeT -= dt;
     if (this.smokeT <= 0) {
-      this.smokeT = 0.55; const c = G.world.chimney;
+      this.smokeT = G.state && G.game.shopBusy('kitchen') ? 0.2 : 0.55; const c = G.world.chimney;
       this.smoke.spawn({ x: c.x + rand(-0.1, 0.1), y: c.y, z: c.z + rand(-0.1, 0.1), vx: rand(0.25, 0.55), vy: rand(0.9, 1.3), vz: rand(-0.15, 0.15), size: rand(0.22, 0.32), life: rand(3.6, 4.8), color: 0xf2f2f2, g: 0, spin: 0.6, grow: 2.2 });
     }
     // cherry petals

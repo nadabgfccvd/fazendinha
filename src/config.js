@@ -53,8 +53,45 @@ export const PRODUCTS = {
   milk:  { sell: 55, xp: 8 },
   wool:  { sell: 95, xp: 12 },
 };
-export const ITEM_IDS = [...CROP_IDS, ...Object.keys(PRODUCTS)];
-export const itemInfo = (id) => CROPS[id] || PRODUCTS[id];
+
+// ── Workshops: the windmill, the farmhouse kitchen and the barn turn produce into goods ──
+export const GOODS = {
+  flour:   { sell: 34,  xp: 3 },
+  oil:     { sell: 520, xp: 26 },
+  cheese:  { sell: 96,  xp: 9 },
+  cloth:   { sell: 165, xp: 14 },
+  mayo:    { sell: 64,  xp: 6 },
+  bread:   { sell: 92,  xp: 8 },
+  cake:    { sell: 170, xp: 14 },
+  juice:   { sell: 58,  xp: 5 },
+  ketchup: { sell: 88,  xp: 8 },
+  popcorn: { sell: 100, xp: 9 },
+  jam:     { sell: 150, xp: 12 },
+  pie:     { sell: 440, xp: 30 },
+};
+// what each good is made of, where, and how long it takes (seconds)
+export const RECIPES = {
+  flour:   { at: 'mill',    in: { wheat: 2 }, time: 20 },
+  oil:     { at: 'mill',    in: { sunflower: 1 }, time: 60 },
+  bread:   { at: 'kitchen', in: { flour: 1, egg: 1 }, time: 30 },
+  juice:   { at: 'kitchen', in: { apple: 4 }, time: 25 },
+  cake:    { at: 'kitchen', in: { carrot: 2, flour: 1, egg: 1 }, time: 45 },
+  ketchup: { at: 'kitchen', in: { tomato: 3 }, time: 35 },
+  popcorn: { at: 'kitchen', in: { corn: 1 }, time: 30 },
+  jam:     { at: 'kitchen', in: { strawberry: 3 }, time: 40 },
+  pie:     { at: 'kitchen', in: { pumpkin: 1, flour: 1, egg: 1 }, time: 60 },
+  mayo:    { at: 'barn',    in: { egg: 2 }, time: 30 },
+  cheese:  { at: 'barn',    in: { milk: 1 }, time: 45 },
+  cloth:   { at: 'barn',    in: { wool: 1 }, time: 60 },
+};
+export const GOOD_IDS = Object.keys(GOODS);
+export const WORKSHOPS = { mill: { level: 2 }, kitchen: { level: 3 }, barn: { level: 4 } };
+export const WORKSHOP_IDS = Object.keys(WORKSHOPS);
+export const SHOP_SLOTS = 2;                                   // jobs a workshop can run at once …
+export const SLOT_UPGRADES = [{ cost: 500, level: 5 }, { cost: 2000, level: 8 }];   // … plus one per upgrade bought
+
+export const ITEM_IDS = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS];
+export const itemInfo = (id) => CROPS[id] || PRODUCTS[id] || GOODS[id];
 
 // ── Animals ──────────────────────────────────────────────────────────────────
 export const ANIMALS = {
@@ -79,10 +116,10 @@ export const MAX_LEVEL = LEVEL_XP.length - 1;
 
 // level → dictionary keys of what unlocks there (shown on the level-up banner)
 export const UNLOCKS = {
-  2: ['seeds.tomato', 'unlock.chicken'],
-  3: ['seeds.corn', 'can.1', 'up.boots'],
-  4: ['seeds.strawberry', 'unlock.sprinkler', 'unlock.cow'],
-  5: ['seeds.eggplant', 'can.2'],
+  2: ['seeds.tomato', 'unlock.chicken', 'shop.mill'],
+  3: ['seeds.corn', 'can.1', 'up.boots', 'shop.kitchen'],
+  4: ['seeds.strawberry', 'unlock.sprinkler', 'unlock.cow', 'shop.barn'],
+  5: ['seeds.eggplant', 'can.2', 'up.slots'],
   6: ['seeds.pumpkin', 'unlock.sheep'],
   7: ['seeds.sunflower', 'unlock.statue'],
 };

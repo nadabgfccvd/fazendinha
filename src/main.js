@@ -19,6 +19,7 @@ import { UI } from './ui.js';
 import { renderIcons } from './icons.js';
 import { t, initLang, onLang } from './i18n.js';
 import { prefs, setPref } from './prefs.js';
+import { QUESTS } from './quests.js';
 
 async function boot() {
   const canvas = document.getElementById('game'), root = document.getElementById('ui');
@@ -133,7 +134,7 @@ async function boot() {
     govern(raw);
     window.__frames = (window.__frames || 0) + 1;
   });
-  window.__farm = { G, step, startPlay, quality, config };   // handy for debugging and automated tests
+  window.__farm = { G, step, startPlay, quality, config, quests: QUESTS };   // handy for debugging and automated tests
   window.__ready = true;
 }
 boot();

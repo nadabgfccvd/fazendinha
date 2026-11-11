@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Builder } from './geo.js';
 import { M } from './materials.js';
 import { TAU, mulberry32 } from './utils.js';
+import { goodsBuilders } from './models-goods.js';
 
 export const P = {
   leaf: 0x4fa83d, leafDark: 0x35873a, leafLight: 0x7cc44a, pine: 0x2f8058, pineDark: 0x256a4b,
@@ -254,6 +255,8 @@ const itemBuilders = {
   can1(b) { b.geo(canGeometry(0xd07a3c), 0, 0.2, 0, { s: 2.2, ry: 0.5 }); },
   can2(b) { b.geo(canGeometry(0xf6c535), 0, 0.2, 0, { s: 2.2, ry: 0.5 }); },
 };
+
+Object.assign(itemBuilders, goodsBuilders);
 
 const itemCache = new Map();
 export function itemGeometry(id) {
