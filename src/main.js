@@ -42,6 +42,15 @@ async function boot() {
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+  document.documentElement.style.setProperty('--ui', prefs.uiScale);
+  // if the browser takes the graphics context away (sleeping tab, driver hiccup), say so instead of freezing
+  const app = document.getElementById('app'), lost = document.createElement('div'), fpsEl = document.createElement('div');
+  lost.id = 'glost'; lost.className = 'hidden'; fpsEl.id = 'fps'; app.append(lost, fpsEl);
+  canvas.addEventListener('webglcontextlost', () => {
+    if (G.game) G.game.save();
+    lost.innerHTML = `<div><p>${t('gl.lost')}</p><button class="btn big" onclick="location.reload()">${t('gl.reload')}</button></div>`; lost.className = '';
+  });
+  canvas.addEventListener('webglcontextrestored', () => { lost.className = 'hidden'; });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.5, 2000);
   G.renderer = renderer; G.scene = scene; G.camera = camera;
@@ -137,12 +146,14 @@ async function boot() {
     applyQuality(quality.level - 1);
   };
 
+  let fpsAcc = 0, fpsN = 0;
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const raw = clock.getDelta();
     step(Math.min(raw, 0.05));
     renderer.render(scene, camera);
     govern(raw);
+    if (prefs.fps) { fpsAcc += raw; fpsN++; if (fpsAcc >= 0.5) { fpsEl.textContent = `${Math.round(fpsN / fpsAcc)} fps`; fpsAcc = 0; fpsN = 0; } } else if (fpsEl.textContent) fpsEl.textContent = '';
     window.__frames = (window.__frames || 0) + 1;
   });
   window.__farm = { G, step, startPlay, quality, config, quests: QUESTS };   // handy for debugging and automated tests

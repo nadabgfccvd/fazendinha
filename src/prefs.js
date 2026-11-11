@@ -2,7 +2,10 @@
 // and never fatal: in a sandboxed frame without storage they simply last for the session.
 
 const KEY = 'meadowlark-prefs';
-const DEFAULTS = { lang: '', sfx: true, music: true, sfxVol: 1, musicVol: 1, quality: 'auto', hints: true, shake: true };
+let calm = false;
+try { calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* ignore */ }
+// (people who ask their system for less motion start with camera shake off)
+const DEFAULTS = { lang: '', sfx: true, music: true, sfxVol: 1, musicVol: 1, quality: 'auto', hints: true, shake: !calm, uiScale: 1, fps: false };
 
 export const prefs = { ...DEFAULTS };
 try {

@@ -491,6 +491,8 @@ export class UI {
         <p class="hint">${t('set.graphicsHint')}</p>
         <div class="opt"><span>${t('set.shake')}</span>${seg('shake', prefs.shake ? '1' : '0', onoff)}</div>
         <div class="opt"><span>${t('set.hints')}</span>${seg('hints', prefs.hints ? '1' : '0', onoff)}</div>
+        <div class="opt"><span>${t('set.ui')}</span>${seg('uiscale', String(prefs.uiScale), [['0.88', t('set.ui.s')], ['1', t('set.ui.m')], ['1.18', t('set.ui.l')]])}</div>
+        <div class="opt"><span>${t('set.fps')}</span>${seg('fps', prefs.fps ? '1' : '0', onoff)}</div>
         ${G.mode === 'title' ? '' : `<button class="btn big alt" data-act="lookopen">${t('set.look')}</button>`}
         <button class="btn big alt" data-act="data">${t('set.export')}</button>
         <button class="btn big" data-act="${G.mode === 'title' ? 'close' : 'menu'}">${t('data.back')}</button>
@@ -588,6 +590,8 @@ export class UI {
       case 'quality': G.setQuality(id); a.play('click'); this.openSettings(); return;
       case 'shake': setPref('shake', id === '1'); a.play('click'); this.openSettings(); return;
       case 'hints': setPref('hints', id === '1'); a.play('click'); this.openSettings(); return;
+      case 'uiscale': setPref('uiScale', +id); document.documentElement.style.setProperty('--ui', +id); a.play('click'); this.openSettings(); return;
+      case 'fps': setPref('fps', id === '1'); a.play('click'); this.openSettings(); return;
       case 'copy': {
         const ta = $('#save-out', this.el.modal); ta.focus(); ta.select();
         const done = () => { b.textContent = t('data.copied'); a.play('click'); };
