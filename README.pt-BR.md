@@ -54,8 +54,8 @@ Brasil) e pode ser trocado na tela de título; `?lang=pt` força o português.
   folhas caindo, vento na grama
 
 **O que fazer**
-- Três oficinas — o moinho, a cozinha da casa e o celeiro — com 12 receitas: farinha, pão, bolo de
-  cenoura, queijo, geleia, torta de abóbora…
+- Três oficinas — o moinho, a cozinha da casa e o celeiro — com 13 receitas: farinha, pão, bolo de
+  cenoura, queijo, geleia, torta de abóbora, moqueca…
 - Pescaria no píer e no lago: 11 espécies (lambari, tilápia, tucunaré, dourado…) que dependem da
   hora, da estação e do clima, com um minijogo de segurar e soltar
 - Mercado com venda, sementes, animais, melhorias e pedidos dos vizinhos — que chegam pelo píer e

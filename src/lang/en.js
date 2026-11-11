@@ -12,6 +12,7 @@ export default {
   'item.sardine': 'Sardine', 'item.seabass': 'Sea bass', 'item.squid': 'Squid', 'item.puffer': 'Pufferfish', 'item.tuna': 'Tuna', 'item.swordfish': 'Swordfish',
   'item.lambari': 'Tetra', 'item.tilapia': 'Tilapia', 'item.catfish': 'Catfish', 'item.tucunare': 'Peacock bass', 'item.dourado': 'Golden dorado',
   'item.cake': 'Carrot cake', 'item.juice': 'Apple juice', 'item.ketchup': 'Ketchup', 'item.popcorn': 'Popcorn', 'item.jam': 'Strawberry jam', 'item.pie': 'Pumpkin pie',
+  'item.moqueca': 'Moqueca (fish stew)', 'item.anyfish': 'Any fish',
   'seeds.wheat': 'Wheat seeds', 'seeds.carrot': 'Carrot seeds', 'seeds.tomato': 'Tomato seeds', 'seeds.corn': 'Corn seeds',
   'seeds.strawberry': 'Strawberry seeds', 'seeds.eggplant': 'Eggplant seeds', 'seeds.pumpkin': 'Pumpkin seeds', 'seeds.sunflower': 'Sunflower seeds',
   'animal.chicken': 'Chicken', 'animal.cow': 'Cow', 'animal.sheep': 'Sheep',

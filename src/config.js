@@ -3,6 +3,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const TITLE = 'Meadowlark Farm';
+export const VERSION = '2.0';
 
 /** The maker's signature — shown on the title screen, the pause menu and
  *  carved into the wooden sign by the dock. Change it here, in one place
@@ -88,8 +89,9 @@ export const GOODS = {
   popcorn: { sell: 100, xp: 9 },
   jam:     { sell: 150, xp: 12 },
   pie:     { sell: 440, xp: 30 },
+  moqueca: { sell: 180, xp: 15 },
 };
-// what each good is made of, where, and how long it takes (seconds)
+// what each good is made of, where, and how long it takes (seconds); `anyfish` means fish of any kind
 export const RECIPES = {
   flour:   { at: 'mill',    in: { wheat: 2 }, time: 20 },
   oil:     { at: 'mill',    in: { sunflower: 1 }, time: 60 },
@@ -100,6 +102,7 @@ export const RECIPES = {
   popcorn: { at: 'kitchen', in: { corn: 1 }, time: 30 },
   jam:     { at: 'kitchen', in: { strawberry: 3 }, time: 40 },
   pie:     { at: 'kitchen', in: { pumpkin: 1, flour: 1, egg: 1 }, time: 60 },
+  moqueca: { at: 'kitchen', in: { anyfish: 2, tomato: 2 }, time: 50 },
   mayo:    { at: 'barn',    in: { egg: 2 }, time: 30 },
   cheese:  { at: 'barn',    in: { milk: 1 }, time: 45 },
   cloth:   { at: 'barn',    in: { wool: 1 }, time: 60 },

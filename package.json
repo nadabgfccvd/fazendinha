@@ -1,6 +1,6 @@
 {
   "name": "meadowlark-farm",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Meadowlark Farm — a cozy 3D farming game in a single self-contained HTML file.",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 // Game rules: the save state, economy, levels, goals, orders, time and weather.
 
-import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE } from './config.js';
+import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE, FISH_IDS } from './config.js';
 import { G, clamp, damp, rand, pick } from './utils.js';
 import { t, fmtNum, fmtClock, itemName } from './i18n.js';
 import { NT } from './farm.js';
@@ -282,18 +282,25 @@ export class Game {
   // ── workshops ──────────────────────────────────────────────────────────────
   shopSlots() { return SHOP_SLOTS + G.state.slots; }
   shopOpen(id) { return G.state.level >= WORKSHOPS[id].level; }
+  /** How many of an ingredient are in the backpack (`anyfish` counts every kind of fish). */
+  have(id) { const s = G.state; return id === 'anyfish' ? FISH_IDS.reduce((a, f) => a + (s.inv[f] || 0), 0) : s.inv[id] || 0; }
   /** Why a recipe cannot be started right now: null (it can), 'locked', 'busy' or 'missing'. */
   makeBlock(r) {
     const s = G.state, rec = RECIPES[r];
     if (!this.shopOpen(rec.at)) return 'locked';
     if (s.shops[rec.at].length >= this.shopSlots()) return 'busy';
-    for (const id in rec.in) if ((s.inv[id] || 0) < rec.in[id]) return 'missing';
+    for (const id in rec.in) if (this.have(id) < rec.in[id]) return 'missing';
     return null;
   }
   make(r) {
     const s = G.state, rec = RECIPES[r];
     if (this.makeBlock(r)) { G.audio.play('error'); return false; }
-    for (const id in rec.in) s.inv[id] -= rec.in[id];
+    for (const id in rec.in) {
+      if (id !== 'anyfish') { s.inv[id] -= rec.in[id]; continue; }
+      // any fish will do: the cook takes the least valuable ones
+      let need = rec.in[id];
+      for (const f of [...FISH_IDS].sort((a, b) => FISH[a].sell - FISH[b].sell)) { const n = Math.min(need, s.inv[f] || 0); s.inv[f] -= n; need -= n; if (!need) break; }
+    }
     s.shops[rec.at].push({ r, t: rec.time });
     G.audio.play('pop'); this.emit('craft', 1, r); G.ui.dirty = true;
     return true;
@@ -324,6 +331,7 @@ export class Game {
     const s = G.state;
     if (CROPS[id]) return CROPS[id].level <= s.level;
     if (id === 'apple') return true;
+    if (id === 'anyfish') return !!s.rod;
     if (PRODUCTS[id]) return s.animals.some((a) => ANIMALS[a.type].product === id);
     const rec = RECIPES[id];
     return !!rec && depth < 4 && this.shopOpen(rec.at) && Object.keys(rec.in).every((k) => this.canProduce(k, depth + 1));

@@ -14,9 +14,9 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
   Fair and for workshop goods on Lantern Night — and fireworks at nine in the evening.
 - **Weather.** Summer thunderstorms with lightning and thunder, snowfall in winter, next to the rain
   and rainbows that were already there.
-- **Workshops.** The windmill, the farmhouse kitchen and the barn turn produce into 12 goods (flour,
-  sunflower oil, bread, carrot cake, apple juice, ketchup, popcorn, jam, pumpkin pie, mayonnaise,
-  cheese, cloth). Jobs run while you farm and finish overnight; a second and third job slot can be
+- **Workshops.** The windmill, the farmhouse kitchen and the barn turn produce into 13 goods (flour,
+  sunflower oil, bread, carrot cake, apple juice, ketchup, popcorn, jam, pumpkin pie, moqueca — a
+  fish stew made from any two fish — mayonnaise, cheese, cloth). Jobs run while you farm and finish overnight; a second and third job slot can be
   bought.
 - **Fishing.** A rod, two fishing spots, 11 species that depend on hour, season and weather, and a
   hold-and-release reeling mini-game. First catches and size records are kept.

@@ -80,10 +80,18 @@ await check('windmill: wheat becomes flour, and the goal for it completes', () =
   const ready = game.shopReady('mill'), got = game.collect('mill', null);
   return (blockedEarly === 'locked' && ok && wheatLeft === 3 && busy && ready === 1 && got === 1 && s.inv.flour === 1 && s.stats['make:flour'] === 1 && s.shops.mill.length === 0) || { blockedEarly, ok, wheatLeft, busy, ready, got, flour: s.inv.flour };
 });
+await check('moqueca: any two fish and two tomatoes; the cheapest fish go into the pot', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game;
+  s.level = Math.max(s.level, 3); s.shops.kitchen = []; for (const id of F.config.FISH_IDS) s.inv[id] = 0;
+  s.inv.tomato = 2; s.inv.tuna = 1; const short = game.makeBlock('moqueca');
+  s.inv.sardine = 1; s.inv.lambari = 1;
+  const ok = game.make('moqueca');
+  return (short === 'missing' && ok && s.inv.tuna === 1 && s.inv.sardine === 0 && s.inv.lambari === 0 && s.inv.tomato === 0 && s.shops.kitchen[0].r === 'moqueca') || { short, ok, inv: [s.inv.tuna, s.inv.sardine, s.inv.lambari, s.inv.tomato] };
+});
 await check('workshop sheets render for all three workshops', () => {
   const F = window.__farm, G = F.G; G.state.level = Math.max(G.state.level, 4); const out = [];
   for (const id of ['mill', 'kitchen', 'barn']) { G.ui.openShop(id); out.push(document.querySelectorAll('#modal .recipe').length); G.ui.closeModal(); }
-  return (out[0] === 2 && out[1] === 7 && out[2] === 3 && G.mode === 'play') || out;
+  return (out[0] === 2 && out[1] === 8 && out[2] === 3 && G.mode === 'play') || out;
 });
 await check('the farmer can walk to every workshop and open it', () => {
   const F = window.__farm, G = F.G, out = {};
@@ -139,7 +147,7 @@ await check('almanac renders its three tabs; an earned achievement pays out once
   G.ui.closeModal();
   s.ach = s.ach.filter((id) => id !== 'fish10'); s.stats.fish = 10; const coins = s.coins;
   G.game.checkAchievements(); const paid = s.coins - coins; G.game.checkAchievements();
-  return (out[0] === 24 && out[1] === 11 && out[2] === 18 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
+  return (out[0] === 25 && out[1] === 11 && out[2] === 18 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
 });
 await check('photo mode: change hour, season and weather, take a picture, and everything is restored', () => {
   const F = window.__farm, G = F.G, s = G.state;

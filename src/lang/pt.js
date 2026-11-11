@@ -12,6 +12,7 @@ export default {
   'item.sardine': 'Sardinha', 'item.seabass': 'Robalo', 'item.squid': 'Lula', 'item.puffer': 'Baiacu', 'item.tuna': 'Atum', 'item.swordfish': 'Espadarte',
   'item.lambari': 'Lambari', 'item.tilapia': 'Tilápia', 'item.catfish': 'Bagre', 'item.tucunare': 'Tucunaré', 'item.dourado': 'Dourado',
   'item.cake': 'Bolo de cenoura', 'item.juice': 'Suco de maçã', 'item.ketchup': 'Ketchup', 'item.popcorn': 'Pipoca', 'item.jam': 'Geleia de morango', 'item.pie': 'Torta de abóbora',
+  'item.moqueca': 'Moqueca', 'item.anyfish': 'Qualquer peixe',
   'seeds.wheat': 'Sementes de trigo', 'seeds.carrot': 'Sementes de cenoura', 'seeds.tomato': 'Sementes de tomate', 'seeds.corn': 'Sementes de milho',
   'seeds.strawberry': 'Sementes de morango', 'seeds.eggplant': 'Sementes de berinjela', 'seeds.pumpkin': 'Sementes de abóbora', 'seeds.sunflower': 'Sementes de girassol',
   'animal.chicken': 'Galinha', 'animal.cow': 'Vaca', 'animal.sheep': 'Ovelha',

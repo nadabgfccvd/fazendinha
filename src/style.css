@@ -249,6 +249,7 @@ em.up { font-style: normal; background: #fff0c2; color: #b47400; border-radius: 
 .t-btns .btn.alt { min-width: 11em; } .t-btns .btn small { display: block; font-size: .42em; font-weight: 500; opacity: .9; margin-top: -.1em; letter-spacing: .01em; }
 .t-sig { position: absolute; left: 0; right: 0; bottom: 1.3em; text-align: center; color: #fff; font-size: 1.05em; font-weight: 400; text-shadow: 0 .08em .3em rgba(20, 40, 60, .8); animation: fadein 1.2s .8s both; }
 .t-sig b { font-weight: 600; }
+.t-ver { position: absolute; left: 1em; bottom: 1em; color: #fff; opacity: .75; font-size: .9em; font-weight: 500; text-shadow: 0 .08em .3em rgba(20, 40, 60, .8); }
 .t-lang { position: absolute; top: 1em; right: 1em; display: flex; align-items: center; gap: .6em; animation: fadein 1.2s .4s both; } .t-lang .seg { background: rgba(255, 248, 230, .92); box-shadow: 0 .2em 0 rgba(20, 40, 60, .25); }
 
 @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }

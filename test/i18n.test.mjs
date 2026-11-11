@@ -30,7 +30,7 @@ test('every game id has a name in every language', () => {
   for (const id of LANG_IDS) {
     setLang(id, false);
     const need = [
-      ...ITEM_IDS.map((i) => 'item.' + i), ...CROP_IDS.map((i) => 'seeds.' + i),
+      ...ITEM_IDS.map((i) => 'item.' + i), 'item.anyfish', ...CROP_IDS.map((i) => 'seeds.' + i),
       ...Object.keys(ANIMALS).flatMap((a) => ['animal.' + a, `animal.${a}.collect`, `animal.${a}.pet`, `animal.${a}.moved`, `animal.${a}.full`]),
       ...CUSTOMERS.map((c) => 'who.' + c), ...CAN_TIERS.map((_, i) => 'can.' + i), ...Object.values(UNLOCKS).flat(),
       ...QUESTS.flatMap((q) => ['q.' + q.id, `q.${q.id}.tip`]),

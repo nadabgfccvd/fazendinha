@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX } from './config.js';
+import { TITLE, VERSION, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -445,7 +445,7 @@ export class UI {
     const ready = game.shopReady(id);
     const cards = Object.keys(RECIPES).filter((r) => RECIPES[r].at === id).map((r) => {
       const rec = RECIPES[r], block = game.makeBlock(r);
-      const ings = Object.keys(rec.in).map((k) => `<span class="ing ${(s.inv[k] || 0) >= rec.in[k] ? '' : 'lack'}" title="${esc(itemName(k))}">${this.img(k)}<b>${s.inv[k] || 0}/${rec.in[k]}</b></span>`).join('<i class="plus">+</i>');
+      const ings = Object.keys(rec.in).map((k) => `<span class="ing ${game.have(k) >= rec.in[k] ? '' : 'lack'}" title="${esc(itemName(k))}">${this.img(k === 'anyfish' ? 'sardine' : k)}<b>${game.have(k)}/${rec.in[k]}</b></span>`).join('<i class="plus">+</i>');
       return `<div class="card recipe">${this.img(r, 'big')}<h3>${itemName(r)}</h3><div class="ings">${ings}</div><p>${t('shop.takes', { t: fmtSecs(rec.time) })} · ${t('market.sellsFor')} ${coin(game.price(r))}</p><div class="buy"><button class="btn" data-act="make" data-id="${r}" ${block ? 'disabled' : ''}>${block === 'busy' ? t('shop.busy') : t('shop.make')}</button></div></div>`;
     }).join('');
     const bed = id !== 'kitchen' ? '' : game.canSleep()
@@ -633,7 +633,8 @@ export class UI {
           <button class="btn big alt" data-act="how">${t('title.how')}</button>
         </div>
       </div>
-      <div class="t-sig">${t('sig.by')} <b>${esc(signature())}</b></div>`;
+      <div class="t-sig">${t('sig.by')} <b>${esc(signature())}</b></div>
+      <div class="t-ver">v${VERSION}</div>`;
   }
   hideTitle() { this.el.title.className = 'hidden'; this.el.title.innerHTML = ''; this.root.classList.remove('titlemode'); }
 }

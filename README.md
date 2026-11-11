@@ -55,8 +55,8 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
   falling leaves, wind in the grass
 
 **Things to do**
-- Three workshops — the windmill, the farmhouse kitchen and the barn — with 12 recipes: flour,
-  bread, carrot cake, cheese, jam, pumpkin pie …
+- Three workshops — the windmill, the farmhouse kitchen and the barn — with 13 recipes: flour,
+  bread, carrot cake, cheese, jam, pumpkin pie, moqueca …
 - Fishing at the dock and the pond: 11 species that depend on the hour, the season and the weather,
   with a hold-and-release reeling mini-game
 - A market with selling, seeds, animals, upgrades, and orders from the neighbours — who walk up
