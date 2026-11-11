@@ -79,3 +79,10 @@ test('a simple strategy (hold when the fish is to the right) lands even the hard
     assert.ok(wins / 200 > (hard === 5 ? 0.5 : 0.85), `difficulty ${hard}: only ${wins}/200 landed`);
   }
 });
+
+test('what washes up on the beach follows its weights', async () => {
+  const { rollFind } = await import('../src/beach-rules.js');
+  const counts = {}; for (let i = 0; i < 1000; i++) { const k = rollFind((i + 0.5) / 1000); counts[k] = (counts[k] || 0) + 1; }
+  assert.ok(counts.shell > counts.starfish && counts.starfish > counts.bottle && counts.bottle > 50, JSON.stringify(counts));
+  assert.equal(rollFind(0), 'shell'); assert.equal(rollFind(0.9999), 'bottle');
+});

@@ -148,8 +148,18 @@ export const FISH = {
 export const FISH_IDS = Object.keys(FISH);
 export const ROD = { cost: 120, level: 2 };
 
-export const ITEM_IDS = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS, ...FISH_IDS];
-export const itemInfo = (id) => CROPS[id] || PRODUCTS[id] || GOODS[id] || FISH[id];
+// ── Beachcombing: what the sea leaves on the sand each morning (w: how common) ──
+export const BEACH = {
+  shell:    { sell: 22, xp: 2, w: 55 },
+  starfish: { sell: 40, xp: 3, w: 30 },
+  bottle:   { w: 15 },                 // not kept: it is opened on the spot (coins or seeds, and a note)
+};
+export const FIND_IDS = ['shell', 'starfish'];
+export const BEACH_MAX = 5;            // things lying on the beach at once
+export const BEACH_DAILY = 2;          // new ones each morning (one more after rain or a storm)
+
+export const ITEM_IDS = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS, ...FISH_IDS, ...FIND_IDS];
+export const itemInfo = (id) => CROPS[id] || PRODUCTS[id] || GOODS[id] || FISH[id] || BEACH[id];
 
 export const TREE_TIME = 75;   // seconds an apple tree needs to bear fruit again
 

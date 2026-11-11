@@ -147,7 +147,7 @@ await check('almanac renders its three tabs; an earned achievement pays out once
   G.ui.closeModal();
   s.ach = s.ach.filter((id) => id !== 'fish10'); s.stats.fish = 10; const coins = s.coins;
   G.game.checkAchievements(); const paid = s.coins - coins; G.game.checkAchievements();
-  return (out[0] === 25 && out[1] === 11 && out[2] === 20 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
+  return (out[0] === 27 && out[1] === 11 && out[2] === 21 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
 });
 await check('photo mode: change hour, season and weather, take a picture, and everything is restored', () => {
   const F = window.__farm, G = F.G, s = G.state;
@@ -250,6 +250,25 @@ await check('decorations: place, refuse bad spots, keep every path open, pick up
   const reloaded = dec.items.length === s.decor.length && s.decor.length === n - 1;
   s.decor.length = 0; dec.sync();
   return (first && reachable && refund && reloaded && tries.includes('blocks')) || { first, tries, reachable, refund, reloaded, ok, onField, inHouse, poor };
+});
+await check('beachcombing: the tide leaves reachable finds; shells go in the bag, bottles hold a gift', () => {
+  const F = window.__farm, G = F.G, game = G.game, beach = G.beach, L = F.config.L; let s = G.state;
+  s.beach.length = 0; beach.sync();
+  const n = beach.wash(9), capped = n === F.config.BEACH_MAX && s.beach.length === n && beach.items.length === n;
+  const reachable = s.beach.every((b) => G.nav.free(b.x, b.z) && !!G.nav.findPath(L.spawn.x, L.spawn.z, b.x, b.z));
+  const apart = s.beach.every((a, i) => s.beach.every((b, j) => i === j || Math.hypot(a.x - b.x, a.z - b.z) >= 5));
+  s.beach[0].k = 'shell'; s.beach[1].k = 'bottle'; beach.sync();
+  const shells = s.inv.shell || 0, coins = s.coins, seeds = Object.values(s.seeds).reduce((a, b) => a + b, 0);
+  beach.collect(beach.items[0]); const gotShell = (s.inv.shell || 0) === shells + 1;
+  beach.collect(beach.items[0]); const gift = s.coins > coins || Object.values(s.seeds).reduce((a, b) => a + b, 0) > seeds;
+  const left = s.beach.length === n - 2 && beach.items.length === n - 2 && (s.stats.find || 0) >= 2;
+  game.begin(game.adopt(JSON.parse(game.snapshot()))); s = G.state;
+  const reloaded = G.beach.items.length === s.beach.length && s.beach.length === n - 2;
+  // walk to one and pick it up for real
+  const it = G.beach.items[0].it, before = s.beach.length; G.player.place(L.spawn.x, L.spawn.z, 0); G.controls.reset(); G.controls.tasks = [{ kind: 'it', it }];
+  for (let k = 0; k < 30 * 90 && s.beach.length === before; k++) F.step(1 / 30);
+  const walked = s.beach.length === before - 1;
+  return (capped && reachable && apart && gotShell && gift && left && reloaded && walked) || { n, capped, reachable, apart, gotShell, gift, left, reloaded, walked };
 });
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());

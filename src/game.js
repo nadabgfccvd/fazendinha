@@ -1,6 +1,6 @@
 // Game rules: the save state, economy, levels, goals, orders, time and weather.
 
-import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE, FISH_IDS, FRAMES, LIGHTHOUSE } from './config.js';
+import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE, FISH_IDS, FRAMES, LIGHTHOUSE, BEACH_DAILY } from './config.js';
 import { G, clamp, damp, rand, pick } from './utils.js';
 import { t, fmtNum, fmtClock, itemName } from './i18n.js';
 import { NT } from './farm.js';
@@ -26,7 +26,7 @@ export class Game {
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
       shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [], look: { ...DEFAULT_LOOK }, farm: '',
-      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [],
+      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [], beach: [],
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -39,6 +39,7 @@ export class Game {
     for (const k in f) if (s[k] === undefined) s[k] = f[k];
     for (const id of WORKSHOP_IDS) if (!Array.isArray(s.shops[id])) s.shops[id] = [];
     if (!Array.isArray(s.decor)) s.decor = [];
+    if (!Array.isArray(s.beach)) s.beach = [];
     for (const k in f.seeds) if (s.seeds[k] === undefined) s.seeds[k] = 0;
     for (const k in f.inv) if (s.inv[k] === undefined) s.inv[k] = 0;
     for (const o of s.orders) { if (OLD_WHO[o.who]) o.who = OLD_WHO[o.who]; else if (!CUSTOMERS.includes(o.who)) o.who = CUSTOMERS[0]; }
@@ -82,7 +83,8 @@ export class Game {
     G.farm.sync(); G.animals.sync(); G.visitors.sync(); G.player.setLook(s.look); G.player.refreshCan(); G.world.relabel();
     const sx = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.px : L.spawn.x, sz = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.pz : L.spawn.z;
     G.player.place(sx, sz, 0);
-    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse); G.decor.sync();
+    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse); G.decor.sync(); G.beach.sync();
+    if (!s.beach.length && s.day === 1 && s.played === 0) G.beach.wash(2);   // a new farm starts with something on the sand
     G.controls.reset(); G.ui.dirty = true; G.ui.refresh(true);
   }
   setSeason(season, instant) { G.season = season; G.world.setSeason(season, instant); if (G.ui) G.ui.dirty = true; }
@@ -363,7 +365,9 @@ export class Game {
     const s = G.state; s.day++;
     // today's weather was forecast yesterday; roll tomorrow's now
     const season = seasonOf(s.day), kind = s.day === 2 ? 'rain' : s.forecast !== undefined ? s.forecast : rollWeather(season, Math.random());
+    const wetYesterday = !!s.rain;
     s.forecast = s.day + 1 === 2 ? 'rain' : rollWeather(seasonOf(s.day + 1), Math.random());
+    G.beach.wash(BEACH_DAILY + (wetYesterday ? 1 : 0));   // the tide leaves a few things on the sand
     s.rain = kind ? { kind, at: rand(0.36, 0.6), left: rand(40, 62), on: false, done: false } : null;
     // a line about yesterday, and what tomorrow will bring
     const st = s.stats, m = s.mark || { earned: 0, harvest: 0, order: 0 }, did = { coins: (st.earned || 0) - m.earned, harvest: (st.harvest || 0) - m.harvest, orders: (st.order || 0) - m.order };

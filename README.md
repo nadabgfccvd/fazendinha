@@ -59,11 +59,12 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
 **Things to do**
 - Three workshops — the windmill, the farmhouse kitchen and the barn — with 13 recipes: flour,
   bread, carrot cake, cheese, jam, pumpkin pie, moqueca …
+- Beachcombing: shells, starfish and the odd message in a bottle wash up every morning
 - Fishing at the dock and the pond: 11 species that depend on the hour, the season and the weather,
   with a hold-and-release reeling mini-game
 - A market with selling, seeds, animals, upgrades, and orders from the neighbours — who walk up
   from the dock and wait by the stall with what they want in a bubble (swap the orders you cannot fill)
-- 28 goals with a pointer to guide you, 15 levels, 20 achievements, and an almanac that records
+- 28 goals with a pointer to guide you, 15 levels, 21 achievements, and an almanac that records
   everything you have grown, made and caught
 
 **Yours**

@@ -58,11 +58,12 @@ Brasil) e pode ser trocado na tela de título; `?lang=pt` força o português.
 **O que fazer**
 - Três oficinas — o moinho, a cozinha da casa e o celeiro — com 13 receitas: farinha, pão, bolo de
   cenoura, queijo, geleia, torta de abóbora, moqueca…
+- Praia: conchas, estrelas-do-mar e de vez em quando uma mensagem na garrafa aparecem toda manhã
 - Pescaria no píer e no lago: 11 espécies (lambari, tilápia, tucunaré, dourado…) que dependem da
   hora, da estação e do clima, com um minijogo de segurar e soltar
 - Mercado com venda, sementes, animais, melhorias e pedidos dos vizinhos — que chegam pelo píer e
   esperam ao lado da barraca com o que querem num balão (troque os pedidos que não der para atender)
-- 28 objetivos com uma seta para guiar, 15 níveis, 20 conquistas e um almanaque que registra tudo o
+- 28 objetivos com uma seta para guiar, 15 níveis, 21 conquistas e um almanaque que registra tudo o
   que você plantou, produziu e pescou
 
 **Do seu jeito**

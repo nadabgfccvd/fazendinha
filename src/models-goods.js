@@ -17,6 +17,21 @@ const bottle = (b, glass, cap, label, r = 0.19, h = 0.48) => {
 };
 
 export const goodsBuilders = {
+  // things found on the beach
+  shell(b) {
+    b.ico(0.34, 1, 0xfbe3d2, 0, 0.14, 0, { sy: 0.42, jit: 0, face: 0.03 });
+    for (let k = -3; k <= 3; k++) b.box(0.05, 0.05, 0.56, k % 2 ? 0xf2a9a0 : 0xf7c6b6, k * 0.085, 0.2 - Math.abs(k) * 0.016, 0.02, { ry: -k * 0.2, rx: -0.18 });
+    b.ico(0.1, 0, 0xf7c6b6, 0, 0.13, -0.3, { sy: 0.7 });
+  },
+  starfish(b) {
+    b.ico(0.17, 0, 0xf2863a, 0, 0.09, 0, { sy: 0.5, jit: 0 });
+    for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU; b.cone(0.11, 0.42, 5, 0xf2863a, Math.sin(a) * 0.24, 0.085 - 0.21, Math.cos(a) * 0.24, { rx: Math.PI / 2, ry: a, order: 'YXZ', sz: 0.5, jit: 0.03 }); b.ico(0.03, 0, 0xffd08a, Math.sin(a) * 0.2, 0.15, Math.cos(a) * 0.2); }
+    b.ico(0.04, 0, 0xffd08a, 0, 0.17, 0);
+  },
+  bottle(b) {
+    b.cyl(0.17, 0.17, 0.46, 10, 0x6fbf8f, 0, 0, 0, { jit: 0 }); b.cyl(0.07, 0.17, 0.14, 10, 0x6fbf8f, 0, 0.46, 0, { jit: 0 }); b.cyl(0.065, 0.07, 0.14, 8, 0x6fbf8f, 0, 0.6, 0, { jit: 0 });
+    b.cyl(0.075, 0.075, 0.08, 8, 0x9a6a44, 0, 0.73, 0); b.cyl(0.09, 0.09, 0.3, 8, 0xfbf3e2, 0, 0.08, 0, { jit: 0 }); b.cyl(0.095, 0.095, 0.04, 8, 0xd9453a, 0, 0.2, 0);
+  },
   flour(b) {
     b.ico(0.36, 1, 0xf3e8cc, 0, 0.3, 0, { sy: 1.02, jit: 0 });
     b.cyl(0.11, 0.2, 0.12, 8, 0xeadcb8, 0, 0.58, 0);

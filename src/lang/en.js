@@ -13,6 +13,7 @@ export default {
   'item.lambari': 'Tetra', 'item.tilapia': 'Tilapia', 'item.catfish': 'Catfish', 'item.tucunare': 'Peacock bass', 'item.dourado': 'Golden dorado',
   'item.cake': 'Carrot cake', 'item.juice': 'Apple juice', 'item.ketchup': 'Ketchup', 'item.popcorn': 'Popcorn', 'item.jam': 'Strawberry jam', 'item.pie': 'Pumpkin pie',
   'item.moqueca': 'Moqueca (fish stew)', 'item.anyfish': 'Any fish',
+  'item.shell': 'Seashell', 'item.starfish': 'Starfish',
   'seeds.wheat': 'Wheat seeds', 'seeds.carrot': 'Carrot seeds', 'seeds.tomato': 'Tomato seeds', 'seeds.corn': 'Corn seeds',
   'seeds.strawberry': 'Strawberry seeds', 'seeds.eggplant': 'Eggplant seeds', 'seeds.pumpkin': 'Pumpkin seeds', 'seeds.sunflower': 'Sunflower seeds',
   'animal.chicken': 'Chicken', 'animal.cow': 'Cow', 'animal.sheep': 'Sheep',
@@ -168,6 +169,17 @@ export default {
   'toast.collected': ({ n }) => `Collected ${n} ${n === 1 ? 'item' : 'items'}`,
   'toast.slots': 'Every workshop can now run {n} jobs at a time',
 
+  // ── beachcombing ───────────────────────────────────────────────────────────
+  'beach.bottle': 'Message in a bottle', 'beach.hint': 'Washed up by the sea', 'beach.take': 'Pick up', 'beach.open': 'Open the bottle',
+  'beach.coins': 'The bottle held {n} coins and a note: “{note}”',
+  'beach.seeds': 'The bottle held {n} × {name} and a note: “{note}”',
+  'beach.note.1': 'Every crop has a season it loves.',
+  'beach.note.2': 'Fish bite differently at night and in the rain.',
+  'beach.note.3': 'A fair is held on the second day of every season.',
+  'beach.note.4': 'Biscuit finds something every day — if you pet him.',
+  'beach.note.5': 'Flour, an egg and a warm oven: that is bread.',
+  'beach.note.6': 'After a storm, look along the shore.',
+
   // ── decorations ────────────────────────────────────────────────────────────
   'decor.flowerpot': 'Flower pot', 'decor.fence': 'Picket fence', 'decor.barrel': 'Barrel', 'decor.haybale': 'Hay bale',
   'decor.bench': 'Bench', 'decor.gnome': 'Garden gnome', 'decor.scarecrow': 'Scarecrow', 'decor.lamp': 'Street lamp',
@@ -230,6 +242,7 @@ export default {
   'ach.level10': 'Seasoned farmer', 'ach.level10.d': 'Reach level 10',
   'ach.year': 'Four seasons', 'ach.year.d': 'Farm for a whole year',
   'ach.earn50k': 'Tycoon', 'ach.earn50k.d': 'Earn 50,000 coins',
+  'ach.beach20': 'Beachcomber', 'ach.beach20.d': 'Pick up 20 things on the beach',
   'ach.decor10': 'Home sweet home', 'ach.decor10.d': 'Have 10 decorations on the island',
   'ach.lighthouse': 'Keeper of the light', 'ach.lighthouse.d': 'Build the lighthouse',
   'ach.statue': 'Golden Meadowlark', 'ach.statue.d': 'Raise the statue',

@@ -13,6 +13,7 @@ export default {
   'item.lambari': 'Lambari', 'item.tilapia': 'Tilápia', 'item.catfish': 'Bagre', 'item.tucunare': 'Tucunaré', 'item.dourado': 'Dourado',
   'item.cake': 'Bolo de cenoura', 'item.juice': 'Suco de maçã', 'item.ketchup': 'Ketchup', 'item.popcorn': 'Pipoca', 'item.jam': 'Geleia de morango', 'item.pie': 'Torta de abóbora',
   'item.moqueca': 'Moqueca', 'item.anyfish': 'Qualquer peixe',
+  'item.shell': 'Concha', 'item.starfish': 'Estrela-do-mar',
   'seeds.wheat': 'Sementes de trigo', 'seeds.carrot': 'Sementes de cenoura', 'seeds.tomato': 'Sementes de tomate', 'seeds.corn': 'Sementes de milho',
   'seeds.strawberry': 'Sementes de morango', 'seeds.eggplant': 'Sementes de berinjela', 'seeds.pumpkin': 'Sementes de abóbora', 'seeds.sunflower': 'Sementes de girassol',
   'animal.chicken': 'Galinha', 'animal.cow': 'Vaca', 'animal.sheep': 'Ovelha',
@@ -168,6 +169,17 @@ export default {
   'toast.collected': ({ n }) => `Você buscou ${n} ${n === 1 ? 'item' : 'itens'}`,
   'toast.slots': 'Cada oficina agora faz {n} trabalhos por vez',
 
+  // ── catando coisas na praia ────────────────────────────────────────────────
+  'beach.bottle': 'Mensagem na garrafa', 'beach.hint': 'Trazido pelo mar', 'beach.take': 'Pegar', 'beach.open': 'Abrir a garrafa',
+  'beach.coins': 'A garrafa tinha {n} moedas e um bilhete: “{note}”',
+  'beach.seeds': 'A garrafa tinha {n} × {name} e um bilhete: “{note}”',
+  'beach.note.1': 'Cada planta tem uma estação que ela adora.',
+  'beach.note.2': 'Os peixes mordem diferente à noite e na chuva.',
+  'beach.note.3': 'No segundo dia de cada estação tem festa.',
+  'beach.note.4': 'O Biscoito acha alguma coisa todo dia — se você fizer carinho nele.',
+  'beach.note.5': 'Farinha, um ovo e um forno quentinho: isso é pão.',
+  'beach.note.6': 'Depois de uma tempestade, dê uma olhada na praia.',
+
   // ── decorações ─────────────────────────────────────────────────────────────
   'decor.flowerpot': 'Vaso de flores', 'decor.fence': 'Cerquinha', 'decor.barrel': 'Barril', 'decor.haybale': 'Fardo de feno',
   'decor.bench': 'Banco', 'decor.gnome': 'Anão de jardim', 'decor.scarecrow': 'Espantalho', 'decor.lamp': 'Poste de luz',
@@ -230,6 +242,7 @@ export default {
   'ach.level10': 'Fazendeiro experiente', 'ach.level10.d': 'Chegue ao nível 10',
   'ach.year': 'Quatro estações', 'ach.year.d': 'Cuide da fazenda por um ano inteiro',
   'ach.earn50k': 'Magnata', 'ach.earn50k.d': 'Ganhe 50.000 moedas',
+  'ach.beach20': 'Catador de conchas', 'ach.beach20.d': 'Pegue 20 coisas na praia',
   'ach.decor10': 'Lar, doce lar', 'ach.decor10.d': 'Tenha 10 decorações na ilha',
   'ach.lighthouse': 'Guardião da luz', 'ach.lighthouse.d': 'Construa o farol',
   'ach.statue': 'Cotovia Dourada', 'ach.statue.d': 'Erga a estátua',

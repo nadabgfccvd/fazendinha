@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, VERSION, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX } from './config.js';
+import { TITLE, VERSION, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX, FIND_IDS } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -421,8 +421,8 @@ export class UI {
   }
   renderBook() {
     const s = G.state, tab = this.bookTab || 'items', st = s.stats;
-    const count = (id) => (CROPS[id] ? st['harvest:' + id] : id === 'apple' ? st.apple : PRODUCTS[id] ? st['collect:' + id] : st['make:' + id]) || 0;
-    const itemIds = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS], found = itemIds.filter((id) => count(id) > 0).length;
+    const count = (id) => (CROPS[id] ? st['harvest:' + id] : id === 'apple' ? st.apple : PRODUCTS[id] ? st['collect:' + id] : FIND_IDS.includes(id) ? st['find:' + id] : st['make:' + id]) || 0;
+    const itemIds = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS, ...FIND_IDS], found = itemIds.filter((id) => count(id) > 0).length;
     const caught = FISH_IDS.filter((id) => s.fish[id] && s.fish[id].n > 0).length, earned = s.ach.length;
     const tabs = [['items', `${found}/${itemIds.length}`], ['fish', `${caught}/${FISH_IDS.length}`], ['ach', `${earned}/${ACHIEVEMENTS.length}`]]
       .map(([id, n]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="booktab" data-id="${id}">${t('book.tab.' + id)}<i class="plain">${n}</i></button>`).join('');
