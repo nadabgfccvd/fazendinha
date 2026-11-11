@@ -21,7 +21,9 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
   arrow (and a pointer at the screen edge) shows where the current goal wants you to go.
 - **Achievements and the almanac.** 18 achievements with rewards; an almanac of everything grown,
   made and caught, with hints on where and when each fish bites.
-- **Orders** can be swapped for another one, and may ask for goods and fish.
+- **Orders** can be swapped for another one, and may ask for goods and fish. The **neighbours** behind
+  them now exist: ten characters who walk up from the dock, wait by the market with a bubble showing
+  what they would like, wave when you pass, and walk home happy after a delivery.
 
 ### Yours to shape
 - **Name the farm, dress the farmer**: skin, hair colour, hairstyle, hat, shirt, overalls; the name

@@ -236,6 +236,7 @@ export class World {
       if (Math.abs(x - dk.x) < dk.w / 2 - 0.25 && z > dk.z0 - 1 && z < dk.z1 - 0.4) return false;
       if (islandSDF(x, z) > 0.4) return true;
       for (const cl of col) {
+        if (cl.dyn) continue;   // people come and go; they must not leave holes in the walkable grid
         if (cl.r !== undefined) { if (Math.hypot(x - cl.x, z - cl.z) < cl.r + R) return true; }
         else if (x > cl.x0 - R && x < cl.x1 + R && z > cl.z0 - R && z < cl.z1 + R) return true;
       }

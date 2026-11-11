@@ -331,6 +331,8 @@ export default {
   'it.sign': 'Wooden sign', 'it.sign.hint': '“{title}” — built by {sig}', 'it.sign.verb': 'Read sign', 'it.sign.toast': '<b>{title}</b><br>Built with care by {sig}',
   'it.plot': 'Field plot for sale', 'it.plot.hint': '16 more tiles of farmland · {cost} coins', 'it.plot.verb': 'Buy plot ({cost})',
 
+  'visitor.wants': 'Would like {n} × {name} — pays {coins} coins', 'visitor.ready': 'You have what they asked for — deliver it at the Market', 'visitor.verb': 'See the order',
+
   // ── text painted on 3D signs ───────────────────────────────────────────────
   'sign.market': 'MARKET',
   'sign.forSale': 'FOR SALE',

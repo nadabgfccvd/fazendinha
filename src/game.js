@@ -75,7 +75,7 @@ export class Game {
     const wet = s.rain && s.rain.on, snowing = wet && s.rain.kind === 'snow'; G.rainF = wet && !snowing ? 1 : 0; G.snowF = snowing ? 1 : 0;
     this.setSeason(seasonOf(s.day), true);
     while (s.orders.length < 3) s.orders.push(this.genOrder());
-    G.farm.sync(); G.animals.sync(); G.player.setLook(s.look); G.player.refreshCan(); G.world.relabel();
+    G.farm.sync(); G.animals.sync(); G.visitors.sync(); G.player.setLook(s.look); G.player.refreshCan(); G.world.relabel();
     const sx = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.px : L.spawn.x, sz = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.pz : L.spawn.z;
     G.player.place(sx, sz, 0);
     this.showStatue(s.statue);
@@ -135,7 +135,7 @@ export class Game {
   }
 
   // ── market ─────────────────────────────────────────────────────────────────
-  openMarket() { G.world.keeperWave = 1.6; G.ui.openMarket(); }
+  openMarket(tab) { G.world.keeperWave = 1.6; G.ui.openMarket(tab); }
   sellValue() { const s = G.state; let v = 0; for (const id of ITEM_IDS) v += (s.inv[id] || 0) * itemInfo(id).sell; return v; }
   sell(id, n) {
     const s = G.state; n = Math.min(n, s.inv[id] || 0); if (n <= 0) return;
@@ -210,6 +210,7 @@ export class Game {
     const s = G.state, o = s.orders[i]; if (!o || (s.inv[o.item] || 0) < o.qty) return;
     s.inv[o.item] -= o.qty; s.stats.orders++;
     s.orders.splice(i, 1); s.orders.splice(i, 0, this.genOrder());
+    G.visitors.replace(i, true);
     this.addCoins(o.coins); this.addXP(o.xp);
     G.audio.play('order'); G.ui.toast(t('toast.order', { who: t('who.' + o.who), coins: fmtNum(o.coins), xp: o.xp }), 'good'); this.emit('order');
   }
@@ -220,6 +221,7 @@ export class Game {
     const old = s.orders[i]; s.orders.splice(i, 1);
     let fresh = this.genOrder(); for (let k = 0; k < 6 && fresh.item === old.item; k++) fresh = this.genOrder();
     s.orders.splice(i, 0, fresh); s.swapT = ORDER_SWAP_WAIT; G.audio.play('tab'); G.ui.dirty = true;
+    G.visitors.replace(i, false);
     return true;
   }
 

@@ -331,6 +331,8 @@ export default {
   'it.sign': 'Placa de madeira', 'it.sign.hint': '“{title}” — feito por {sig}', 'it.sign.verb': 'Ler a placa', 'it.sign.toast': '<b>{title}</b><br>Feito com carinho por {sig}',
   'it.plot': 'Lote à venda', 'it.plot.hint': 'Mais 16 canteiros para plantar · {cost} moedas', 'it.plot.verb': 'Comprar lote ({cost})',
 
+  'visitor.wants': 'Quer {n} × {name} — paga {coins} moedas', 'visitor.ready': 'Você tem o que foi pedido — entregue no Mercado', 'visitor.verb': 'Ver o pedido',
+
   // ── textos pintados nas placas 3D ──────────────────────────────────────────
   'sign.market': 'MERCADO',
   'sign.forSale': 'VENDE-SE',

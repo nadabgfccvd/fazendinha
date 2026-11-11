@@ -166,6 +166,20 @@ await check('farm name and farmer look: applied, sanitised, saved, and tools sur
   G.game.setFarm(''); const def = G.game.farmName();
   return (sameRoot && tools && name === 'bSunny Acres/b a' && shown === 'bSunny Acres/b a Farm' && back.look.hair === 2 && back.farm === name && sheet === 22 && def === 'Meadowlark Farm' && G.mode === 'play') || { sameRoot, tools, name, shown, sheet, def, mode: G.mode };
 });
+await check('customers: one per order at the market; a delivery sends one home and brings the next', () => {
+  const F = window.__farm, G = F.G, vis = G.visitors;
+  G.game.begin(G.game.adopt(JSON.parse(G.game.snapshot())));   // reload: everybody is already waiting
+  const s = G.state;
+  const start = vis.list.length === 3 && vis.list.every((v) => v.state === 'wait' && !v.it.off);
+  const o = s.orders[1]; s.inv[o.item] = o.qty; const who = o.who;
+  G.game.deliverOrder(1);
+  const leaving = vis.list.filter((v) => v.state === 'leave').length === 1 && s.orders[1].who !== undefined;
+  for (let k = 0; k < 30 * 90; k++) F.step(1 / 30);
+  const end = vis.list.length === 3 && vis.list.every((v) => v.state === 'wait') && vis.list.some((v) => v.order === s.orders[1]);
+  const nv = vis.list.find((v) => v.order === s.orders[1]), atSpot = !!nv && Math.hypot(nv.root.position.x - 2.3, nv.root.position.z + 7.2) < 0.5;
+  const walkable = G.nav.free(2.3, -7.2);   // people never leave holes in the path grid
+  return (start && leaving && end && atSpot && walkable) || { start, leaving, end, atSpot, walkable, n: vis.list.length, states: vis.list.map((v) => v.state), who };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

@@ -28,6 +28,7 @@ The browser tools need a Chromium once: `npx playwright install chromium` (on a 
 | Rules and save state | `game.js`, `quests.js`, `achievements.js`, `seasons.js`, `fish.js` |
 | The field | `farm.js` |
 | Animals, orchard, the dog | `animals.js` |
+| The neighbours who place orders | `visitors.js` |
 | Fishing (staging) | `fishing.js` |
 | The farmer, input, camera, path-finding | `player.js`, `controls.js`, `camera.js`, `nav.js` |
 | The island | `world.js`, `terrain.js`, `sky.js`, `buildings.js` |

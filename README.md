@@ -56,8 +56,8 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
   bread, carrot cake, cheese, jam, pumpkin pie …
 - Fishing at the dock and the pond: 11 species that depend on the hour, the season and the weather,
   with a hold-and-release reeling mini-game
-- A market with selling, seeds, animals, upgrades, and orders from the neighbours (swap the ones
-  you cannot fill)
+- A market with selling, seeds, animals, upgrades, and orders from the neighbours — who walk up
+  from the dock and wait by the stall with what they want in a bubble (swap the orders you cannot fill)
 - 28 goals with a pointer to guide you, 15 levels, 18 achievements, and an almanac that records
   everything you have grown, made and caught
 
