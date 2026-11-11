@@ -45,6 +45,7 @@ Brasil) e pode ser trocado na tela de título; `?lang=pt` força o português.
 **Fazenda**
 - 8 plantas com 4 fases de crescimento cada (duas rebrotam), 6 lotes de terra para comprar (96 canteiros)
 - Irrigadores, três regadores, botas velozes, estufas para o inverno
+- Lino, o ajudante, que colhe, rega e replanta para você quando der para contratá-lo
 - Um farol para construir quando a fazenda estiver rica, com um facho de luz que varre a noite
 - Galinhas, vacas e ovelhas soltas nos cercados, um pomar e o cachorro Biscoito
 

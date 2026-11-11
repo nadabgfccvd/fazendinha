@@ -4,6 +4,11 @@
 
 Added after the 2.0 release, in the second part of the same session.
 
+- **Lino the farmhand** (level 8, 5,000 coins). From seven to seven he walks the field, picks what is
+  ripe, waters what is thirsty and replants with the seeds in your bag; what he picks goes straight
+  into the backpack. He goes home to the barn at night. Say hello and he tells you his tally.
+- **Fixed:** the "Workshop tools" upgrade card showed a broken picture (it shipped that way in 2.0).
+  A browser check now fails if any picture in the market, the workshops or the almanac is missing.
 - **Beachcombing.** Every morning the sea leaves a few things on the sand (one more after rain):
   seashells and starfish to sell, and now and then a bottle with coins or seeds and a note in it.
   They glint so you can spot them; the almanac counts them and there is an achievement (21 now).

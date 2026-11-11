@@ -22,7 +22,7 @@ export default {
   'animal.chicken.moved': 'Uma galinha se mudou para o galinheiro!', 'animal.cow.moved': 'Uma vaca se mudou para o pasto!', 'animal.sheep.moved': 'Uma ovelha se mudou para o pasto!',
   'animal.chicken.full': 'O galinheiro está cheio de galinhas', 'animal.cow.full': 'O pasto está cheio de vacas', 'animal.sheep.full': 'O pasto está cheio de ovelhas',
   'can.0': 'Regador de Lata', 'can.1': 'Regador de Cobre', 'can.2': 'Regador de Ouro',
-  'up.sprinkler': 'Irrigador', 'up.boots': 'Botas Velozes', 'up.statue': 'Cotovia Dourada', 'up.plot': 'Lote de terra', 'up.slots': 'Ferramentas de oficina', 'up.rod': 'Vara de pescar', 'up.frames': 'Estufas', 'up.lighthouse': 'Farol',
+  'up.sprinkler': 'Irrigador', 'up.boots': 'Botas Velozes', 'up.statue': 'Cotovia Dourada', 'up.plot': 'Lote de terra', 'up.slots': 'Ferramentas de oficina', 'up.rod': 'Vara de pescar', 'up.frames': 'Estufas', 'up.lighthouse': 'Farol', 'up.hand': 'Lino, o ajudante',
   'unlock.chicken': 'Galinhas', 'unlock.cow': 'Vacas', 'unlock.sheep': 'Ovelhas', 'unlock.sprinkler': 'Irrigadores', 'unlock.statue': 'Estátua da Cotovia Dourada',
   'who.mabel': 'Vovó Mabel', 'who.otto': 'Chef Otto', 'who.finn': 'Capitão Finn', 'who.clover': 'Dona Clover', 'who.bo': 'Padeiro Bo',
   'who.pete': 'Seu Pedro', 'who.juniper': 'Dra. Juniper', 'who.wren': 'Pequena Wren', 'who.plum': 'Prefeita Plum', 'who.hazel': 'Fazendeira Hazel',
@@ -139,6 +139,7 @@ export default {
   'market.plotOwn': 'Você tem {n} de 6',
   'market.nextPlot': 'Próximo lote:',
   'market.statue1': 'Um troféu dourado para a', 'market.statue2': 'melhor fazenda da ilha',
+  'market.hand1': 'Colhe, rega e replanta', 'market.hand2': 'das 7h às 19h', 'market.hire': 'Contratar',
   'market.fr1': 'Coberturas de vidro para a plantação:', 'market.fr2': 'o inverno não atrasa mais as plantas',
   'market.lh1': 'Um farol nas pedras perto da', 'market.lh2': 'costa sudeste, aceso toda noite',
   'market.rod1': 'Pesque no píer', 'market.rod2': 'e no lago',
@@ -168,6 +169,12 @@ export default {
   'toast.jobDone': '{name} — já pode buscar ({shop})',
   'toast.collected': ({ n }) => `Você buscou ${n} ${n === 1 ? 'item' : 'itens'}`,
   'toast.slots': 'Cada oficina agora faz {n} trabalhos por vez',
+
+  // ── o ajudante ─────────────────────────────────────────────────────────────
+  'hand.name': 'Lino', 'hand.verb': 'Dar um oi',
+  'hand.work.harvest': 'Colhendo o que está maduro', 'hand.work.water': 'Regando', 'hand.work.plant': 'Replantando',
+  'hand.work.idle': 'Procurando o que fazer', 'hand.work.home': 'Descansando até as 7h',
+  'hand.hello': ({ n }) => `“Já colhi ${n} plantas para você!”`,
 
   // ── catando coisas na praia ────────────────────────────────────────────────
   'beach.bottle': 'Mensagem na garrafa', 'beach.hint': 'Trazido pelo mar', 'beach.take': 'Pegar', 'beach.open': 'Abrir a garrafa',
@@ -208,6 +215,7 @@ export default {
   'fish.caught': '{name} · {cm} cm',
   'fish.new': 'Novo!', 'fish.record': 'Recorde!',
   'fish.stop': 'Parar de pescar',
+  'toast.hand': 'Bem-vindo, Lino! Ele colhe o que está maduro, rega o que tem sede e replanta com as sementes da sua mochila',
   'toast.frames': 'Estufas — suas plantas agora crescem a toda velocidade no inverno',
   'toast.lighthouse': 'O farol está de pé! Olhe para o sudeste hoje à noite para ver o facho de luz',
   'toast.rod': 'Uma vara de pescar! Experimente a ponta do píer ou a beira do lago',

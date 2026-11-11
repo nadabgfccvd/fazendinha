@@ -177,15 +177,7 @@ export class Farm {
         break;
       }
       case 'water': s.water--; T.w = WET_TIME; fx.splash(x, 0.16, z, 9); game.emit('water'); break;
-      case 'harvest': {
-        const id = T.c, info = CROPS[id], n = Math.random() < 0.08 ? 2 : 1, pos = { x, y: 0.9, z };
-        game.addItem(id, n, pos); game.addXP(info.xp, pos);
-        fx.leaves(x, 0.3, z, 7); fx.sparkle(x, 0.6, z, 6); au.play('harvest');
-        if (n > 1) G.ui.floatText(pos, t('float.double'), 'gold');
-        if (info.regrow) { T.g = info.grow - info.regrow; T.h++; } else { T.c = 0; T.g = 0; T.h = 0; }
-        game.emit('harvest', n, id); if (G.season === 'winter') game.emit('winterharvest');
-        break;
-      }
+      case 'harvest': this.harvestTile(i); return true;
       case 'dig':
         if (T.s) { T.s = 0; s.sprinklers++; fx.poof(x, 0.3, z, 8, 0xd9f2ff); }
         else if (T.c) { T.c = 0; T.g = 0; T.h = 0; fx.leaves(x, 0.3, z, 8); }
@@ -197,6 +189,34 @@ export class Farm {
     this.refreshTile(i);
     G.ui.dirty = true;
     return true;
+  }
+
+  /** Pick the ripe crop on tile i (the farmer's harvest and the farmhand's are the same thing). Returns the crop id. */
+  harvestTile(i) {
+    const T = G.state.tiles[i], x = this.cx[i], z = this.cz[i], game = G.game; if (!this.ripe(T)) return null;
+    const id = T.c, info = CROPS[id], n = Math.random() < 0.08 ? 2 : 1, pos = { x, y: 0.9, z };
+    game.addItem(id, n, pos); game.addXP(info.xp, pos);
+    G.fx.leaves(x, 0.3, z, 7); G.fx.sparkle(x, 0.6, z, 6); G.audio.play('harvest', 0.06);
+    if (n > 1) G.ui.floatText(pos, t('float.double'), 'gold');
+    if (info.regrow) { T.g = info.grow - info.regrow; T.h++; } else { T.c = 0; T.g = 0; T.h = 0; }
+    game.emit('harvest', n, id); if (G.season === 'winter') game.emit('winterharvest');
+    this.refreshTile(i); G.ui.dirty = true;
+    return id;
+  }
+  /** What a helper could do on tile i, whatever the player has selected: 'harvest', 'water' or null. */
+  helperJob(i) {
+    const T = G.state.tiles[i];
+    if (!this.owned(i) || T.s || !T.c) return null;
+    if (this.ripe(T)) return 'harvest';
+    return T.w <= 0 ? 'water' : null;
+  }
+  /** A helper waters tile i from their own can / plants a seed from the shared bag. */
+  helperWater(i) { const T = G.state.tiles[i]; if (!T.c || T.w > 0) return false; T.w = WET_TIME; G.fx.splash(this.cx[i], 0.16, this.cz[i], 9); this.refreshTile(i); return true; }
+  helperPlant(i, id) {
+    const s = G.state, T = s.tiles[i]; if (T.c || T.s || !T.t || !(s.seeds[id] > 0)) return false;
+    s.seeds[id]--; T.c = id; T.g = 0; T.h = 0; G.fx.dirt(this.cx[i], 0.15, this.cz[i], 4); G.fx.leaves(this.cx[i], 0.15, this.cz[i], 3);
+    if (s.seeds[id] <= 0) G.game.autoSelectSeed();
+    this.refreshTile(i); G.ui.dirty = true; return true;
   }
 
   setCrop(i, pop = true) {

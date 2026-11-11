@@ -258,6 +258,12 @@ const itemBuilders = {
     for (let i = -1; i <= 1; i++) b.box(0.9, 0.06, 0.16, 0x7d5234, 0, 0.12, i * 0.3);
     sprout(b, -0.2, 0.0, 0.3); sprout(b, 0.25, 0.3, 0.24); sprout(b, 0.2, -0.3, 0.26);
   },
+  slots(b) {   // "workshop tools": a toolbox with a hammer
+    b.box(0.9, 0.42, 0.5, 0xd9453a, 0, 0, 0); b.box(0.94, 0.1, 0.54, 0xb5362c, 0, 0.42, 0);
+    b.box(0.5, 0.06, 0.08, 0x3b3d46, 0, 0.66, 0); for (const x of [-0.24, 0.24]) b.box(0.06, 0.16, 0.08, 0x3b3d46, x, 0.52, 0);
+    b.box(0.12, 0.1, 0.03, P.gold, 0, 0.22, 0.26);
+    b.box(0.07, 0.7, 0.07, P.woodLight, 0.62, 0.02, 0.1, { rz: -0.5 }); b.box(0.3, 0.14, 0.14, 0x8f98a3, 0.8, 0.6, 0.1, { rz: -0.5 });
+  },
   statue(b) { statueParts(b); },
   lighthouse(b) {
     b.ico(0.5, 0, 0x8f8c87, 0, 0.1, 0, { sx: 1.7, sy: 0.5, sz: 1.5, noise: 0.08, face: 0.08 });

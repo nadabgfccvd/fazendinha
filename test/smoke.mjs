@@ -42,10 +42,16 @@ await check('till → plant → water → grow → harvest', () => {
   return (did.every(Boolean) && ripe && got && s.inv.wheat >= 1 && s.xp > 0) || { did, ripe, got, inv: s.inv.wheat };
 });
 await check('selling at the market pays out', () => { const G = window.__farm.G, before = G.state.coins, n = G.state.inv.wheat; G.game.sell('wheat', n); return G.state.coins === before + n * 10 && G.state.inv.wheat === 0; });
-await check('market opens and renders every tab', () => {
-  const G = window.__farm.G; G.ui.openMarket('sell'); const out = [];
-  for (const tab of ['sell', 'seeds', 'animals', 'upgrades', 'orders']) { G.ui.tab = tab; G.ui.renderMarket(); out.push(document.querySelectorAll('#modal .sheet .tab-body *').length > 3); }
-  G.ui.closeModal(); return out.every(Boolean) || out;
+await check('market opens and renders every tab, and no picture is missing', () => {
+  const G = window.__farm.G; G.ui.openMarket('sell'); const out = [], noPic = [];
+  for (const tab of ['sell', 'seeds', 'animals', 'upgrades', 'orders', 'decor']) {
+    G.ui.tab = tab; G.ui.renderMarket(); out.push(document.querySelectorAll('#modal .sheet .tab-body *').length > 3);
+    for (const im of document.querySelectorAll('#modal img')) if (!(im.getAttribute('src') || '').startsWith('data:image/png')) noPic.push(tab + ': ' + (im.parentElement.querySelector('h3, b') || {}).textContent);
+  }
+  G.ui.closeModal();
+  for (const id of ['mill', 'kitchen', 'barn']) { G.ui.openShop(id); for (const im of document.querySelectorAll('#modal img')) if (!(im.getAttribute('src') || '').startsWith('data:image/png')) noPic.push(id); G.ui.closeModal(); }
+  for (const tab of ['items', 'fish', 'ach']) { G.ui.openBook(tab); for (const im of document.querySelectorAll('#modal img')) if (!(im.getAttribute('src') || '').startsWith('data:image/png')) noPic.push('book ' + tab); G.ui.closeModal(); }
+  return (out.every(Boolean) && noPic.length === 0) || { out, noPic };
 });
 await check('live language switch rebuilds HUD and 3D signs', () => {
   const F = window.__farm, G = F.G; G.ui.openSettings();
@@ -269,6 +275,29 @@ await check('beachcombing: the tide leaves reachable finds; shells go in the bag
   for (let k = 0; k < 30 * 90 && s.beach.length === before; k++) F.step(1 / 30);
   const walked = s.beach.length === before - 1;
   return (capped && reachable && apart && gotShell && gift && left && reloaded && walked) || { n, capped, reachable, apart, gotShell, gift, left, reloaded, walked };
+});
+await check('the farmhand picks, replants and waters by day, and goes home at night', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game, farm = G.farm, C = F.config.CROPS;
+  const mine = []; for (let i = 0; i < s.tiles.length; i++) if (farm.owned(i)) mine.push(i);
+  for (const i of mine) { const T = s.tiles[i]; T.t = 1; T.s = 0; T.c = 0; T.g = 0; T.h = 0; T.w = 0; }
+  const [a, b, c, d] = mine;
+  Object.assign(s.tiles[a], { c: 'wheat', g: C.wheat.grow, w: 60 });      // ripe, seeds in the bag → picked and replanted
+  Object.assign(s.tiles[b], { c: 'carrot', g: C.carrot.grow, w: 60 });    // ripe, no seeds → picked, left empty
+  Object.assign(s.tiles[c], { c: 'tomato', g: C.tomato.grow, w: 60 });    // ripe and regrowing → picked, stays
+  Object.assign(s.tiles[d], { c: 'corn', g: 3, w: 0 });                   // thirsty → watered
+  farm.sync(); s.seeds.wheat = 1; s.seeds.carrot = 0; s.sel = 'shovel';   // even with the shovel selected
+  const inv0 = [s.inv.wheat || 0, s.inv.carrot || 0, s.inv.tomato || 0], water0 = s.water;
+  s.level = 8; s.coins = 6000; s.hand = false; s.time = 9 / 24; s.rain = null; G.rainF = 0; G.snowF = 0; game.setSeason('summer', true);
+  game.buyUpgrade('hand'); const hired = s.hand && s.coins === 1000 && G.hand.root.visible && !G.hand.it.off;
+  for (let k = 0; k < 30 * 18; k++) { s.time = 9 / 24; F.step(1 / 30); }   // long enough for one round, too short for anything to ripen again
+  const picked = (s.inv.wheat || 0) > inv0[0] && (s.inv.carrot || 0) > inv0[1] && (s.inv.tomato || 0) > inv0[2];
+  const after = [s.tiles[a].c === 'wheat' && s.tiles[a].g < C.wheat.grow && s.seeds.wheat === 0, s.tiles[b].c === 0, s.tiles[c].c === 'tomato' && s.tiles[c].h === 1, s.tiles[d].w > 0, s.water === water0, (s.stats.hand || 0) >= 3];
+  for (let k = 0; k < 30 * 60; k++) { s.time = 22 / 24; F.step(1 / 30); }
+  const home = !G.hand.root.visible && G.hand.it.off;
+  for (let k = 0; k < 30 * 3; k++) { s.time = 8 / 24; F.step(1 / 30); }
+  const back = G.hand.root.visible;
+  s.hand = false; G.hand.sync(); s.sel = 'wheat'; game.setSeason('spring', true);
+  return (hired && picked && after.every(Boolean) && home && back) || { hired, picked, after, home, back };
 });
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());

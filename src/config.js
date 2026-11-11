@@ -180,6 +180,7 @@ export const SPRINKLER = { cost: 180, level: 4 };
 export const BOOTS = { cost: 350, level: 3, bonus: 1.35 };
 export const STATUE = { cost: 10000, level: 7 };
 export const FRAMES = { cost: 4000, level: 6 };          // cold frames: winter no longer slows the crops
+export const HAND = { cost: 5000, level: 8, speed: 3.1, from: 7, to: 19 };   // the farmhand: harvests, waters, replants; works from–to (hours)
 export const LIGHTHOUSE = { cost: 15000, level: 9 };     // a late-game landmark on the rocks off the south-east shore
 
 // Total XP needed to *be* level n (index = level)
@@ -194,6 +195,7 @@ export const UNLOCKS = {
   5: ['seeds.eggplant', 'can.2', 'up.slots'],
   6: ['seeds.pumpkin', 'unlock.sheep', 'up.frames'],
   7: ['seeds.sunflower', 'unlock.statue'],
+  8: ['up.hand'],
   9: ['up.lighthouse'],
 };
 

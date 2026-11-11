@@ -22,7 +22,7 @@ export default {
   'animal.chicken.moved': 'A chicken moved into the chicken coop!', 'animal.cow.moved': 'A cow moved into the pasture!', 'animal.sheep.moved': 'A sheep moved into the pasture!',
   'animal.chicken.full': 'The coop is full of chickens', 'animal.cow.full': 'The pasture is full of cows', 'animal.sheep.full': 'The pasture is full of sheep',
   'can.0': 'Tin Watering Can', 'can.1': 'Copper Watering Can', 'can.2': 'Golden Watering Can',
-  'up.sprinkler': 'Sprinkler', 'up.boots': 'Swift Boots', 'up.statue': 'Golden Meadowlark', 'up.plot': 'Field plot', 'up.slots': 'Workshop tools', 'up.rod': 'Fishing rod', 'up.frames': 'Cold frames', 'up.lighthouse': 'Lighthouse',
+  'up.sprinkler': 'Sprinkler', 'up.boots': 'Swift Boots', 'up.statue': 'Golden Meadowlark', 'up.plot': 'Field plot', 'up.slots': 'Workshop tools', 'up.rod': 'Fishing rod', 'up.frames': 'Cold frames', 'up.lighthouse': 'Lighthouse', 'up.hand': 'Lino the farmhand',
   'unlock.chicken': 'Chickens', 'unlock.cow': 'Cows', 'unlock.sheep': 'Sheep', 'unlock.sprinkler': 'Sprinklers', 'unlock.statue': 'Golden Meadowlark statue',
   'who.mabel': 'Granny Mabel', 'who.otto': 'Chef Otto', 'who.finn': 'Captain Finn', 'who.clover': 'Miss Clover', 'who.bo': 'Baker Bo',
   'who.pete': 'Old Pete', 'who.juniper': 'Dr. Juniper', 'who.wren': 'Little Wren', 'who.plum': 'Mayor Plum', 'who.hazel': 'Farmer Hazel',
@@ -139,6 +139,7 @@ export default {
   'market.plotOwn': 'You own {n} of 6',
   'market.nextPlot': 'Next plot:',
   'market.statue1': 'A golden trophy for the', 'market.statue2': 'finest farm on the island',
+  'market.hand1': 'Picks, waters and replants', 'market.hand2': 'from 7 AM to 7 PM', 'market.hire': 'Hire',
   'market.fr1': 'Glass covers for the field:', 'market.fr2': 'winter no longer slows crops',
   'market.lh1': 'A beacon on the rocks off the', 'market.lh2': 'south-east shore, lit every night',
   'market.rod1': 'Catch fish from the dock', 'market.rod2': 'and at the pond',
@@ -168,6 +169,12 @@ export default {
   'toast.jobDone': '{name} is ready to collect ({shop})',
   'toast.collected': ({ n }) => `Collected ${n} ${n === 1 ? 'item' : 'items'}`,
   'toast.slots': 'Every workshop can now run {n} jobs at a time',
+
+  // ── the farmhand ───────────────────────────────────────────────────────────
+  'hand.name': 'Lino', 'hand.verb': 'Say hello',
+  'hand.work.harvest': 'Picking what is ripe', 'hand.work.water': 'Watering', 'hand.work.plant': 'Replanting',
+  'hand.work.idle': 'Looking for something to do', 'hand.work.home': 'Resting until 7 AM',
+  'hand.hello': ({ n }) => `“${n} crops picked for you so far!”`,
 
   // ── beachcombing ───────────────────────────────────────────────────────────
   'beach.bottle': 'Message in a bottle', 'beach.hint': 'Washed up by the sea', 'beach.take': 'Pick up', 'beach.open': 'Open the bottle',
@@ -208,6 +215,7 @@ export default {
   'fish.caught': '{name} · {cm} cm',
   'fish.new': 'New!', 'fish.record': 'Record!',
   'fish.stop': 'Stop fishing',
+  'toast.hand': 'Welcome, Lino! He picks what is ripe, waters what is thirsty and replants with the seeds in your bag',
   'toast.frames': 'Cold frames — your crops now grow at full speed in winter',
   'toast.lighthouse': 'The lighthouse stands! Look south-east tonight to see its beam',
   'toast.rod': 'A fishing rod! Try the end of the dock or the bank of the pond',

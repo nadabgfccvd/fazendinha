@@ -2,7 +2,8 @@
 // so the HUD and the market use the game's own 3D art as icons.
 
 import * as THREE from 'three';
-import { itemGeometry, ICON_IDS, FISH_MODEL_IDS, makeChicken, makeCow, makeSheep, makeDog } from './models.js';
+import { itemGeometry, ICON_IDS, FISH_MODEL_IDS, makeChicken, makeCow, makeSheep, makeDog, makeHumanoid } from './models.js';
+import { farmhandLook } from './farmhand.js';
 import { bakeObject } from './geo.js';
 import { decorGeometry } from './decor.js';
 import { DECOR_IDS } from './config.js';
@@ -37,6 +38,7 @@ export function renderIcons() {
     else shoot(id, itemGeometry(id), id === 'sunflower' ? 0.25 : -0.55, id === 'sunflower' ? 0.1 : 0.42);
   }
   for (const id of DECOR_IDS) shoot('decor_' + id, decorGeometry(id).solid, 0.6, 0.35);
+  shoot('hand', bakeObject(makeHumanoid(farmhandLook).root), 0.5, 0.2);
   shoot('chicken', bakeObject(makeChicken(0).root), 0.7, 0.3);
   shoot('cow', bakeObject(makeCow(0).root), 0.75, 0.3);
   shoot('sheep', bakeObject(makeSheep(0).root), 0.75, 0.3);
