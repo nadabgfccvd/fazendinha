@@ -34,12 +34,14 @@ export class Game {
   adopt(s) {
     const f = this.fresh();
     if (!s || typeof s !== 'object' || (s.v !== 1 && s.v !== 2) || !Array.isArray(s.tiles) || s.tiles.length !== NT || !s.seeds || !s.inv || !Array.isArray(s.plots)) return null;
+    const hadMark = !!s.mark;
     if (s.v === 1) { s.qdone = QUEST_IDS_V1.slice(0, s.quest | 0); delete s.quest; s.v = 2; }   // v1 stored an index into the old goal list
     for (const k in f) if (s[k] === undefined) s[k] = f[k];
     for (const id of WORKSHOP_IDS) if (!Array.isArray(s.shops[id])) s.shops[id] = [];
     for (const k in f.seeds) if (s.seeds[k] === undefined) s.seeds[k] = 0;
     for (const k in f.inv) if (s.inv[k] === undefined) s.inv[k] = 0;
     for (const o of s.orders) { if (OLD_WHO[o.who]) o.who = OLD_WHO[o.who]; else if (!CUSTOMERS.includes(o.who)) o.who = CUSTOMERS[0]; }
+    if (!hadMark) s.mark = { earned: s.stats.earned || 0, harvest: s.stats.harvest || 0, order: s.stats.order || 0 };   // "yesterday" starts now
     return s;
   }
   load() {
@@ -146,11 +148,17 @@ export class Game {
     const s = G.state; n = Math.min(n, s.inv[id] || 0); if (n <= 0) return;
     s.inv[id] -= n; this.addCoins(n * this.price(id)); G.audio.play('coin'); this.emit('sell', n, id);
   }
+  /** How many of each item the open orders ask for (as far as the backpack can cover it). */
+  reserved() { const s = G.state, r = {}; for (const o of s.orders) r[o.item] = Math.min(s.inv[o.item] || 0, (r[o.item] || 0) + o.qty); return r; }
+  /** What "Sell everything" would bring: the backpack minus what the open orders ask for. */
+  spareValue() { const s = G.state, keep = this.reserved(); let v = 0; for (const id of ITEM_IDS) v += Math.max(0, (s.inv[id] || 0) - (keep[id] || 0)) * this.price(id); return v; }
+  /** Sell the whole backpack, except what an open order is waiting for (those can still be sold one by one). */
   sellAll() {
-    const s = G.state; let total = 0, count = 0;
-    for (const id of ITEM_IDS) { const n = s.inv[id] || 0; if (n) { total += n * this.price(id); count += n; s.inv[id] = 0; } }
-    if (!count) return;
-    this.addCoins(total); G.audio.play('coin'); G.ui.toast(t('toast.sold', { n: count, coins: fmtNum(total) }), 'good'); this.emit('sell', count);
+    const s = G.state, keep = this.reserved(); let total = 0, count = 0, kept = 0;
+    for (const id of ITEM_IDS) { const k = keep[id] || 0, n = (s.inv[id] || 0) - k; kept += k; if (n > 0) { total += n * this.price(id); count += n; s.inv[id] = k; } }
+    if (!count) { if (kept) G.ui.toast(t('toast.keptOnly', { n: kept }), 'info', 3.5); return; }
+    this.addCoins(total); G.audio.play('coin'); this.emit('sell', count);
+    G.ui.toast(t('toast.sold', { n: count, coins: fmtNum(total) }) + (kept ? ' · ' + t('toast.kept', { n: kept }) : ''), 'good', kept ? 4.5 : 3);
   }
   buySeed(id, n) {
     const s = G.state, info = CROPS[id];

@@ -331,7 +331,7 @@ export class UI {
         const info = itemInfo(id), n = s.inv[id];
         return `<div class="row">${this.img(id)}<div class="r-name"><b>${itemName(id)}</b><small>${coin(game.price(id))} ${t('market.each')}${game.price(id) > info.sell ? ` <em class="up">${t('fest.tag')}</em>` : ''}</small></div><div class="r-cnt">×${n}</div><button class="btn sm" data-act="sell" data-id="${id}" data-n="1">${t('market.sell1')}</button><button class="btn sm gold" data-act="sell" data-id="${id}" data-n="${n}">${t('market.sellAll')} ${coin(n * game.price(id))}</button></div>`;
       }).join('');
-      body = rows ? `<div class="sell-top"><div>${t('market.worth')} <b>${coin(G.game.sellValue())}</b></div><button class="btn gold" data-act="sellall">${t('market.sellEverything')}</button></div><div class="rows">${rows}</div>`
+      body = rows ? `<div class="sell-top"><div>${t(game.spareValue() < game.sellValue() ? 'market.worthSpare' : 'market.worth')} <b>${coin(game.spareValue())}</b></div><button class="btn gold" data-act="sellall">${t('market.sellEverything')}</button></div><div class="rows">${rows}</div>`
         : `<div class="nothing">${this.img('wheat')}<p>${t('market.empty')}</p></div>`;
     } else if (tab === 'seeds') {
       body = `<div class="grid">${CROP_IDS.map((id) => {

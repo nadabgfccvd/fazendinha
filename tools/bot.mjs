@@ -89,8 +89,12 @@ await page.evaluate((human) => {
   function plan(id) {
     if (!game.shopOpen(id)) return [];
     const st = s(), order = { mill: ['oil', 'flour'], kitchen: ['pie', 'cake', 'bread', 'jam', 'popcorn', 'ketchup', 'juice'], barn: ['cloth', 'cheese', 'mayo'] }[id];
-    const have = { ...st.inv }, out = [];
+    const have = { ...st.inv }, out = [], q = questId();
     let free = game.shopSlots() - st.shops[id].length, flour = inv('flour') + st.shops.mill.filter((j) => j.r === 'flour').length;
+    // the current goal's recipe comes before everything, even before what the orders are waiting for
+    const goal = C.RECIPES[q] && C.RECIPES[q].at === id ? C.RECIPES[q] : null;
+    if (goal && free > 0 && Object.keys(goal.in).every((k) => (have[k] || 0) >= goal.in[k])) { for (const k in goal.in) have[k] -= goal.in[k]; out.push(q); free--; }
+    for (const o of st.orders) if (wanted(o)) have[o.item] = Math.max(0, (have[o.item] || 0) - o.qty);   // what an order is waiting for is not an ingredient
     for (const r of order) {
       const rec = C.RECIPES[r];
       while (free > 0 && Object.keys(rec.in).every((k) => (have[k] || 0) >= rec.in[k])) {
@@ -232,5 +236,6 @@ console.log(`\nlevels: ${info.levels.map(([l, m]) => `${l}@${m}m`).join('  ')}`)
 console.log(`made: ${Object.keys(info.stats).filter((k) => k.startsWith('make:')).map((k) => `${k.slice(5)}×${info.stats[k]}`).join(' ') || '—'}`);
 console.log(`\n${last.done ? 'FINISHED' : 'NOT FINISHED'}: ${last.goals}/${info.total} goals in ${last.played} min of play (${last.day} days, level ${last.level}), ${last.stuck} stuck, ${errors.length} page errors, ${((Date.now() - t0) / 1000).toFixed(0)} s real time`);
 for (const e of [...new Set(errors)].slice(0, 5)) console.log('  page error: ' + e);
+if (!last.done) console.log('where it stopped: ' + JSON.stringify(await page.evaluate(() => { const s = window.__farm.G.state, pick = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v)); return { goal: window.__farm.G.game.quest().id, inv: pick(s.inv), seeds: pick(s.seeds), shops: s.shops, orders: s.orders.map((o) => `${o.qty} ${o.item}`), coins: s.coins, season: window.__farm.G.season, planted: pick(s.tiles.reduce((a, T) => { if (T.c) a[T.c] = (a[T.c] || 0) + 1; return a; }, {})) }; })));
 await browser.close();
 process.exit(last.done && !errors.length ? 0 : 1);

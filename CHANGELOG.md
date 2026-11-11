@@ -24,6 +24,7 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
   arrow (and a pointer at the screen edge) shows where the current goal wants you to go.
 - **Achievements and the almanac.** 18 achievements with rewards; an almanac of everything grown,
   made and caught, with hints on where and when each fish bites.
+- **"Sell everything"** keeps what your open orders are waiting for (and says so).
 - **Orders** can be swapped for another one, and may ask for goods and fish. The **neighbours** behind
   them now exist: ten characters who walk up from the dock, wait by the market with a bubble showing
   what they would like, wave when you pass, and walk home happy after a delivery.
@@ -61,8 +62,9 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
 - Tools to take scripted screenshots and to regenerate the README gallery.
 
 ### Balance, as measured by the bot
-- All 28 goals: about 30–50 minutes of play at machine speed, about 70 minutes with human-like
-  pauses (two in-game years).
+- All 28 goals: 27–33 minutes of play at machine speed (three runs in a row), and roughly an hour
+  with human-like pauses — about a year and a half of in-game days. The human-paced bot is the less
+  reliable of the two: on some runs it talks itself into a corner over an order and does not finish.
 
 ## 1.0 — "First shot"
 The original one-prompt version: 8 crops, 6 plots, three kinds of animals, the market with orders

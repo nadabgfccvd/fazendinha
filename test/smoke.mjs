@@ -202,6 +202,19 @@ await check('the forecast comes true, and Biscuit finds one thing a day', () => 
   out.push(got, s.coins === c2 && Object.values(s.seeds).reduce((a, b) => a + b, 0) === s2);
   return out.every(Boolean) || out;
 });
+await check('"Sell everything" keeps what the open orders are waiting for', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game;
+  for (const id of F.config.ITEM_IDS) s.inv[id] = 0;
+  s.orders[0] = { who: 'mabel', item: 'wheat', qty: 5, coins: 90, xp: 6 }; s.orders[1] = { who: 'otto', item: 'egg', qty: 3, coins: 100, xp: 6 }; s.orders[2] = { who: 'finn', item: 'milk', qty: 2, coins: 200, xp: 9 };
+  s.inv.wheat = 8; s.inv.egg = 2; s.inv.carrot = 4; s.day = 1;
+  const spare = game.spareValue(), all = game.sellValue(), coins = s.coins;
+  game.sellAll();
+  const first = s.inv.wheat === 5 && s.inv.egg === 2 && s.inv.carrot === 0 && s.coins - coins === 3 * 10 + 4 * 22 && spare === 118 && all === 8 * 10 + 2 * 18 + 4 * 22;
+  const c2 = s.coins; game.sellAll(); const second = s.coins === c2 && s.inv.wheat === 5;   // nothing spare: nothing sold
+  game.sell('wheat', 5); const byHand = s.inv.wheat === 0;                                     // item by item still works
+  G.visitors.sync();
+  return (first && second && byHand) || { first, second, byHand, inv: [s.inv.wheat, s.inv.egg, s.inv.carrot], got: s.coins - coins, spare, all };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;
