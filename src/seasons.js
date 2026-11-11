@@ -1,7 +1,7 @@
 // The calendar: which season a day falls in, how fast crops grow in it, and how it looks.
 // Pure functions and data — no rendering code — so they can be unit-tested.
 
-import { SEASON_DAYS, SEASON_GROWTH, CROPS, CROP_IDS, WEATHER } from './config.js';
+import { SEASON_DAYS, SEASON_GROWTH, CROPS, CROP_IDS, WEATHER, FESTIVALS, FESTIVAL_DAY, FISH, GOODS } from './config.js';
 
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 export const YEAR_DAYS = SEASON_DAYS * SEASONS.length;
@@ -22,6 +22,19 @@ export function growthRate(cropId, season) {
 }
 /** Crops that grow faster in the given season. */
 export const cropsInSeason = (season) => CROP_IDS.filter((id) => CROPS[id].best === season);
+
+/** The fair held on this day, or null: { id, kind, mult }. */
+export const festivalOf = (day) => (dayOfSeason(day) === FESTIVAL_DAY ? FESTIVALS[seasonOf(day)] : null);
+/** Price multiplier for selling an item on a day (fairs raise the price of what they celebrate). */
+export function sellBonus(itemId, day) {
+  const f = festivalOf(day); if (!f) return 1;
+  if (f.kind === 'fish' && FISH[itemId]) return f.mult;
+  if (f.kind === 'crops' && CROPS[itemId]) return f.mult;
+  if (f.kind === 'goods' && GOODS[itemId]) return f.mult;
+  return 1;
+}
+/** Price multiplier for buying seeds on a day. */
+export const seedBonus = (day) => { const f = festivalOf(day); return f && f.kind === 'seeds' ? f.mult : 1; };
 
 /** Roll the weather for a day: null, or 'rain' | 'storm' | 'snow'. `r` is a random number in [0, 1). */
 export function rollWeather(season, r) {

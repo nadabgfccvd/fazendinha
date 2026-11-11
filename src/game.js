@@ -5,7 +5,7 @@ import { G, clamp, damp, rand, pick } from './utils.js';
 import { t, fmtNum, fmtClock, itemName } from './i18n.js';
 import { NT } from './farm.js';
 import { QUESTS, QUEST_IDS_V1, currentQuest } from './quests.js';
-import { seasonOf, rollWeather } from './seasons.js';
+import { seasonOf, rollWeather, festivalOf, sellBonus, seedBonus } from './seasons.js';
 import { newlyEarned } from './achievements.js';
 
 // customer names used by saves from before the game was translated
@@ -136,21 +136,25 @@ export class Game {
 
   // ── market ─────────────────────────────────────────────────────────────────
   openMarket(tab) { G.world.keeperWave = 1.6; G.ui.openMarket(tab); }
-  sellValue() { const s = G.state; let v = 0; for (const id of ITEM_IDS) v += (s.inv[id] || 0) * itemInfo(id).sell; return v; }
+  /** What one of these sells for today, and what a seed costs today (fairs change both). */
+  price(id) { return Math.round(itemInfo(id).sell * sellBonus(id, G.state.day)); }
+  seedCost(id) { return Math.max(1, Math.round(CROPS[id].seed * seedBonus(G.state.day))); }
+  festival() { return festivalOf(G.state.day); }
+  sellValue() { const s = G.state; let v = 0; for (const id of ITEM_IDS) v += (s.inv[id] || 0) * this.price(id); return v; }
   sell(id, n) {
     const s = G.state; n = Math.min(n, s.inv[id] || 0); if (n <= 0) return;
-    s.inv[id] -= n; this.addCoins(n * itemInfo(id).sell); G.audio.play('coin'); this.emit('sell', n, id);
+    s.inv[id] -= n; this.addCoins(n * this.price(id)); G.audio.play('coin'); this.emit('sell', n, id);
   }
   sellAll() {
     const s = G.state; let total = 0, count = 0;
-    for (const id of ITEM_IDS) { const n = s.inv[id] || 0; if (n) { total += n * itemInfo(id).sell; count += n; s.inv[id] = 0; } }
+    for (const id of ITEM_IDS) { const n = s.inv[id] || 0; if (n) { total += n * this.price(id); count += n; s.inv[id] = 0; } }
     if (!count) return;
     this.addCoins(total); G.audio.play('coin'); G.ui.toast(t('toast.sold', { n: count, coins: fmtNum(total) }), 'good'); this.emit('sell', count);
   }
   buySeed(id, n) {
     const s = G.state, info = CROPS[id];
     if (s.level < info.level) return;
-    if (!this.spend(info.seed * n)) return;
+    if (!this.spend(this.seedCost(id) * n)) return;
     s.seeds[id] += n; if (CROPS[s.sel] && s.seeds[s.sel] <= 0) s.sel = id;
     G.audio.play('buy'); this.emit('buyseed', n, id);
   }
@@ -326,7 +330,8 @@ export class Game {
     if (season !== G.season) {   // a new season: the island changes its clothes
       this.setSeason(season, this.sleeping);
       G.ui.banner(t('season.arrived.' + season), t('season.sub.' + season)); G.audio.play('quest', 0.2);
-    } else G.ui.banner(t('hud.day', { n: s.day }), t(kind ? `banner.${kind}Day` : 'banner.sunDay'));
+    } else if (festivalOf(s.day)) { G.ui.banner(t('fest.' + festivalOf(s.day).id), t(`fest.${festivalOf(s.day).id}.d`)); G.audio.play('quest', 0.2); }
+    else G.ui.banner(t('hud.day', { n: s.day }), t(kind ? `banner.${kind}Day` : 'banner.sunDay'));
     G.ui.dirty = true; this.save();
   }
   win() {
@@ -357,6 +362,8 @@ export class Game {
     G.snowF = damp(G.snowF || 0, wet && kind === 'snow' ? 1 : 0, 0.9, dt);
     if (wet && kind === 'storm') { this.boltT -= dt; if (this.boltT <= 0) { this.boltT = rand(3.5, 9); G.sky.flash = 1; this.thunderT = rand(0.25, 1.1); } }
     if (this.thunderT > 0) { this.thunderT -= dt; if (this.thunderT <= 0) G.audio.play('thunder'); }
+    // every fair ends with fireworks at nine
+    if (h0 < 21 && h >= 21 && festivalOf(s.day)) { this.fireT = Math.max(this.fireT, 14); G.ui.toast(t('fest.fireworks'), 'good', 4); }
     if (this.fireT > 0) {
       const before = Math.floor(this.fireT / 0.45); this.fireT -= dt;
       if (Math.floor(this.fireT / 0.45) !== before) {

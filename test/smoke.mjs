@@ -180,6 +180,17 @@ await check('customers: one per order at the market; a delivery sends one home a
   const walkable = G.nav.free(2.3, -7.2);   // people never leave holes in the path grid
   return (start && leaving && end && atSpot && walkable) || { start, leaving, end, atSpot, walkable, n: vis.list.length, states: vis.list.map((v) => v.state), who };
 });
+await check('fairs change prices for one day and are announced in the market', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game, day = s.day;
+  s.day = 8; const autumn = [game.price('pumpkin'), game.price('bread'), game.seedCost('wheat')];   // Harvest Fair
+  s.inv.pumpkin = 2; const before = s.coins; game.sell('pumpkin', 2); const paid = s.coins - before;
+  G.ui.openMarket('sell'); const shown = !!document.querySelector('#modal .fair'); G.ui.closeModal();
+  s.day = 2; const spring = [game.price('pumpkin'), game.seedCost('wheat'), game.seedCost('pumpkin')];    // Seedling Fair
+  s.day = 9; const plain = [game.price('pumpkin'), game.seedCost('wheat')];
+  G.ui.openMarket('sell'); const hidden = !document.querySelector('#modal .fair'); G.ui.closeModal();
+  s.day = day;
+  return (autumn[0] === 293 && autumn[1] === 92 && autumn[2] === 4 && paid === 586 && shown && spring[0] === 225 && spring[1] === 2 && spring[2] === 30 && plain[0] === 225 && plain[1] === 4 && hidden) || { autumn, paid, shown, spring, plain, hidden };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

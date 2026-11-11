@@ -48,6 +48,7 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
 **A living island**
 - Four seasons that repaint the whole island — blossom in spring, gold and red leaves in autumn,
   snow and a frozen pond in winter — and give every crop a favourite time of year
+- A fair on the second day of every season, with special prices and fireworks at night
 - Day and night, rain and rainbows, summer thunderstorms, snowfall, fireflies, butterflies, gulls,
   falling leaves, wind in the grass
 

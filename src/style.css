@@ -42,6 +42,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
 #clock { gap: .5em; padding: .32em 1em .32em .55em; }
 .sea { display: inline-flex; align-items: center; gap: .3em; margin-left: .15em; padding: .1em .6em .1em .35em; border-radius: 1em; font-size: .84em; font-weight: 600; background: #e2f4d2; color: #3f8f2c; }
 .sea svg { width: 1.15em; height: 1.15em; display: block; } .sea i { font-style: normal; }
+.sea.fest { background: #fff0c2 !important; color: #b47400 !important; animation: pulse 1.2s infinite alternate; }
 .sea.summer { background: #fff0c2; color: #b47400; } .sea.autumn { background: #fde0c8; color: #b5561a; } .sea.winter { background: #dcecfb; color: #2c6ba8; }
 #wx { width: 1.6em; height: 1.6em; display: block; } #wx svg { width: 100%; height: 100%; display: block; }
 #day { font-size: 1.05em; } #time { color: var(--ink2); font-weight: 500; min-width: 4.6em; }
@@ -152,6 +153,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
 .obar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#9ee05f, #62b83a); border-radius: 1em; } .obar span { position: relative; font-size: .78em; font-weight: 600; line-height: 1.6em; }
 .card.order p { margin-bottom: .5em; }
 .lead { margin: 0 0 .8em; color: var(--ink2); }
+.fair { display: flex; align-items: center; gap: .45em; margin: 0 0 .7em; padding: .4em .8em; border-radius: 1em; background: #fff0c2; color: #8a5a14; font-size: .92em; } .fair svg { width: 1.3em; height: 1.3em; flex: none; } .fair b { font-weight: 600; }
+em.up { font-style: normal; background: #fff0c2; color: #b47400; border-radius: 1em; padding: 0 .5em; font-weight: 600; font-size: .92em; }
 #guide { position: absolute; left: 0; top: 0; width: 2.9em; height: 2.9em; padding: .42em; border-radius: 50%; background: var(--cream); border: .16em solid #fff; box-shadow: 0 .2em 0 rgba(91, 58, 30, .22), 0 .4em 1em rgba(40, 60, 20, .2); pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 3; }
 #guide.show { opacity: var(--p, 1); } #guide svg { width: 100%; height: 100%; display: block; } .nohud ~ #guide, .titlemode ~ #guide { display: none; }
 #photo { position: absolute; left: 50%; bottom: 1em; transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: .45em; padding: .7em .9em .5em; width: max-content; max-width: 96vw; background: rgba(255, 248, 230, .94); border: .16em solid #fff; border-radius: 1.3em; box-shadow: 0 .25em 0 rgba(91, 58, 30, .22), 0 .6em 1.6em rgba(20, 40, 20, .25); pointer-events: auto; }

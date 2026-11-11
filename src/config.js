@@ -40,6 +40,14 @@ export const REACH = 1.9;        // how far the farmer can reach
 // ── Seasons ──────────────────────────────────────────────────────────────────
 export const SEASON_DAYS = 3;                              // days per season (a year is four seasons)
 export const SEASON_GROWTH = { best: 1.3, winter: 0.65 };  // growth speed in a crop's best season / in winter (unless hardy)
+// A fair on the second day of every season. kind: what it touches · mult: price multiplier for the day
+export const FESTIVALS = {
+  spring: { id: 'seedfair', kind: 'seeds', mult: 0.5 },    // seeds at half price
+  summer: { id: 'derby',    kind: 'fish',  mult: 2 },      // fish sell for double
+  autumn: { id: 'harvest',  kind: 'crops', mult: 1.3 },    // crops sell for 30 % more
+  winter: { id: 'lantern',  kind: 'goods', mult: 1.3 },    // workshop goods sell for 30 % more
+};
+export const FESTIVAL_DAY = 2;
 // chance of weather on a new day, by season: [rain, storm, snow]
 export const WEATHER = { spring: [0.34, 0, 0], summer: [0.12, 0.16, 0], autumn: [0.36, 0.04, 0], winter: [0, 0, 0.5] };
 

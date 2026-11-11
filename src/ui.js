@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, GOODS, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX } from './config.js';
+import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -36,6 +36,7 @@ const SEASON_ICON = {
 };
 ICON.book = svg('<path d="M4.5 5.200c2.600-1 5-1 7.500.300 2.500-1.300 4.900-1.300 7.500-.300v13.300c-2.600-1-5-1-7.500.300-2.500-1.300-4.900-1.300-7.500-.300z" fill="none"/><path d="M12 5.500v13.300"/>');
 ICON.trophy = '<svg viewBox="0 0 24 24"><path d="M7 3.500h10v5.200a5 5 0 01-10 0z" fill="currentColor"/><path d="M7 5H4.200c0 3 1.200 4.600 3.300 5M17 5h2.800c0 3-1.200 4.600-3.300 5" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M12 13.500v3.300M8.200 20.500h7.600M9.500 17h5v3.500h-5z" fill="currentColor" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/></svg>';
+ICON.star = '<svg viewBox="0 0 24 24"><path d="M12 2.800l2.700 5.700 6.200.800-4.500 4.300 1.100 6.200L12 16.800 6.500 19.800l1.100-6.200L3.100 9.300l6.200-.800z" fill="#ffc93c" stroke="#c98a0c" stroke-width="1.300" stroke-linejoin="round"/></svg>';
 ICON.fish = '<svg viewBox="0 0 32 20"><path d="M2 10c5-7 14-9 21-3l6-5v16l-6-5c-7 6-16 4-21-3z" fill="#ff9a3c" stroke="#b5561a" stroke-width="1.6" stroke-linejoin="round" transform="matrix(-1 0 0 1 32 0)"/><circle cx="24.500" cy="8" r="1.7" fill="#3b2412"/></svg>';
 const coin = (n) => `<span class="c"><i class="coin"></i>${fmtNum(n)}</span>`;
 const SLOTS = [...CROP_IDS, 'sprinkler', 'shovel'];
@@ -171,7 +172,7 @@ export class UI {
     const h = G.game.hour(), wx = (G.snowF || 0) > 0.4 ? 'snow' : (G.rainF || 0) > 0.4 ? (s.rain && s.rain.kind === 'storm' ? 'storm' : 'rain') : h >= 5.5 && h < 20 ? 'sun' : 'moon';
     if (wx !== this.lastWx) { this.lastWx = wx; el.wx.innerHTML = ICON[wx]; }
     const sea = G.season + s.day;
-    if (sea !== this.lastSeason) { this.lastSeason = sea; el.season.className = 'sea ' + G.season; el.season.innerHTML = `${SEASON_ICON[G.season]}<i>${t('season.' + G.season)}</i>`; el.season.title = t('season.chip', { season: t('season.' + G.season), day: dayOfSeason(s.day), days: SEASON_DAYS, year: yearOf(s.day) }); }
+    if (sea !== this.lastSeason) { const fest = G.game.festival(); this.lastSeason = sea; el.season.className = 'sea ' + G.season + (fest ? ' fest' : ''); el.season.innerHTML = `${fest ? ICON.star : SEASON_ICON[G.season]}<i>${fest ? t('fest.' + fest.id) : t('season.' + G.season)}</i>`; el.season.title = t('season.chip', { season: t('season.' + G.season), day: dayOfSeason(s.day), days: SEASON_DAYS, year: yearOf(s.day) }); }
     const c = G.farm.counts(), parts = [];
     if (c.ripe) parts.push(`<span class="st ripe">${t('hud.ripe', { n: c.ripe })}</span>`);
     if (c.thirsty) parts.push(`<span class="st dry">${t('hud.thirsty', { n: c.thirsty })}</span>`);
@@ -318,7 +319,7 @@ export class UI {
     G.mode = 'market'; G.audio.play('whoosh'); G.controls.reset(); this.renderMarket();
   }
   renderMarket() {
-    const s = G.state, tab = this.tab, lv = s.level;
+    const s = G.state, tab = this.tab, lv = s.level, game = G.game, fest = game.festival();
     const nItems = ITEM_IDS.reduce((a, id) => a + (s.inv[id] || 0), 0), nOrders = s.orders.filter((o) => (s.inv[o.item] || 0) >= o.qty).length;
     const tabs = [['sell', nItems], ['seeds', 0], ['animals', 0], ['upgrades', 0], ['orders', nOrders]]
       .map(([id, badge]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}">${t('market.tab.' + id)}${badge ? `<i>${badge}</i>` : ''}</button>`).join('');
@@ -328,15 +329,15 @@ export class UI {
     if (tab === 'sell') {
       const rows = ITEM_IDS.filter((id) => s.inv[id] > 0).map((id) => {
         const info = itemInfo(id), n = s.inv[id];
-        return `<div class="row">${this.img(id)}<div class="r-name"><b>${itemName(id)}</b><small>${coin(info.sell)} ${t('market.each')}</small></div><div class="r-cnt">×${n}</div><button class="btn sm" data-act="sell" data-id="${id}" data-n="1">${t('market.sell1')}</button><button class="btn sm gold" data-act="sell" data-id="${id}" data-n="${n}">${t('market.sellAll')} ${coin(n * info.sell)}</button></div>`;
+        return `<div class="row">${this.img(id)}<div class="r-name"><b>${itemName(id)}</b><small>${coin(game.price(id))} ${t('market.each')}${game.price(id) > info.sell ? ` <em class="up">${t('fest.tag')}</em>` : ''}</small></div><div class="r-cnt">×${n}</div><button class="btn sm" data-act="sell" data-id="${id}" data-n="1">${t('market.sell1')}</button><button class="btn sm gold" data-act="sell" data-id="${id}" data-n="${n}">${t('market.sellAll')} ${coin(n * game.price(id))}</button></div>`;
       }).join('');
       body = rows ? `<div class="sell-top"><div>${t('market.worth')} <b>${coin(G.game.sellValue())}</b></div><button class="btn gold" data-act="sellall">${t('market.sellEverything')}</button></div><div class="rows">${rows}</div>`
         : `<div class="nothing">${this.img('wheat')}<p>${t('market.empty')}</p></div>`;
     } else if (tab === 'seeds') {
       body = `<div class="grid">${CROP_IDS.map((id) => {
         const c = CROPS[id], locked = lv < c.level;
-        return `<div class="card ${locked ? 'locked' : ''}">${this.img(id)}<h3>${itemName(id)}</h3><p>${t('market.growsIn', { t: fmtSecs(c.grow / growthRate(id, G.season)) })}${c.regrow ? ` · <em>${t('market.regrows')}</em>` : ''}</p><p>${t('market.sellsFor')} ${coin(c.sell)}</p>${seasonTag(id)}<div class="own">${t('market.youHave', { n: s.seeds[id] })}</div>${locked ? lockTag(c.level)
-          : `<div class="buy"><button class="btn sm" data-act="seed" data-id="${id}" data-n="1" ${s.coins < c.seed ? 'disabled' : ''}>1 · ${coin(c.seed)}</button><button class="btn sm" data-act="seed" data-id="${id}" data-n="8" ${s.coins < c.seed * 8 ? 'disabled' : ''}>8 · ${coin(c.seed * 8)}</button></div>`}</div>`;
+        return `<div class="card ${locked ? 'locked' : ''}">${this.img(id)}<h3>${itemName(id)}</h3><p>${t('market.growsIn', { t: fmtSecs(c.grow / growthRate(id, G.season)) })}${c.regrow ? ` · <em>${t('market.regrows')}</em>` : ''}</p><p>${t('market.sellsFor')} ${coin(game.price(id))}</p>${seasonTag(id)}<div class="own">${t('market.youHave', { n: s.seeds[id] })}</div>${locked ? lockTag(c.level)
+          : `<div class="buy"><button class="btn sm" data-act="seed" data-id="${id}" data-n="1" ${s.coins < game.seedCost(id) ? 'disabled' : ''}>1 · ${coin(game.seedCost(id))}</button><button class="btn sm" data-act="seed" data-id="${id}" data-n="8" ${s.coins < game.seedCost(id) * 8 ? 'disabled' : ''}>8 · ${coin(game.seedCost(id) * 8)}</button></div>`}</div>`;
       }).join('')}</div>`;
     } else if (tab === 'animals') {
       body = `<div class="grid wide">${Object.keys(ANIMALS).map((type) => {
@@ -366,7 +367,8 @@ export class UI {
         return `<div class="card order ${ok ? 'ready' : ''}"><div class="who">${esc(t('market.wants', { who: t('who.' + o.who) }))}</div>${this.img(o.item, 'big')}<h3>${o.qty} × ${itemName(o.item)}</h3><div class="obar"><i style="width:${(have / o.qty) * 100}%"></i><span>${have} / ${o.qty}</span></div><p>${t('market.pays')} ${coin(o.coins)} &nbsp;+${o.xp} xp</p><div class="buy"><button class="btn ${ok ? 'gold' : ''}" data-act="order" data-id="${i}" ${ok ? '' : 'disabled'}>${t('market.deliver')}</button><button class="btn sm alt" data-act="swap" data-id="${i}" ${wait > 0 ? 'disabled' : ''} title="${esc(t('market.swapTip'))}">${wait > 0 ? fmtSecs(wait) : t('market.swap')}</button></div></div>`;
       }).join('')}</div>`;
     }
-    this.sheet('market', `${t('market.title')} <span class="purse">${coin(s.coins)}</span>`, `<div class="tabs">${tabs}</div><div class="tab-body">${body}</div>`, 'market');
+    const fair = fest ? `<div class="fair">${ICON.star}<b>${t('fest.' + fest.id)}</b> ${t(`fest.${fest.id}.d`)}</div>` : '';
+    this.sheet('market', `${t('market.title')} <span class="purse">${coin(s.coins)}</span>`, `<div class="tabs">${tabs}</div>${fair}<div class="tab-body">${body}</div>`, 'market');
   }
   langButtons() { return `<div class="seg">${LANG_IDS.map((id) => `<button class="${lang() === id ? 'on' : ''}" data-act="lang" data-id="${id}">${LANGS[id].name}</button>`).join('')}</div>`; }
   // ── the farm's name and the farmer's look ──────────────────────────────────
@@ -441,7 +443,7 @@ export class UI {
     const cards = Object.keys(RECIPES).filter((r) => RECIPES[r].at === id).map((r) => {
       const rec = RECIPES[r], block = game.makeBlock(r);
       const ings = Object.keys(rec.in).map((k) => `<span class="ing ${(s.inv[k] || 0) >= rec.in[k] ? '' : 'lack'}" title="${esc(itemName(k))}">${this.img(k)}<b>${s.inv[k] || 0}/${rec.in[k]}</b></span>`).join('<i class="plus">+</i>');
-      return `<div class="card recipe">${this.img(r, 'big')}<h3>${itemName(r)}</h3><div class="ings">${ings}</div><p>${t('shop.takes', { t: fmtSecs(rec.time) })} · ${t('market.sellsFor')} ${coin(GOODS[r].sell)}</p><div class="buy"><button class="btn" data-act="make" data-id="${r}" ${block ? 'disabled' : ''}>${block === 'busy' ? t('shop.busy') : t('shop.make')}</button></div></div>`;
+      return `<div class="card recipe">${this.img(r, 'big')}<h3>${itemName(r)}</h3><div class="ings">${ings}</div><p>${t('shop.takes', { t: fmtSecs(rec.time) })} · ${t('market.sellsFor')} ${coin(game.price(r))}</p><div class="buy"><button class="btn" data-act="make" data-id="${r}" ${block ? 'disabled' : ''}>${block === 'busy' ? t('shop.busy') : t('shop.make')}</button></div></div>`;
     }).join('');
     const bed = id !== 'kitchen' ? '' : game.canSleep()
       ? `<div class="bed late"><span>${ICON.moon} ${t('shop.sleepNow')}</span><button class="btn gold" data-act="sleep">${t('shop.sleep')}</button></div>`

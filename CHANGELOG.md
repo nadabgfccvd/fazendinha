@@ -9,6 +9,9 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
 - **Seasons.** Four seasons of three days each. Spring blossom, deep summer green, gold and red
   autumn leaves that fall from the trees, snow on every roof and branch in winter and a frozen pond.
   Every crop has a best season (+30 % growth); most slow down in winter, wheat and carrots do not.
+- **Fairs.** The second day of each season is a fair with its own prices — half-price seeds at the
+  Seedling Fair, double money for fish at the Fishing Derby, better prices for crops at the Harvest
+  Fair and for workshop goods on Lantern Night — and fireworks at nine in the evening.
 - **Weather.** Summer thunderstorms with lightning and thunder, snowfall in winter, next to the rain
   and rainbows that were already there.
 - **Workshops.** The windmill, the farmhouse kitchen and the barn turn produce into 12 goods (flour,

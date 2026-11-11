@@ -68,6 +68,7 @@ await page.evaluate((human) => {
     const have = C.CROP_IDS.reduce((a, id) => a + st.seeds[id], 0);
     let need = Math.max(0, free - have);
     const score = (id) => { const c = C.CROPS[id]; return ((c.regrow ? c.sell * 3 : c.sell) - c.seed) / ((c.regrow ? c.grow + 2 * c.regrow : c.grow) / rate(id)); };
+    const cost = (id) => game.seedCost(id);
     // (the bot never digs crops up, so it sticks to crops that leave the tile free after the harvest)
     const open = C.CROP_IDS.filter((id) => C.CROPS[id].level <= lv && !C.CROPS[id].regrow).sort((a, b) => score(b) - score(a));
     // the current goal's crop is bought no matter what is already in the bag
@@ -79,7 +80,7 @@ await page.evaluate((human) => {
     }
     if (lv >= 2 && st.seeds.wheat < 4 && inv('wheat') < 4) game.buySeed('wheat', Math.min(4, Math.floor(st.coins / C.CROPS.wheat.seed)));
     const reserve = saving ? 0 : 0;
-    for (const id of open) { const n = Math.min(need, Math.floor((st.coins - reserve) / C.CROPS[id].seed)); if (n > 0) { game.buySeed(id, n); need -= n; } if (need <= 0) break; }
+    for (const id of open) { const n = Math.min(need, Math.floor((st.coins - reserve) / cost(id))); if (n > 0) { game.buySeed(id, n); need -= n; } if (need <= 0) break; }
     if (q === 'buyseed') { const n = Math.min(8, Math.floor(st.coins / C.CROPS.wheat.seed)); if (n > 0) game.buySeed('wheat', n); }
   }
   /** The recipes the bot would start right now in a workshop (most valuable first, as many as there are free slots). */
