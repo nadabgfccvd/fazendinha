@@ -191,6 +191,7 @@ export default {
   'set.q.auto': 'Auto', 'set.q.high': 'High', 'set.q.medium': 'Medium', 'set.q.low': 'Low',
   'set.graphicsHint': 'Auto lowers the quality by itself when the game runs slowly.',
   'set.shake': 'Camera shake',
+  'set.hints': 'Goal pointer',
   'set.on': 'On', 'set.off': 'Off',
   'set.saveData': 'Save data',
   'set.export': 'Export / import save…',
@@ -205,6 +206,8 @@ export default {
   'sig.by': 'built with care by',
 
   'help.title': 'How to play',
+  'help.welcome': 'Welcome to the farm!',
+  'help.more': 'The goals in the top-left corner lead the way, and a golden arrow shows where to go. The <b>?</b> button has the full guide.',
   'help.farm.h': 'Farm', 'help.farm': () => '<b>Click a field tile</b> and your farmer does the right thing: till, plant, water or harvest. <b>Drag across tiles</b> to queue up a whole row.',
   'help.move.h': 'Move', 'help.move': ({ k }) => `${k('W')}${k('A')}${k('S')}${k('D')} or click anywhere. Hold ${k('Space')} while walking to farm without the mouse.`,
   'help.tools.h': 'Seeds &amp; tools', 'help.tools': ({ k }) => `Pick a seed in the hotbar or press ${k('1')}–${k('8')}. ${k('9')} places sprinklers, ${k('0')} is the shovel.`,

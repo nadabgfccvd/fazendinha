@@ -411,6 +411,7 @@ export class UI {
         <div class="opt"><span>${t('set.graphics')}</span>${seg('quality', prefs.quality, ['auto', 'high', 'medium', 'low'].map((q) => [q, t('set.q.' + q)]))}</div>
         <p class="hint">${t('set.graphicsHint')}</p>
         <div class="opt"><span>${t('set.shake')}</span>${seg('shake', prefs.shake ? '1' : '0', onoff)}</div>
+        <div class="opt"><span>${t('set.hints')}</span>${seg('hints', prefs.hints ? '1' : '0', onoff)}</div>
         <button class="btn big alt" data-act="data">${t('set.export')}</button>
         <button class="btn big" data-act="${G.mode === 'title' ? 'close' : 'menu'}">${t('data.back')}</button>
       </div>`, 'narrow');
@@ -442,12 +443,15 @@ export class UI {
     let n = $('.over', sheet); if (!n) { n = document.createElement('div'); sheet.prepend(n); }
     n.className = `over ${kind}`; n.textContent = msg; clearTimeout(this.overT); this.overT = setTimeout(() => n.remove(), 3200);
   }
-  openHelp() {
+  /** brief = the four things a new farmer needs; the full guide is behind the ? button. */
+  openHelp(brief = false) {
     if (G.mode !== 'title') G.mode = 'menu';
-    const k = (key) => `<kbd>${key}</kbd>`;
-    this.sheet('help', t('help.title'), `
-      <div class="help">${['farm', 'move', 'tools', 'water', 'market', 'shops', 'fish', 'camera', 'sleep', 'seasons', 'goal'].map((id) => `<div><h4>${t(`help.${id}.h`)}</h4><p>${t('help.' + id, { k })}</p></div>`).join('')}</div>
-      <div class="center"><button class="btn big" data-act="close">${t('help.go')}</button></div>`, 'wide');
+    const k = (key) => `<kbd>${key}</kbd>`, cards = brief ? ['farm', 'move', 'water', 'market'] : ['farm', 'move', 'tools', 'water', 'market', 'shops', 'fish', 'camera', 'sleep', 'seasons', 'goal'];
+    this.sheet('help', t(brief ? 'help.welcome' : 'help.title'), `
+      <div class="help ${brief ? 'brief' : ''}">${cards.map((id) => `<div><h4>${t(`help.${id}.h`)}</h4><p>${t('help.' + id, { k })}</p></div>`).join('')}</div>
+      ${brief ? `<p class="help-more">${t('help.more')}</p>` : ''}
+      <div class="center"><button class="btn big" data-act="close">${t('help.go')}</button></div>`, brief ? '' : 'wide');
+    this.helpBrief = brief;
   }
   credits() {
     const s = G.state; G.mode = 'menu';
@@ -470,7 +474,7 @@ export class UI {
     this.build();
     if (title) this.showTitle(this.titleHasSave);
     this.refresh(true);
-    if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
+    if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(this.helpBrief); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
     else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop();
   }
   modalClick(e) {
@@ -498,6 +502,7 @@ export class UI {
       case 'music': a.init(); a.setMusic(id === '1'); this.soundIcon(); a.play('click'); this.openSettings(); return;
       case 'quality': G.setQuality(id); a.play('click'); this.openSettings(); return;
       case 'shake': setPref('shake', id === '1'); a.play('click'); this.openSettings(); return;
+      case 'hints': setPref('hints', id === '1'); a.play('click'); this.openSettings(); return;
       case 'copy': {
         const ta = $('#save-out', this.el.modal); ta.focus(); ta.select();
         const done = () => { b.textContent = t('data.copied'); a.play('click'); };

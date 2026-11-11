@@ -33,7 +33,7 @@ await check('language switch on the title screen', () => {
   document.querySelector('#title [data-act="lang"][data-id="en"]').click();
   return (pt === 'Uma fazendinha aconchegante numa ilha' && html === 'pt-BR' && document.querySelector('#title .tag').textContent === 'A cozy little island farm') || [pt, html];
 });
-await check('starting a new game enters play mode', () => { const F = window.__farm; F.G.state.help = true; F.startPlay(); for (let i = 0; i < 30; i++) F.step(1 / 30); return F.G.mode === 'play' && F.G.state.coins === 40; });
+await check('starting a new game enters play mode', () => { const F = window.__farm; F.G.state.help = true; F.startPlay(); F.G.guide.update(1, 0); if (!F.G.guide.has) return 'no goal pointer for the first goal'; for (let i = 0; i < 30; i++) F.step(1 / 30); return F.G.mode === 'play' && F.G.state.coins === 40; });
 await check('till → plant → water → grow → harvest', () => {
   const F = window.__farm, G = F.G, s = G.state, i = G.farm.plotOf.findIndex((p) => p === 0);
   const did = ['till', 'plant', 'water'].map((k) => G.farm.perform(i, k));
@@ -122,6 +122,16 @@ await check('fishing spots are reachable on foot; the pond freezes in winter', (
   G.game.setSeason('winter', true); G.fishing.begin('pond'); out.frozen = G.mode !== 'fish'; G.fishing.end();
   G.game.setSeason('spring', true);
   return (out.fish_sea && out.fish_pond && out.frozen) || out;
+});
+await check('the goal pointer has a sensible answer for every goal', () => {
+  const F = window.__farm, G = F.G, s = G.state, keep = s.qdone.slice(), bad = [];
+  for (let k = 0; k < F.quests.length; k++) {
+    s.qdone = F.quests.slice(0, k).map((q) => q.id);
+    try { const p = G.guide.target(); if (p && !(isFinite(p.x) && isFinite(p.y) && isFinite(p.z))) bad.push(F.quests[k].id + ': not a position'); } catch (e) { bad.push(F.quests[k].id + ': ' + e.message); }
+  }
+  s.qdone = F.quests.map((q) => q.id); const none = G.guide.target() === null;
+  s.qdone = keep; G.game.checkQuest();
+  return (bad.length === 0 && none) || bad;
 });
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());

@@ -10,6 +10,7 @@ import { windUniforms } from './materials.js';
 import { Farm } from './farm.js';
 import { Animals } from './animals.js';
 import { Fishing } from './fishing.js';
+import { Guide } from './guide.js';
 import { Player } from './player.js';
 import { FX } from './fx.js';
 import { AudioSys } from './audio.js';
@@ -57,6 +58,7 @@ async function boot() {
   G.game = new Game();
   G.ui = new UI(root);
   G.controls = new Controls(canvas, scene);
+  G.guide = new Guide(scene, document.getElementById('app'));
 
   const game = G.game, ui = G.ui;
   G.mode = 'title';
@@ -65,7 +67,7 @@ async function boot() {
 
   const startPlay = () => {
     ui.hideTitle(); G.mode = 'play'; G.cam.enterPlay(); G.audio.play('whoosh'); ui.dirty = true;
-    if (!G.state.help) setTimeout(() => { if (G.mode === 'play' && !ui.modal) ui.openHelp(); }, 1500);
+    if (!G.state.help) setTimeout(() => { if (G.mode === 'play' && !ui.modal && !G.state.help) ui.openHelp(true); }, 1500);
     else ui.banner(t('hud.day', { n: G.state.day }), t('banner.welcome'));
   };
   ui.onTitle = (act) => {
@@ -97,7 +99,7 @@ async function boot() {
     windUniforms.uTime.value = t; windUniforms.uWind.value = 1 + rain * 1.3; G.ocean.material.uniforms.uTime.value = t;
     G.cam.update(dt, mode);
     G.sky.update(G.state.time, rain, dt, G.cam.target, camera);
-    G.fishing.update(dt, t);
+    G.fishing.update(dt, t); G.guide.update(dt, t);
     G.world.update(dt, t); G.fx.update(dt, t); ui.update(dt);
   };
 

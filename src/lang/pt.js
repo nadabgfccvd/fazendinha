@@ -191,6 +191,7 @@ export default {
   'set.q.auto': 'Auto', 'set.q.high': 'Alto', 'set.q.medium': 'Médio', 'set.q.low': 'Baixo',
   'set.graphicsHint': 'No modo Auto, a qualidade diminui sozinha quando o jogo fica lento.',
   'set.shake': 'Tremor da câmera',
+  'set.hints': 'Seta do objetivo',
   'set.on': 'Ligado', 'set.off': 'Desligado',
   'set.saveData': 'Dados do jogo',
   'set.export': 'Exportar / importar jogo salvo…',
@@ -205,6 +206,8 @@ export default {
   'sig.by': 'feito com carinho por',
 
   'help.title': 'Como jogar',
+  'help.welcome': 'Bem-vindo à fazenda!',
+  'help.more': 'Os objetivos no canto superior esquerdo mostram o caminho, e uma seta dourada indica aonde ir. O botão <b>?</b> tem o guia completo.',
   'help.farm.h': 'Cultivar', 'help.farm': () => '<b>Clique num canteiro</b> e o fazendeiro faz a coisa certa: arar, plantar, regar ou colher. <b>Arraste pelos canteiros</b> para enfileirar uma fileira inteira.',
   'help.move.h': 'Andar', 'help.move': ({ k }) => `${k('W')}${k('A')}${k('S')}${k('D')} ou clique em qualquer lugar. Segure ${k('Espaço')} enquanto anda para cultivar sem o mouse.`,
   'help.tools.h': 'Sementes e ferramentas', 'help.tools': ({ k }) => `Escolha uma semente na barra ou aperte ${k('1')}–${k('8')}. ${k('9')} coloca irrigadores, ${k('0')} é a pá.`,
