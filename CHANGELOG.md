@@ -65,9 +65,10 @@ Everything since the first version ("First shot", commit `488804e`). The timesta
 - Tools to take scripted screenshots and to regenerate the README gallery.
 
 ### Balance, as measured by the bot
-- All 28 goals: 27–33 minutes of play at machine speed (three runs in a row), and roughly an hour
-  with human-like pauses — about a year and a half of in-game days. The human-paced bot is the less
-  reliable of the two: on some runs it talks itself into a corner over an order and does not finish.
+- All 28 goals: 19–27 minutes of play at machine speed (four runs in a row with the final build).
+  With human-like pauses the bot needed 53 and 70 minutes on the runs that finished — about a year
+  and a half of in-game days — but that mode is less reliable: on other runs it talked itself into
+  a corner over an order and did not finish. Treat "about an hour" as an estimate, not a measurement.
 
 ## 1.0 — "First shot"
 The original one-prompt version: 8 crops, 6 plots, three kinds of animals, the market with orders

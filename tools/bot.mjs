@@ -94,7 +94,10 @@ await page.evaluate((human) => {
     // the current goal's recipe comes before everything, even before what the orders are waiting for
     const goal = C.RECIPES[q] && C.RECIPES[q].at === id ? C.RECIPES[q] : null;
     if (goal && free > 0 && Object.keys(goal.in).every((k) => (have[k] || 0) >= goal.in[k])) { for (const k in goal.in) have[k] -= goal.in[k]; out.push(q); free--; }
-    for (const o of st.orders) if (wanted(o)) have[o.item] = Math.max(0, (have[o.item] || 0) - o.qty);   // what an order is waiting for is not an ingredient
+    // what an order is waiting for is not an ingredient — unless the current goal's recipe (or what goes into it) needs it
+    const prio = new Set(), chain = (r) => { const rec = C.RECIPES[r]; if (rec) for (const k in rec.in) { prio.add(k); chain(k); } };
+    chain(q);
+    for (const o of st.orders) if (wanted(o) && !prio.has(o.item)) have[o.item] = Math.max(0, (have[o.item] || 0) - o.qty);
     for (const r of order) {
       const rec = C.RECIPES[r];
       while (free > 0 && Object.keys(rec.in).every((k) => (have[k] || 0) >= rec.in[k])) {
