@@ -40,7 +40,8 @@ export class Player {
     this.path = null; this.action = null; this.phase = 0; this.stuckT = 0; this.repaths = 0;
     this.toolT = 0; this.cheerT = 0; this.pose = { hipsY: 0, lean: 0, aR: 0, aL: 0, aRz: 0, aLz: 0, lL: 0, lR: 0, tool: 0 };
     this.tools = {};
-    for (const k of ['hoe', 'shovel', 'seeds', 'basket']) this.tools[k] = this.addTool(toolGeometry(k));
+    for (const k of ['hoe', 'shovel', 'seeds', 'basket', 'rod']) this.tools[k] = this.addTool(toolGeometry(k));
+    this.fishing = false;
     this.tools.can = this.addTool(canGeometry(CAN_TIERS[0].color));
     this.tool = null; this.canTier = 0;
     // a small warm lantern glow so the farmer stays readable at night
@@ -150,7 +151,13 @@ export class Player {
         }
       }
     }
-    if (this.cheerT > 0 && !a) {
+    if (this.fishing && !a) {   // holding the rod out over the water
+      const f = G.fishing, pull = f.pull, sw = f.swing;
+      aR = -1.25 - pull * 0.4 + Math.sin(t * 1.8) * 0.03; aL = -0.95 - pull * 0.35; aRz = -0.1; aLz = 0.34;
+      lean = -0.05 - pull * 0.16 + sw * 0.2; tool = -0.5 - pull * 0.4 + sw * 1.5 * Math.sin(sw * Math.PI); hipsY = Math.sin(t * 2) * 0.01;
+      lL = 0.12; lR = -0.12;
+    }
+    if (this.cheerT > 0 && !a && !this.fishing) {
       this.cheerT -= dt;
       const c = clamp(this.cheerT * 4) * 1;
       aR = -2.9 * c; aL = -2.9 * c; aRz = -0.35 * c; aLz = 0.35 * c; jump = Math.abs(Math.sin(t * 9.5)) * 0.32 * c; lean = -0.08 * c;

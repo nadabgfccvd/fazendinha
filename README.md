@@ -19,7 +19,7 @@ every model, icon, sound and song is generated in code.
 
 Crops only grow in wet soil. Refill the watering can at the **well** or the **pond**; rain waters
 everything for free. Sell at the **Market**, buy seeds, animals and upgrades, fill your
-neighbours' orders, and sleep in the farmhouse after 7 PM. Follow the 21 goals in the
+neighbours' orders, and sleep in the farmhouse after 7 PM. Follow the 28 goals in the
 top-left corner all the way to the **Golden Meadowlark**.
 
 ## What's in it
@@ -27,6 +27,7 @@ top-left corner all the way to the **Golden Meadowlark**.
 - 8 crops with 4 growth stages each (two of them regrow), 6 buyable field plots (96 tiles)
 - Chickens, cows and sheep that wander their pens, plus an orchard and Biscuit the dog
 - Market with selling, seeds, animals, upgrades and customer orders
+- Fishing at the dock and the pond: 11 species that depend on the hour, the season and the weather, with a hold-and-release reeling mini-game
 - Three workshops — the windmill, the farmhouse kitchen and the barn — with 12 recipes: flour, bread, carrot cake, cheese, jam, pumpkin pie …
 - Levels and unlocks, sprinklers, three watering cans, swift boots
 - Four seasons that repaint the whole island — blossom in spring, gold and red leaves in autumn, snow and a frozen pond in winter — and give every crop a favourite time of year
@@ -57,6 +58,7 @@ npm run bot            # a bot plays the whole game and reports when each goal f
 | `src/main.js` | Boot and frame loop |
 | `src/game.js` | Save state, economy, levels, goals, orders, time and weather |
 | `src/farm.js` · `src/animals.js` · `src/player.js` | Field tiles and crops · livestock, orchard, dog · the farmer |
+| `src/fishing.js` · `src/fish.js` · `src/models-fish.js` | Fishing: the staging, the rules (pure, unit-tested), the fish |
 | `src/world.js` · `src/terrain.js` · `src/sky.js` · `src/buildings.js` · `src/models.js` · `src/models-goods.js` | The island and everything on it |
 | `src/controls.js` · `src/camera.js` · `src/nav.js` | Input, camera, collision and A* path-finding |
 | `src/ui.js` · `src/style.css` | HUD, market, menus, title screen |

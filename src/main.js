@@ -9,6 +9,7 @@ import { World } from './world.js';
 import { windUniforms } from './materials.js';
 import { Farm } from './farm.js';
 import { Animals } from './animals.js';
+import { Fishing } from './fishing.js';
 import { Player } from './player.js';
 import { FX } from './fx.js';
 import { AudioSys } from './audio.js';
@@ -48,6 +49,7 @@ async function boot() {
   G.world = new World(scene);
   G.farm = new Farm(scene);
   G.animals = new Animals(scene);
+  G.fishing = new Fishing(scene);
   G.world.buildNav();
   G.player = new Player(scene);
   G.fx = new FX(scene);
@@ -89,12 +91,13 @@ async function boot() {
     G.t += dt; const t = G.t, mode = G.mode;
     let mv = null;
     if (mode === 'play') mv = G.controls.update(dt, t);
-    if (mode === 'play' || mode === 'market') { game.update(dt); G.farm.update(dt, t); G.animals.update(dt, t); }
+    if (mode === 'play' || mode === 'market' || mode === 'fish') { game.update(dt); G.farm.update(dt, t); G.animals.update(dt, t); }
     if (mode !== 'menu') G.player.update(dt, mv, t);
     const rain = Math.max(G.rainF || 0, (G.snowF || 0) * 0.6);
     windUniforms.uTime.value = t; windUniforms.uWind.value = 1 + rain * 1.3; G.ocean.material.uniforms.uTime.value = t;
     G.cam.update(dt, mode);
     G.sky.update(G.state.time, rain, dt, G.cam.target, camera);
+    G.fishing.update(dt, t);
     G.world.update(dt, t); G.fx.update(dt, t); ui.update(dt);
   };
 

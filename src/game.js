@@ -1,6 +1,6 @@
 // Game rules: the save state, economy, levels, goals, orders, time and weather.
 
-import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME } from './config.js';
+import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT } from './config.js';
 import { G, clamp, damp, rand, pick } from './utils.js';
 import { t, fmtNum, fmtClock, itemName } from './i18n.js';
 import { NT } from './farm.js';
@@ -24,7 +24,7 @@ export class Game {
       v: 2, coins: 40, xp: 0, level: 1, day: 1, time: 8 / 24, water: CAN_TIERS[0].cap, can: 0, boots: false, statue: false, won: false,
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
-      shops: { mill: [], kitchen: [], barn: [] }, slots: 0,
+      shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {},
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -168,6 +168,9 @@ export class Game {
     } else if (id === 'sprinkler') {
       if (s.level < SPRINKLER.level || !this.spend(SPRINKLER.cost)) return;
       s.sprinklers++; s.sel = 'sprinkler'; G.ui.toast(t('toast.sprinkler'), 'good');
+    } else if (id === 'rod') {
+      if (s.rod || s.level < ROD.level || !this.spend(ROD.cost)) return;
+      s.rod = true; G.ui.toast(t('toast.rod'), 'good', 5);
     } else if (id === 'slots') {
       const up = SLOT_UPGRADES[s.slots]; if (!up || s.level < up.level || !this.spend(up.cost)) return;
       s.slots++; G.ui.toast(t('toast.slots', { n: this.shopSlots() }), 'good');
@@ -189,9 +192,11 @@ export class Game {
     pool.push('apple');
     for (const k in ANIMALS) if (s.animals.some((a) => a.type === k)) pool.push(ANIMALS[k].product);
     for (const id of GOOD_IDS) if (this.canProduce(id)) pool.push(id);
+    if (s.rod) pool.push('sardine', G.season === 'winter' ? 'seabass' : 'lambari', 'tilapia');   // easy fish only
     const taken = s.orders.map((o) => o.item), free = pool.filter((id) => !taken.includes(id));
     const item = pick(free.length ? free : pool), info = itemInfo(item);
-    const qty = GOODS[item] ? clamp(Math.round((26 + s.level * 26 + Math.random() * 30) / info.sell), 1, 5) : clamp(Math.round((26 + s.level * 26 + Math.random() * 30) / info.sell), 2, 14);
+    const small = !!GOODS[item] || !!FISH[item];   // goods and fish come in small batches
+    const qty = clamp(Math.round((26 + s.level * 26 + Math.random() * 30) / info.sell), small ? 1 : 2, small ? 5 : 14);
     const who = pick(CUSTOMERS.filter((c) => !s.orders.some((o) => o.who === c)));
     return { who, item, qty, coins: Math.ceil((qty * info.sell * 1.75) / 5) * 5, xp: Math.round(qty * info.xp * 0.6) + 4 };
   }
@@ -201,6 +206,15 @@ export class Game {
     s.orders.splice(i, 1); s.orders.splice(i, 0, this.genOrder());
     this.addCoins(o.coins); this.addXP(o.xp);
     G.audio.play('order'); G.ui.toast(t('toast.order', { who: t('who.' + o.who), coins: fmtNum(o.coins), xp: o.xp }), 'good'); this.emit('order');
+  }
+
+  /** Send an order back and get a different one (with a short wait before the next swap). */
+  swapOrder(i) {
+    const s = G.state; if (!s.orders[i] || (s.swapT || 0) > 0) return false;
+    const old = s.orders[i]; s.orders.splice(i, 1);
+    let fresh = this.genOrder(); for (let k = 0; k < 6 && fresh.item === old.item; k++) fresh = this.genOrder();
+    s.orders.splice(i, 0, fresh); s.swapT = ORDER_SWAP_WAIT; G.audio.play('tab'); G.ui.dirty = true;
+    return true;
   }
 
   // ── goals ──────────────────────────────────────────────────────────────────
@@ -335,6 +349,7 @@ export class Game {
         G.audio.play('firework', 0.2);
       }
     }
+    if (s.swapT > 0) s.swapT = Math.max(0, s.swapT - dt);
     for (const id of WORKSHOP_IDS) {
       for (const j of s.shops[id]) {
         if (j.t <= 0) continue;

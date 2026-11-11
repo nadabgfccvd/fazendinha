@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, GOODS, RECIPES, SLOT_UPGRADES } from './config.js';
+import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, GOODS, RECIPES, SLOT_UPGRADES, ROD } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -33,6 +33,7 @@ const SEASON_ICON = {
   autumn: '<svg viewBox="0 0 24 24"><path d="M12 2.8c4.9 2.3 7.9 6.2 7.3 10.9-.5 3.7-3.3 6-7.3 7-4-1-6.8-3.3-7.3-7C4.1 9 7.1 5.1 12 2.800z" fill="#ee8a2c"/><path d="M12 6.5v15M12 11l-3-2.6M12 14.5l3.4-3M12 17.5l-3-2.4" fill="none" stroke="#b5561a" stroke-width="1.4" stroke-linecap="round"/></svg>',
   winter: '<svg viewBox="0 0 24 24"><g fill="none" stroke="#5aa9e6" stroke-width="2" stroke-linecap="round"><path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4L4 16.600M12 6.200l-2.300-1.900M12 6.200l2.300-1.900M12 17.800l-2.300 1.900M12 17.800l2.300 1.900"/></g></svg>',
 };
+ICON.fish = '<svg viewBox="0 0 32 20"><path d="M2 10c5-7 14-9 21-3l6-5v16l-6-5c-7 6-16 4-21-3z" fill="#ff9a3c" stroke="#b5561a" stroke-width="1.6" stroke-linejoin="round" transform="matrix(-1 0 0 1 32 0)"/><circle cx="24.500" cy="8" r="1.7" fill="#3b2412"/></svg>';
 const coin = (n) => `<span class="c"><i class="coin"></i>${fmtNum(n)}</span>`;
 const SLOTS = [...CROP_IDS, 'sprinkler', 'shovel'];
 const _v = new THREE.Vector3();
@@ -67,6 +68,11 @@ export class UI {
         </div>
         <div id="bag"><div class="bag-h">${t('hud.backpack')} <span id="bag-v"></span></div><div id="chips">${chips}</div><div id="bag-empty">${t('hud.bagEmpty')}</div></div>
         <div id="bottom">
+          <div id="fish" class="hidden">
+            <div class="f-msg" id="f-msg"></div>
+            <div class="f-reel" id="f-reel"><div class="f-track"><i class="f-zone" id="f-zone"></i><span class="f-fish" id="f-fish">${ICON.fish}</span></div><div class="f-prog"><i id="f-prog"></i></div></div>
+            <button class="btn sm alt" id="f-stop">${t('fish.stop')} <kbd>Esc</kbd></button>
+          </div>
           <div id="prompt"></div>
           <div id="bar">
             <div id="water" title="${esc(t('hud.water'))}">${ICON.drop}<div class="wbar"><i id="wfill"></i></div><small id="wtxt"></small></div>
@@ -80,7 +86,7 @@ export class UI {
       <div id="title" class="hidden"></div>
       <div id="fade"></div>`;
     this.el = {};
-    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'season', 'status', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins']) this.el[id] = document.getElementById(id);
+    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'season', 'status', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins', 'fish', 'f-msg', 'f-reel', 'f-zone', 'f-fish', 'f-prog']) this.el[id] = document.getElementById(id);
     this.slotEls = [...this.el.slots.children]; this.chipEls = {}; for (const c of this.el.chips.children) this.chipEls[c.dataset.item] = c;
 
     this.el.slots.addEventListener('click', (e) => {
@@ -90,6 +96,7 @@ export class UI {
       if (id === 'sprinkler' && s.level < SPRINKLER.level) { this.toast(t('hud.unlockAt', { name: t('unlock.sprinkler'), n: SPRINKLER.level }), 'info', 2); return; }
       G.game.select(id);
     });
+    $('#f-stop').addEventListener('click', () => { G.audio.play('click'); G.fishing.end(); });
     $('#b-sound').addEventListener('click', () => this.toggleSound());
     $('#b-help').addEventListener('click', () => { G.audio.play('click'); this.openHelp(); });
     $('#b-menu').addEventListener('click', () => { G.audio.play('click'); this.openMenu(); });
@@ -163,6 +170,20 @@ export class UI {
     const html = parts.join(''); if (html !== this.lastStatus) { this.lastStatus = html; el.status.innerHTML = html; }
   }
 
+  // ── fishing panel ──────────────────────────────────────────────────────────
+  fishPanel(on) { this.el.fish.classList.toggle('hidden', !on); this.root.classList.toggle('fishing', on); if (on) this.fishReel(false); this.setHot(null, false, null); }
+  fishMsg(text, state) { const m = this.el['f-msg']; m.textContent = text; m.className = 'f-msg ' + (state || ''); }
+  fishReel(on) { this.el['f-reel'].classList.toggle('on', on); }
+  fishBar(zone, half, fish, prog, inside) {
+    const el = this.el;
+    el['f-zone'].style.left = (zone - half) * 100 + '%'; el['f-zone'].style.width = half * 200 + '%'; el['f-zone'].classList.toggle('in', inside);
+    el['f-fish'].style.left = fish * 100 + '%'; el['f-prog'].style.width = prog * 100 + '%';
+  }
+  fishCatch(id, cm, first, record) {
+    this.fishMsg(t('fish.caught', { name: itemName(id), cm }) + (first ? ' — ' + t('fish.new') : record ? ' — ' + t('fish.record') : ''), 'caught');
+    this.toast(`${this.img(id, 'ti')}<b>${esc(itemName(id))}</b> ${cm} cm${first ? ` <em>${t('fish.new')}</em>` : record ? ` <em>${t('fish.record')}</em>` : ''}`, 'good catch', 3.5);
+  }
+
   // ── pop-ups ────────────────────────────────────────────────────────────────
   toast(html, kind = 'info', secs = 3) {
     const box = this.el.toasts;
@@ -222,6 +243,7 @@ export class UI {
 
   update(dt) {
     if (this.dirty) this.refresh();
+    if (this.modal === 'market' && this.tab === 'orders' && this.swapShown > 0 && Math.ceil(G.state.swapT || 0) !== this.swapShown) this.renderMarket();   // count the swap wait down
     if (this.modal === 'shop') { this.shopT = (this.shopT || 0) - dt; if (this.shopT <= 0) { this.shopT = 0.25; this.tickShop(); } }
     this.clockT -= dt; if (this.clockT <= 0 && G.state) { this.clockT = 0.5; this.clock(); }
     for (let i = this.floats.length - 1; i >= 0; i--) {
@@ -258,6 +280,7 @@ export class UI {
 
   // ── modals ─────────────────────────────────────────────────────────────────
   sheet(kind, title, body, cls = '') {
+    if (G.fishing && G.fishing.on) G.fishing.end();   // any sheet packs the rod away
     this.modal = kind; this.setHot(null, false, null);
     this.el.modal.className = '';
     this.el.modal.innerHTML = `<div class="sheet ${cls}"><div class="sh-head"><h2>${title}</h2><button class="x" data-act="close" title="${esc(t('ui.close'))}">${ICON.close}</button></div><div class="sh-body">${body}</div></div>`;
@@ -312,14 +335,16 @@ export class UI {
         card('sprinkler', t('up.sprinkler'), [t('market.spr1'), t('market.spr2')], t('market.inBag', { n: s.sprinklers }), lv < SPRINKLER.level ? { locked: SPRINKLER.level } : btn('sprinkler', SPRINKLER.cost)),
         card('boots', t('up.boots'), [t('market.boots1'), t('market.boots2')], '&nbsp;', s.boots ? owned : lv < BOOTS.level ? { locked: BOOTS.level } : btn('boots', BOOTS.cost)),
         card('plot', t('up.plot'), [t('market.plot1'), t('market.plot2')], t('market.plotOwn', { n: G.farm.ownedCount() }), { html: G.farm.ownedCount() >= 6 ? `<div class="owned-tag">${ICON.check} ${t('market.allOwned')}</div>` : `<div class="note">${t('market.nextPlot')} ${coin(G.farm.nextPlotCost())}</div>` }),
+        card('rod', t('up.rod'), [t('market.rod1'), t('market.rod2')], '&nbsp;', s.rod ? owned : lv < ROD.level ? { locked: ROD.level } : btn('rod', ROD.cost)),
         (SLOT_UPGRADES[s.slots] ? card('slots', t('up.slots'), [t('market.slots1'), t('market.slots2')], t('market.slotsOwn', { n: G.game.shopSlots() }), lv < SLOT_UPGRADES[s.slots].level ? { locked: SLOT_UPGRADES[s.slots].level } : btn('slots', SLOT_UPGRADES[s.slots].cost))
           : card('slots', t('up.slots'), [t('market.slots1'), t('market.slots2')], t('market.slotsOwn', { n: G.game.shopSlots() }), owned)),
         card('statue', t('up.statue'), [t('market.statue1'), t('market.statue2')], '&nbsp;', s.statue ? owned : lv < STATUE.level ? { locked: STATUE.level } : btn('statue', STATUE.cost)),
       ].join('')}</div>`;
     } else {
+      const wait = s.swapT || 0; this.swapShown = Math.ceil(wait);
       body = `<p class="lead">${t('market.ordersLead')}</p><div class="grid wide">${s.orders.map((o, i) => {
         const have = Math.min(s.inv[o.item] || 0, o.qty), ok = have >= o.qty;
-        return `<div class="card order ${ok ? 'ready' : ''}"><div class="who">${esc(t('market.wants', { who: t('who.' + o.who) }))}</div>${this.img(o.item, 'big')}<h3>${o.qty} × ${itemName(o.item)}</h3><div class="obar"><i style="width:${(have / o.qty) * 100}%"></i><span>${have} / ${o.qty}</span></div><p>${t('market.pays')} ${coin(o.coins)} &nbsp;+${o.xp} xp</p><div class="buy"><button class="btn ${ok ? 'gold' : ''}" data-act="order" data-id="${i}" ${ok ? '' : 'disabled'}>${t('market.deliver')}</button></div></div>`;
+        return `<div class="card order ${ok ? 'ready' : ''}"><div class="who">${esc(t('market.wants', { who: t('who.' + o.who) }))}</div>${this.img(o.item, 'big')}<h3>${o.qty} × ${itemName(o.item)}</h3><div class="obar"><i style="width:${(have / o.qty) * 100}%"></i><span>${have} / ${o.qty}</span></div><p>${t('market.pays')} ${coin(o.coins)} &nbsp;+${o.xp} xp</p><div class="buy"><button class="btn ${ok ? 'gold' : ''}" data-act="order" data-id="${i}" ${ok ? '' : 'disabled'}>${t('market.deliver')}</button><button class="btn sm alt" data-act="swap" data-id="${i}" ${wait > 0 ? 'disabled' : ''} title="${esc(t('market.swapTip'))}">${wait > 0 ? fmtSecs(wait) : t('market.swap')}</button></div></div>`;
       }).join('')}</div>`;
     }
     this.sheet('market', `${t('market.title')} <span class="purse">${coin(s.coins)}</span>`, `<div class="tabs">${tabs}</div><div class="tab-body">${body}</div>`, 'market');
@@ -421,7 +446,7 @@ export class UI {
     if (G.mode !== 'title') G.mode = 'menu';
     const k = (key) => `<kbd>${key}</kbd>`;
     this.sheet('help', t('help.title'), `
-      <div class="help">${['farm', 'move', 'tools', 'water', 'market', 'shops', 'camera', 'sleep', 'seasons', 'goal'].map((id) => `<div><h4>${t(`help.${id}.h`)}</h4><p>${t('help.' + id, { k })}</p></div>`).join('')}</div>
+      <div class="help">${['farm', 'move', 'tools', 'water', 'market', 'shops', 'fish', 'camera', 'sleep', 'seasons', 'goal'].map((id) => `<div><h4>${t(`help.${id}.h`)}</h4><p>${t('help.' + id, { k })}</p></div>`).join('')}</div>
       <div class="center"><button class="btn big" data-act="close">${t('help.go')}</button></div>`, 'wide');
   }
   credits() {
@@ -461,6 +486,7 @@ export class UI {
       case 'animal': game.buyAnimal(id); break;
       case 'up': game.buyUpgrade(id); if (id === 'statue' && G.state.statue) { this.closeModal(); return; } break;
       case 'order': game.deliverOrder(+id); break;
+      case 'swap': game.swapOrder(+id); break;
       case 'make': game.make(id); this.renderShop(); return;
       case 'collect': game.collect(this.shop, null); this.renderShop(); return;
       case 'sleep': this.closeModal(); game.trySleep(); return;

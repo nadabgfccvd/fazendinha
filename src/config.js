@@ -90,8 +90,28 @@ export const WORKSHOP_IDS = Object.keys(WORKSHOPS);
 export const SHOP_SLOTS = 2;                                   // jobs a workshop can run at once …
 export const SLOT_UPGRADES = [{ cost: 500, level: 5 }, { cost: 2000, level: 8 }];   // … plus one per upgrade bought
 
-export const ITEM_IDS = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS];
-export const itemInfo = (id) => CROPS[id] || PRODUCTS[id] || GOODS[id];
+// ── Fishing ──────────────────────────────────────────────────────────────────
+// at: where it lives · w: how common · hard: 1 (easy) … 5 (a real fight) · cm: size range
+// time: 'day' | 'night' (default any) · seasons (default all) · wet: only bites in rain, storm or snow
+// rainy: also bites at any hour while it is raining
+export const FISH = {
+  sardine:   { at: 'sea',  sell: 14,  xp: 2,  w: 40, hard: 1, cm: [12, 22] },
+  seabass:   { at: 'sea',  sell: 36,  xp: 4,  w: 24, hard: 2, cm: [30, 70], time: 'day' },
+  squid:     { at: 'sea',  sell: 60,  xp: 6,  w: 26, hard: 2, cm: [20, 45], time: 'night' },
+  puffer:    { at: 'sea',  sell: 95,  xp: 9,  w: 11, hard: 3, cm: [15, 35], time: 'day', seasons: ['summer'] },
+  tuna:      { at: 'sea',  sell: 140, xp: 14, w: 9,  hard: 4, cm: [70, 180], seasons: ['autumn', 'winter'] },
+  swordfish: { at: 'sea',  sell: 420, xp: 40, w: 6,  hard: 5, cm: [150, 300], wet: true },
+  lambari:   { at: 'pond', sell: 12,  xp: 2,  w: 40, hard: 1, cm: [6, 14] },
+  tilapia:   { at: 'pond', sell: 28,  xp: 4,  w: 28, hard: 2, cm: [18, 40], time: 'day' },
+  catfish:   { at: 'pond', sell: 58,  xp: 6,  w: 22, hard: 3, cm: [30, 90], time: 'night', rainy: true },
+  tucunare:  { at: 'pond', sell: 90,  xp: 9,  w: 12, hard: 3, cm: [30, 75], time: 'day', seasons: ['spring', 'summer'] },
+  dourado:   { at: 'pond', sell: 230, xp: 24, w: 6,  hard: 5, cm: [50, 100], seasons: ['autumn'] },
+};
+export const FISH_IDS = Object.keys(FISH);
+export const ROD = { cost: 120, level: 2 };
+
+export const ITEM_IDS = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS, ...FISH_IDS];
+export const itemInfo = (id) => CROPS[id] || PRODUCTS[id] || GOODS[id] || FISH[id];
 
 export const TREE_TIME = 75;   // seconds an apple tree needs to bear fruit again
 
@@ -118,7 +138,7 @@ export const MAX_LEVEL = LEVEL_XP.length - 1;
 
 // level → dictionary keys of what unlocks there (shown on the level-up banner)
 export const UNLOCKS = {
-  2: ['seeds.tomato', 'unlock.chicken', 'shop.mill'],
+  2: ['seeds.tomato', 'unlock.chicken', 'shop.mill', 'up.rod'],
   3: ['seeds.corn', 'can.1', 'up.boots', 'shop.kitchen'],
   4: ['seeds.strawberry', 'unlock.sprinkler', 'unlock.cow', 'shop.barn'],
   5: ['seeds.eggplant', 'can.2', 'up.slots'],
@@ -126,6 +146,7 @@ export const UNLOCKS = {
   7: ['seeds.sunflower', 'unlock.statue'],
 };
 
+export const ORDER_SWAP_WAIT = 40;   // seconds before another order can be swapped for a new one
 // the neighbours who place orders (names: who.<id> in src/lang)
 export const CUSTOMERS = ['mabel', 'otto', 'finn', 'clover', 'bo', 'pete', 'juniper', 'wren', 'plum', 'hazel'];
 
@@ -146,6 +167,8 @@ export const L = {
   windmill: { x: 30.2, z: -18.4 },
   dock:     { x: -2, z0: 25.2, z1: 37.5, w: 2.8, y: 0.14 },
   sign:     { x: 1.4, z: 23.4 },
+  // fishing spots: where the farmer stands, which way they face (yaw) and how far out the float lands
+  fishing:  { sea: { x: -2, z: 36.5, yaw: 0, cast: 4.4 }, pond: { x: 13.3, z: 15.5, yaw: Math.PI / 2, cast: 3.3 } },
   statue:   { x: -2, z: 12.7 },
   scarecrow:{ x: 10.6, z: -1.9 },
   orchard:  [[-26.4, 18.2], [-21.4, 19.6], [-16.4, 18.4], [-11.6, 19.8]],

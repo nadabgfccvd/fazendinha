@@ -35,12 +35,15 @@ await page.evaluate((human) => {
     if (lv >= 3) { k.flour = 2; k.egg = 3; k.carrot = 2; k.corn = 2; k.tomato = 3; k.strawberry = 3; k.apple = 4; if (lv >= 6) k.pumpkin = 1; }
     if (lv >= 4) { k.milk = 3; k.wool = 2; }
     if (lv >= 7) k.sunflower = 1;
-    for (const o of st.orders) if (inv(o.item) >= o.qty * 0.5) k[o.item] = Math.max(k[o.item] || 0, o.qty);
+    for (const o of st.orders) if (wanted(o)) k[o.item] = Math.max(k[o.item] || 0, o.qty);   // save up for the orders worth filling
     return k;
   }
+  // orders the bot works towards: things it grows or makes anyway (no fishing trips, no orchard runs)
+  const wanted = (o) => !C.FISH[o.item] && o.item !== 'apple' && game.canProduce(o.item);
   function marketVisit() {
     const st = s(); B.visits++;
     for (let i = 0; i < st.orders.length; i++) if (inv(st.orders[i].item) >= st.orders[i].qty) game.deliverOrder(i);
+    for (let i = 0; i < st.orders.length; i++) if (!wanted(st.orders[i]) && inv(st.orders[i].item) < st.orders[i].qty) { game.swapOrder(i); break; }
     const keep = keepMap();
     for (const id of C.ITEM_IDS) { const n = inv(id) - (keep[id] || 0); if (n > 0) game.sell(id, n); }
     const q = questId(), lv = st.level, count = (t) => st.animals.filter((a) => a.type === t).length;
@@ -48,6 +51,8 @@ await page.evaluate((human) => {
     if (q === 'statue' && st.coins >= C.STATUE.cost) { game.buyUpgrade('statue'); return; }
     if (q === 'chicken') buyA('chicken', 1);
     if (q === 'cow') buyA('cow', 1);
+    if (q === 'sheep') buyA('sheep', 1);
+    if (!st.rod && lv >= C.ROD.level && st.coins >= C.ROD.cost + (q === 'rod' ? 0 : 150)) game.buyUpgrade('rod');
     if ((q === 'can' || st.coins > 600) && C.CAN_TIERS[st.can + 1] && lv >= C.CAN_TIERS[st.can + 1].level && st.coins >= C.CAN_TIERS[st.can + 1].cost + 40) game.buyUpgrade('can');
     if (q === 'sprinkler' && lv >= C.SPRINKLER.level && st.sprinklers === 0 && st.coins >= C.SPRINKLER.cost + 20) game.buyUpgrade('sprinkler');
     const saving = q === 'plot2' || q === 'plots' || q === 'statue';
@@ -65,7 +70,13 @@ await page.evaluate((human) => {
     const score = (id) => { const c = C.CROPS[id]; return ((c.regrow ? c.sell * 3 : c.sell) - c.seed) / ((c.regrow ? c.grow + 2 * c.regrow : c.grow) / rate(id)); };
     // (the bot never digs crops up, so it sticks to crops that leave the tile free after the harvest)
     const open = C.CROP_IDS.filter((id) => C.CROPS[id].level <= lv && !C.CROPS[id].regrow).sort((a, b) => score(b) - score(a));
-    if (q === 'pumpkins' && lv >= C.CROPS.pumpkin.level) open.unshift('pumpkin');
+    // the current goal's crop is bought no matter what is already in the bag
+    const questCrop = { pumpkins: ['pumpkin', 12], pie: ['pumpkin', 2], oil: ['sunflower', 3] }[q];
+    if (questCrop && lv >= C.CROPS[questCrop[0]].level) {
+      const [id, want] = questCrop, planted = st.tiles.filter((T) => T.c === id).length;
+      const n = Math.min(want - planted - st.seeds[id] - inv(id), Math.floor(st.coins / C.CROPS[id].seed));
+      if (n > 0) game.buySeed(id, n);
+    }
     if (lv >= 2 && st.seeds.wheat < 4 && inv('wheat') < 4) game.buySeed('wheat', Math.min(4, Math.floor(st.coins / C.CROPS.wheat.seed)));
     const reserve = saving ? 0 : 0;
     for (const id of open) { const n = Math.min(need, Math.floor((st.coins - reserve) / C.CROPS[id].seed)); if (n > 0) { game.buySeed(id, n); need -= n; } if (need <= 0) break; }
@@ -94,7 +105,12 @@ await page.evaluate((human) => {
     const st = s(), p = G.player.pos, acts = [];
     // pick a seed to plant
     const seeds = C.CROP_IDS.filter((id) => st.seeds[id] > 0);
-    if (seeds.length && !(C.CROPS[st.sel] && st.seeds[st.sel] > 0)) game.select(seeds[seeds.length - 1]);
+    // wheat first while the mill needs it (flour is the base of bread, cake and pie), otherwise the best seed in the bag
+    const needWheat = st.level >= 2 && st.seeds.wheat > 0 && inv('wheat') + inv('flour') * 2 < 6;
+    const questSeed = { pumpkins: 'pumpkin', pie: 'pumpkin', oil: 'sunflower' }[questId()];
+    if (questSeed && st.seeds[questSeed] > 0) { if (st.sel !== questSeed) game.select(questSeed); }
+    else if (needWheat) { if (st.sel !== 'wheat') game.select('wheat'); }
+    else if (seeds.length && (st.sel === 'wheat' || !(C.CROPS[st.sel] && st.seeds[st.sel] > 0))) game.select(seeds[seeds.length - 1]);
     let seedLeft = seeds.reduce((a, id) => a + st.seeds[id], 0);
     const selSeeds = C.CROPS[st.sel] ? st.seeds[st.sel] : 0; let plantLeft = selSeeds;
     let tilled = st.tiles.filter((T, i) => farm.owned(i) && T.t && !T.c && !T.s).length;
@@ -118,6 +134,14 @@ await page.evaluate((human) => {
     if (st.level !== (B.levels.length ? B.levels[B.levels.length - 1][0] : 1)) B.levels.push([st.level, +(st.played / 60).toFixed(1)]);
     if (st.statue) { B.done = true; if (G.ui.modal) G.ui.closeModal(); return; }
     if (G.mode === 'sleep') return;
+    if (G.mode === 'fish') {   // play the fishing mini-game until three fish are in the bag
+      const f = G.fishing;
+      if (B.fishGoal === undefined) B.fishGoal = (st.stats.fish || 0) + 3;
+      if ((st.stats.fish || 0) >= B.fishGoal || game.hour() >= 20) { B.fishGoal = undefined; f.end(); return; }
+      if (f.state === 'bite') { if (!B.human || f.T > 0.3) f.press(true); }
+      else if (f.state === 'reel') f.press(f.fx > f.zone.x + f.zone.v * 0.12);
+      return;
+    }
     // open sheets
     if (B.pause > 0) { B.pause -= 1 / 20; return; }
     if (G.ui.modal === 'market') { if (!B.inSheet) { B.inSheet = true; think(7); return; } B.inSheet = false; marketVisit(); if (G.ui.modal) G.ui.closeModal(); think(1.5); return; }
@@ -139,6 +163,7 @@ await page.evaluate((human) => {
     const h = game.hour(), q = questId();
     // bed time
     if (h >= 20 || h < 5) { if (game.shopOpen('kitchen')) go(find('house'), 'sleep'); else if (go(find('house'), 'sleep')) B.sleeps += 0; return; }
+    if (q === 'fish3' && st.rod) { go(find('fish_sea'), 'fish'); return; }
     if (q === 'apple') { const i = st.trees.findIndex((v) => v >= C.TREE_TIME); if (i >= 0) { go(find('tree' + i), 'tree'); return; } }
     // spend and sell first: a new plot or a trip to the market beats the daily chores
     const nextPlot = st.plots.findIndex((v) => !v);
@@ -147,12 +172,13 @@ await page.evaluate((human) => {
     const ordersReady = st.orders.some((o) => inv(o.item) >= o.qty);
     const worth = sellable();
     const marketNow = worth >= 60 + st.level * 45 || ordersReady || (noSeeds && (worth > 0 || st.coins >= 4)) || (q === 'statue' && st.coins + worth >= C.STATUE.cost) || (q === 'sell' && worth > 0) || (q === 'buyseed' && st.coins >= 32)
+      || (q === 'rod' && st.coins + worth >= C.ROD.cost) || (q === 'sheep' && st.level >= 6 && st.coins + worth >= 740) || (q === 'orders5' && ordersReady)
       || (q === 'chicken' && st.coins + worth >= 150) || (q === 'cow' && st.coins + worth >= 480) || (q === 'can' && st.level >= 3 && st.coins + worth >= 260) || (q === 'sprinkler' && st.level >= 4 && st.sprinklers === 0 && st.coins + worth >= 200);
     if (marketNow && !(B.lastMarket !== undefined && st.played - B.lastMarket < 25)) { B.lastMarket = st.played; go(find('market'), 'market'); return; }
     // the current goal's workshop comes first; otherwise each workshop gets a visit now and then
     B.shopAt = B.shopAt || {};
     const visitShop = (id) => { B.shopAt[id] = st.played; go(find(id === 'kitchen' ? 'house' : id), 'shop'); };
-    const questShop = { flour: 'mill', bread: 'kitchen', cheese: 'barn' }[q];
+    const questShop = { flour: 'mill', bread: 'kitchen', cheese: 'barn', pie: 'kitchen', cloth: 'barn', oil: 'mill' }[q];
     if (questShop && (game.shopReady(questShop) || plan(questShop).includes(q))) { visitShop(questShop); return; }
     if (q === 'bread' && inv('flour') < 1 && !st.shops.mill.some((j) => j.r === 'flour') && plan('mill').includes('flour')) { visitShop('mill'); return; }
     for (const id of C.WORKSHOP_IDS) if ((game.shopReady(id) || plan(id).length) && st.played - (B.shopAt[id] ?? -99) > 40) { visitShop(id); return; }

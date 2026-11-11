@@ -32,8 +32,8 @@ export class Controls {
     c.addEventListener('wheel', (e) => { e.preventDefault(); if (G.mode === 'play') G.cam.zoom(Math.exp(clamp(e.deltaY, -200, 200) * 0.0012)); }, { passive: false });
     c.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => this.keydown(e));
-    window.addEventListener('keyup', (e) => { this.keys.delete(e.code); if (ACT.has(e.code)) this.actHeld = false; });
-    window.addEventListener('blur', () => { this.keys.clear(); this.actHeld = false; });
+    window.addEventListener('keyup', (e) => { this.keys.delete(e.code); if (ACT.has(e.code)) { this.actHeld = false; if (G.mode === 'fish') G.fishing.press(false); } });
+    window.addEventListener('blur', () => { this.keys.clear(); this.actHeld = false; if (G.mode === 'fish') G.fishing.press(false); });
   }
   reset() {
     this.tasks = []; this.drag = null; this.keys.clear(); this.actHeld = false; this.setHot(null); this.itRing.visible = false;
@@ -68,6 +68,7 @@ export class Controls {
 
   // ── pointer ────────────────────────────────────────────────────────────────
   down(e) {
+    if (G.mode === 'fish') { G.audio.init(); if (e.button === 0 || e.pointerType !== 'mouse') G.fishing.press(true); return; }
     if (G.mode !== 'play') return;
     G.audio.init();
     this.canvas.focus({ preventScroll: true });
@@ -103,6 +104,7 @@ export class Controls {
     }
   }
   up(e, cancel) {
+    if (G.mode === 'fish') G.fishing.press(false);
     this.pointers.delete(e.pointerId);
     if (this.pointers.size < 2) this.pinch = null;
     const dr = this.drag; if (!dr || dr.id !== e.pointerId) return;
@@ -133,6 +135,11 @@ export class Controls {
   keydown(e) {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     const k = e.code;
+    if (G.mode === 'fish' && !G.ui.modal) {   // one button fishes; moving or Esc packs up
+      if (ACT.has(k)) { e.preventDefault(); if (!e.repeat) G.fishing.press(true); return; }
+      if (k === 'Escape') { e.preventDefault(); G.fishing.end(); return; }
+      if (MOVE[k] || k === 'KeyB') G.fishing.end(); else if (k !== 'KeyM' && k !== 'KeyH') return;
+    }
     if (G.ui.key(k, e)) { e.preventDefault(); return; }
     if (G.mode !== 'play') return;
     if (MOVE[k] || ACT.has(k) || k === 'Tab') e.preventDefault();

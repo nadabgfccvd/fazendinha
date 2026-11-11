@@ -96,6 +96,33 @@ await check('the farmer can walk to every workshop and open it', () => {
   }
   return (out.mill === 'mill' && out.barn === 'barn' && out.house === 'kitchen') || out;
 });
+await check('fishing: needs a rod; then cast at the dock, hook and land two fish', () => {
+  const F = window.__farm, G = F.G, s = G.state, f = G.fishing, ids = Object.keys(F.config.FISH);
+  const total = () => ids.reduce((a, id) => a + (s.inv[id] || 0), 0);
+  s.rod = false; f.begin('sea'); const blocked = G.mode !== 'fish';
+  s.rod = true; s.time = 12 / 24; f.begin('sea');
+  const before = total(); let guard = 0;
+  while (total() - before < 2 && guard++ < 30 * 300) {
+    if (f.state === 'bite') f.press(true);
+    if (f.state === 'reel') f.press(f.fx > f.zone.x + f.zone.v * 0.12);
+    F.step(1 / 30);
+  }
+  const caught = total() - before, inMode = G.mode === 'fish'; f.end();
+  return (blocked && caught >= 2 && inMode && G.mode === 'play' && s.stats.fish >= 2 && Object.keys(s.fish).length >= 1) || { blocked, caught, inMode, mode: G.mode, state: f.state };
+});
+await check('fishing spots are reachable on foot; the pond freezes in winter', () => {
+  const F = window.__farm, G = F.G, out = {};
+  G.state.rod = true; G.state.time = 10 / 24; G.game.setSeason('summer', true);
+  for (const id of ['fish_sea', 'fish_pond']) {
+    G.player.place(F.config.L.spawn.x, F.config.L.spawn.z, 0); G.controls.reset();
+    G.controls.tasks = [{ kind: 'it', it: G.interactables.find((it) => it.id === id) }];
+    let k = 0; for (; k < 30 * 60 && G.mode !== 'fish'; k++) F.step(1 / 30);
+    out[id] = G.mode === 'fish'; G.fishing.end();
+  }
+  G.game.setSeason('winter', true); G.fishing.begin('pond'); out.frozen = G.mode !== 'fish'; G.fishing.end();
+  G.game.setSeason('spring', true);
+  return (out.fish_sea && out.fish_pond && out.frozen) || out;
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

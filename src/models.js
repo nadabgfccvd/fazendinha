@@ -6,6 +6,7 @@ import { Builder } from './geo.js';
 import { M } from './materials.js';
 import { TAU, mulberry32 } from './utils.js';
 import { goodsBuilders } from './models-goods.js';
+import { fishBuilders } from './models-fish.js';
 
 export const P = {
   leaf: 0x4fa83d, leafDark: 0x35873a, leafLight: 0x7cc44a, pine: 0x2f8058, pineDark: 0x256a4b,
@@ -236,6 +237,13 @@ const itemBuilders = {
   },
   sprinkler(b) { sprinklerBase(b); b.geo(sprinklerHeadGeometry(), 0, 0.42, 0); },
   shovel(b) { b.geo(toolGeometry('shovel'), 0, 1.25, 0, { rx: Math.PI / 2, rz: 0.4, order: 'ZXY' }); },
+  rod(b) {
+    b.box(0.11, 0.5, 0.11, 0x8a4b2a, -0.42, 0, 0, { rz: -0.62 });
+    b.box(0.07, 1.75, 0.07, P.woodLight, 0.2, 0.2, 0, { rz: -0.62 });
+    b.cyl(0.12, 0.12, 0.1, 8, P.metalDark, -0.3, 0.42, 0.08, { rx: Math.PI / 2 });
+    b.box(0.025, 0.95, 0.025, 0xcfe0ee, 0.72, 0.62, 0);
+    b.ico(0.13, 1, 0xe2463a, 0.72, 0.56, 0, { jit: 0 }); b.ico(0.13, 1, 0xffffff, 0.72, 0.66, 0, { sy: 0.62, jit: 0 });
+  },
   boots(b) {
     for (const s of [-1, 1]) {
       b.box(0.24, 0.5, 0.28, 0x8a4b2a, s * 0.2, 0.1, -0.06);
@@ -256,7 +264,8 @@ const itemBuilders = {
   can2(b) { b.geo(canGeometry(0xf6c535), 0, 0.2, 0, { s: 2.2, ry: 0.5 }); },
 };
 
-Object.assign(itemBuilders, goodsBuilders);
+Object.assign(itemBuilders, goodsBuilders, fishBuilders);
+export const FISH_MODEL_IDS = Object.keys(fishBuilders);
 
 const itemCache = new Map();
 export function itemGeometry(id) {
@@ -312,6 +321,11 @@ export function toolGeometry(kind) {
     b.box(0.2, 0.24, 0.14, 0xcdb07a, 0, -0.2, 0.08);
     b.box(0.22, 0.05, 0.16, 0xb8985f, 0, 0.02, 0.08);
     b.box(0.1, 0.1, 0.02, P.leaf, 0, -0.14, 0.16);
+  } else if (kind === 'rod') {
+    b.box(0.05, 0.05, 0.5, 0x8a4b2a, 0, -0.025, 0.12);
+    b.box(0.035, 0.035, 1.9, P.woodLight, 0, -0.018, 1.3);
+    b.cyl(0.07, 0.07, 0.06, 8, P.metalDark, 0.05, -0.03, 0.32, { rz: Math.PI / 2 });
+    b.box(0.03, 0.03, 0.04, P.metal, 0, 0.02, 2.24);
   } else if (kind === 'basket') {
     b.cyl(0.2, 0.15, 0.18, 8, 0xc99a62, 0, -0.26, 0.1);
     b.cyl(0.21, 0.21, 0.035, 8, 0xa87945, 0, -0.09, 0.1);
