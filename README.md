@@ -28,7 +28,8 @@ top-left corner all the way to the **Golden Meadowlark**.
 - Chickens, cows and sheep that wander their pens, plus an orchard and Biscuit the dog
 - Market with selling, seeds, animals, upgrades and customer orders
 - Levels and unlocks, sprinklers, three watering cans, swift boots
-- Full day/night cycle, rain and rainbows, fireflies, butterflies, gulls, wind in the grass
+- Four seasons that repaint the whole island — blossom in spring, gold and red leaves in autumn, snow and a frozen pond in winter — and give every crop a favourite time of year
+- Full day/night cycle, rain and rainbows, summer thunderstorms, snowfall, fireflies, butterflies, gulls, wind in the grass
 - Click-to-move path-finding, task queue, touch support, responsive HUD
 - Procedural sound effects, a generative soundtrack and ambience (WebAudio)
 - Auto-save to `localStorage` (when the browser allows it)
@@ -50,7 +51,7 @@ npm run test:browser   # boots the built game in headless Chromium (needs: npx p
 | --- | --- |
 | `src/config.js` | All balance numbers, the island layout and the signature text |
 | `src/i18n.js` · `src/lang/*.js` · `src/prefs.js` | Translation layer, the English and Portuguese dictionaries, player preferences |
-| `src/quests.js` | The chain of goals |
+| `src/quests.js` · `src/seasons.js` | The chain of goals · the calendar, seasonal growth and weather odds |
 | `src/main.js` | Boot and frame loop |
 | `src/game.js` | Save state, economy, levels, goals, orders, time and weather |
 | `src/farm.js` · `src/animals.js` · `src/player.js` | Field tiles and crops · livestock, orchard, dog · the farmer |

@@ -123,6 +123,7 @@ export class AudioSys {
       case 'order': [76, 79, 84, 88, 91].forEach((n, i) => this.tone(midi(n), 0.24, { type: 'triangle', vol: 0.14, delay: i * 0.07 })); break;
       case 'sleep': [76, 72, 69, 65, 60].forEach((n, i) => this.tone(midi(n), 0.7, { vol: 0.13, delay: i * 0.28 })); break;
       case 'morning': [60, 64, 67, 72, 76].forEach((n, i) => this.tone(midi(n), 0.5, { type: 'triangle', vol: 0.12, delay: i * 0.13 })); break;
+      case 'thunder': N(2.6, { f: 240, vol: 0.5, attack: 0.02, to: 60 }); N(0.5, { f: 1400, type: 'bandpass', vol: 0.16, to: 300 }); T(58, 1.8, { to: 34, vol: 0.28, attack: 0.03 }); break;
       case 'firework': N(0.5, { f: 2600, type: 'bandpass', vol: 0.22, to: 500 }); T(900, 0.4, { to: 200, vol: 0.1 }); break;
       case 'win': [60, 64, 67, 72, 67, 72, 76, 79, 84].forEach((n, i) => this.tone(midi(n), 0.4, { type: 'triangle', vol: 0.16, delay: i * 0.12 })); [72, 76, 79, 84].forEach((n) => this.tone(midi(n), 1.6, { type: 'triangle', vol: 0.1, delay: 1.1 })); break;
       default: break;
@@ -189,7 +190,7 @@ export class AudioSys {
   ambience() {
     const c = this.ctx, t = c.currentTime;
     const rain = G.rainF || 0;
-    this.rainG.gain.setTargetAtTime(rain * 0.11, t, 0.3);
+    this.rainG.gain.setTargetAtTime(rain * 0.11 + (G.snowF || 0) * 0.012, t, 0.3);
     let surf = 0.012;
     if (G.player && G.mode !== 'title') surf = 0.006 + clamp((islandSDF(G.player.pos.x, G.player.pos.z) + 14) / 14) * 0.07;
     this.surfG.gain.setTargetAtTime(surf * (0.65 + 0.35 * Math.sin(t * 0.75)), t, 0.4);

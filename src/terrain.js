@@ -1,6 +1,7 @@
 // The island: analytic height field, faceted terrain mesh and the stylised ocean.
 
 import * as THREE from 'three';
+import { M } from './materials.js';
 import { ISLAND, L, HILLS, PATHS, FIELD, TILE } from './config.js';
 import { clamp, smoothstep, hash2, fbm, vnoise, segDist } from './utils.js';
 
@@ -56,7 +57,9 @@ const col = {
 };
 const _t = new THREE.Color();
 
+/** Colour of the ground at (x, z). Returns how grassy the spot is (0…1) — the season shader uses it. */
 function terrainColor(x, z, out) {
+  let grass = 0;
   const d = islandSDF(x, z);
   const n = fbm(x * 0.09, z * 0.09);
   const fine = hash2(Math.floor(x * 3.1) + 917, Math.floor(z * 3.1) - 331);
@@ -72,12 +75,13 @@ function terrainColor(x, z, out) {
     out.lerp(col.grassC, smoothstep(0.55, 0.8, vnoise(x * 0.21 + 40, z * 0.21 - 17)) * 0.6);
     out.lerp(col.hill, clamp(hills(x, z) / 3.4) * 0.55);
     // sandy fringe just above the beach
-    out.lerp(col.sand, smoothstep(-3.6, -1.6, d - n * 1.6) * 0.35);
+    const fringe = smoothstep(-3.6, -1.6, d - n * 1.6) * 0.35;
+    out.lerp(col.sand, fringe); grass = 1 - fringe;
     const p = pathDist(x, z) + (n - 0.5) * 0.7;
-    if (p < 0.95) out.lerp(fine > 0.5 ? col.dirt : col.dirtB, p < 0.6 ? 1 : 0.55);
+    if (p < 0.95) { out.lerp(fine > 0.5 ? col.dirt : col.dirtB, p < 0.6 ? 1 : 0.55); grass *= p < 0.6 ? 0 : 0.45; }
   }
   out.multiplyScalar(0.95 + fine * 0.1);
-  return out;
+  return grass;
 }
 
 export function buildTerrain() {
@@ -97,16 +101,16 @@ export function buildTerrain() {
         : [[x0, z0], [x0, z1], [x1, z0], [x1, z0], [x0, z1], [x1, z1]];
       for (let t = 0; t < 2; t++) {
         const a = tris[t * 3], b = tris[t * 3 + 1], c = tris[t * 3 + 2];
-        terrainColor((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, _t);
-        for (const p of [a, b, c]) { pos.push(p[0], meshH(p[0], p[1]), p[1]); colr.push(_t.r, _t.g, _t.b); }
+        const grass = terrainColor((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, _t);
+        for (const p of [a, b, c]) { pos.push(p[0], meshH(p[0], p[1]), p[1]); colr.push(_t.r, _t.g, _t.b, 1 - grass); }
       }
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 4));
   g.computeVertexNormals();
-  const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  const mesh = new THREE.Mesh(g, M.ground);
   mesh.receiveShadow = true;
   mesh.name = 'terrain';
   return mesh;

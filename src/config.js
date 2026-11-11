@@ -25,18 +25,25 @@ export const WET_TIME = 60;      // seconds a watered tile stays wet
 export const DAY_LENGTH = 300;   // real seconds for 24 in-game hours (nights run faster)
 export const REACH = 1.9;        // how far the farmer can reach
 
+// ── Seasons ──────────────────────────────────────────────────────────────────
+export const SEASON_DAYS = 3;                              // days per season (a year is four seasons)
+export const SEASON_GROWTH = { best: 1.3, winter: 0.65 };  // growth speed in a crop's best season / in winter (unless hardy)
+// chance of weather on a new day, by season: [rain, storm, snow]
+export const WEATHER = { spring: [0.34, 0, 0], summer: [0.12, 0.16, 0], autumn: [0.36, 0.04, 0], winter: [0, 0, 0.5] };
+
 // ── Crops ────────────────────────────────────────────────────────────────────
-// seed: price, grow: seconds of *watered* growth, sell: price, regrow: seconds
+// seed: price, grow: seconds of *watered* growth, sell: price, regrow: seconds,
+// best: the season in which the crop grows faster, hardy: not slowed down by winter
 // (display names live in src/lang/*.js under item.<id>, seeds.<id>, animal.<id> …)
 export const CROPS = {
-  wheat:      { seed: 4,  grow: 22,  sell: 10,  xp: 2,  level: 1 },
-  carrot:     { seed: 8,  grow: 34,  sell: 22,  xp: 4,  level: 1 },
-  tomato:     { seed: 24, grow: 46,  sell: 17,  xp: 4,  level: 2, regrow: 24 },
-  corn:       { seed: 18, grow: 58,  sell: 62,  xp: 8,  level: 3 },
-  strawberry: { seed: 55, grow: 56,  sell: 30,  xp: 6,  level: 4, regrow: 28 },
-  eggplant:   { seed: 36, grow: 74,  sell: 112, xp: 12, level: 5 },
-  pumpkin:    { seed: 60, grow: 96,  sell: 225, xp: 20, level: 6 },
-  sunflower:  { seed: 90, grow: 118, sell: 345, xp: 28, level: 7 },
+  wheat:      { seed: 4,  grow: 22,  sell: 10,  xp: 2,  level: 1, best: 'autumn', hardy: true },
+  carrot:     { seed: 8,  grow: 34,  sell: 22,  xp: 4,  level: 1, best: 'spring', hardy: true },
+  tomato:     { seed: 24, grow: 46,  sell: 17,  xp: 4,  level: 2, best: 'summer', regrow: 24 },
+  corn:       { seed: 18, grow: 58,  sell: 62,  xp: 8,  level: 3, best: 'summer' },
+  strawberry: { seed: 55, grow: 56,  sell: 30,  xp: 6,  level: 4, best: 'spring', regrow: 28 },
+  eggplant:   { seed: 36, grow: 74,  sell: 112, xp: 12, level: 5, best: 'autumn' },
+  pumpkin:    { seed: 60, grow: 96,  sell: 225, xp: 20, level: 6, best: 'autumn' },
+  sunflower:  { seed: 90, grow: 118, sell: 345, xp: 28, level: 7, best: 'summer' },
 };
 export const CROP_IDS = Object.keys(CROPS);
 

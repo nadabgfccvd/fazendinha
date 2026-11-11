@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mulberry32, hash2 } from './utils.js';
+import { TAG } from './materials.js';
 
 const _c = new THREE.Color();
 const _m = new THREE.Matrix4();
@@ -35,15 +36,18 @@ function setMatrix(x, y, z, o) {
 }
 
 export class Builder {
-  constructor(seed = 7) {
+  /** opts.tags: vertex colours get an alpha channel that carries a tag (foliage) for the season shader. */
+  constructor(seed = 7, opts = {}) {
     this.parts = [];
     this.rng = mulberry32(seed);
     this.jit = 0.03; // per-part lightness variation, gives a hand-painted feel
+    this.comps = opts.tags ? 4 : 3;
   }
 
   /**
    * Add a primitive.
-   * o: { rx, ry, rz, order, s, sx, sy, sz, jit (part jitter), face (per-face jitter), noise (vertex wobble) }
+   * o: { rx, ry, rz, order, s, sx, sy, sz, jit (part jitter), face (per-face jitter), noise (vertex wobble),
+   *      tag ('leaf' = foliage that follows the seasons, 'ever' = evergreen foliage) }
    */
   add(geo, color, x = 0, y = 0, z = 0, o = {}) {
     const g = geo.index ? geo.toNonIndexed() : geo;
@@ -51,7 +55,7 @@ export class Builder {
     if (o.noise) displace(g, o.noise, o.seed ?? ((this.rng() * 1e5) | 0));
     g.applyMatrix4(setMatrix(x, y, z, o));
     const n = g.attributes.position.count;
-    const col = new Float32Array(n * 3);
+    const nc = this.comps, col = new Float32Array(n * nc), tag = TAG[o.tag] ?? TAG.none;
     _c.set(color);
     const j = o.jit ?? this.jit;
     const k = 1 + (this.rng() - 0.5) * 2 * j;
@@ -59,10 +63,12 @@ export class Builder {
     for (let i = 0; i < n; i += 3) {
       const f = k * (fj ? 1 + (this.rng() - 0.5) * 2 * fj : 1);
       for (let v = 0; v < 3; v++) {
-        col[(i + v) * 3] = _c.r * f; col[(i + v) * 3 + 1] = _c.g * f; col[(i + v) * 3 + 2] = _c.b * f;
+        const k = (i + v) * nc;
+        col[k] = _c.r * f; col[k + 1] = _c.g * f; col[k + 2] = _c.b * f;
+        if (nc === 4) col[k + 3] = tag;
       }
     }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, nc));
     this.parts.push(g);
     return this;
   }
@@ -100,6 +106,12 @@ export class Builder {
   geo(geometry, x = 0, y = 0, z = 0, o = {}) {
     const g = geometry.clone();
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'color') g.deleteAttribute(k);
+    const src = g.attributes.color;
+    if (src.itemSize !== this.comps) {   // match this builder's colour layout (3 ↔ 4 components)
+      const out = new Float32Array(src.count * this.comps);
+      for (let i = 0; i < src.count; i++) { out[i * this.comps] = src.getX(i); out[i * this.comps + 1] = src.getY(i); out[i * this.comps + 2] = src.getZ(i); if (this.comps === 4) out[i * 4 + 3] = TAG.none; }
+      g.setAttribute('color', new THREE.BufferAttribute(out, this.comps));
+    }
     g.applyMatrix4(setMatrix(x, y, z, o));
     this.parts.push(g);
     return this;

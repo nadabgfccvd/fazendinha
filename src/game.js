@@ -6,12 +6,13 @@ import { t, fmtNum, fmtClock } from './i18n.js';
 import { TREE_TIME } from './animals.js';
 import { NT } from './farm.js';
 import { QUESTS } from './quests.js';
+import { seasonOf, rollWeather } from './seasons.js';
 
 // customer names used by saves from before the game was translated
 const OLD_WHO = { 'Granny Mabel': 'mabel', 'Chef Otto': 'otto', 'Captain Finn': 'finn', 'Miss Clover': 'clover', 'Baker Bo': 'bo', 'Old Pete': 'pete', 'Dr. Juniper': 'juniper', 'Little Wren': 'wren', 'Mayor Plum': 'plum', 'Farmer Hazel': 'hazel' };
 
 export class Game {
-  constructor() { this.saveT = 0; this.prevHour = 8; this.sleeping = false; this.fireT = 0; this.statueCollider = { x: L.statue.x, z: L.statue.z, r: 1.15 }; }
+  constructor() { this.saveT = 0; this.prevHour = 8; this.sleeping = false; this.fireT = 0; this.boltT = 3; this.thunderT = 0; this.statueCollider = { x: L.statue.x, z: L.statue.z, r: 1.15 }; }
 
   fresh() {
     const seeds = {}, inv = {};
@@ -67,7 +68,9 @@ export class Game {
   /** Start playing with the given state (fresh or loaded). */
   begin(state) {
     G.state = state; const s = state;
-    this.prevHour = s.time * 24; this.sleeping = false; G.rainF = s.rain && s.rain.on ? 1 : 0;
+    this.prevHour = s.time * 24; this.sleeping = false;
+    const wet = s.rain && s.rain.on, snowing = wet && s.rain.kind === 'snow'; G.rainF = wet && !snowing ? 1 : 0; G.snowF = snowing ? 1 : 0;
+    this.setSeason(seasonOf(s.day), true);
     while (s.orders.length < 3) s.orders.push(this.genOrder());
     G.farm.sync(); G.animals.sync(); G.player.refreshCan();
     const sx = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.px : L.spawn.x, sz = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.pz : L.spawn.z;
@@ -75,6 +78,7 @@ export class Game {
     this.showStatue(s.statue);
     G.controls.reset(); G.ui.dirty = true; G.ui.refresh(true);
   }
+  setSeason(season, instant) { G.season = season; G.world.setSeason(season, instant); if (G.ui) G.ui.dirty = true; }
   showStatue(on) {
     G.world.statue.visible = on;
     const k = G.colliders.indexOf(this.statueCollider);
@@ -229,8 +233,12 @@ export class Game {
   }
   newDay() {
     const s = G.state; s.day++;
-    s.rain = s.day === 2 || Math.random() < 0.3 ? { at: rand(0.36, 0.6), left: rand(40, 62), on: false, done: false } : null;
-    G.ui.banner(t('hud.day', { n: s.day }), t(s.rain ? 'banner.rainDay' : 'banner.sunDay'));
+    const season = seasonOf(s.day), kind = s.day === 2 ? 'rain' : rollWeather(season, Math.random());
+    s.rain = kind ? { kind, at: rand(0.36, 0.6), left: rand(40, 62), on: false, done: false } : null;
+    if (season !== G.season) {   // a new season: the island changes its clothes
+      this.setSeason(season, this.sleeping);
+      G.ui.banner(t('season.arrived.' + season), t('season.sub.' + season)); G.audio.play('quest', 0.2);
+    } else G.ui.banner(t('hud.day', { n: s.day }), t(kind ? `banner.${kind}Day` : 'banner.sunDay'));
     G.ui.dirty = true; this.save();
   }
   win() {
@@ -248,12 +256,19 @@ export class Game {
     const h = this.hour();
     if (this.prevHour < 6 && h >= 6) this.newDay();
     this.prevHour = h;
-    const r = s.rain;
+    const r = s.rain, kind = r ? r.kind || 'rain' : null;
     if (r && !r.done) {
-      if (!r.on && s.time >= r.at && h < 20) { r.on = true; G.ui.toast(t('toast.rainStart'), 'info', 4); }
-      if (r.on) { r.left -= dt; if (r.left <= 0) { r.on = false; r.done = true; G.sky.showRainbow(55); G.ui.toast(t('toast.rainEnd'), 'good', 4); } }
+      if (!r.on && s.time >= r.at && h < 20) { r.on = true; G.ui.toast(t(`toast.${kind}Start`), 'info', 4); }
+      if (r.on) {
+        r.left -= dt;
+        if (r.left <= 0) { r.on = false; r.done = true; if (kind === 'snow') G.ui.toast(t('toast.snowEnd'), 'good', 4); else { G.sky.showRainbow(55); G.ui.toast(t('toast.rainEnd'), 'good', 4); } }
+      }
     }
-    G.rainF = damp(G.rainF || 0, r && r.on ? 1 : 0, 0.9, dt);
+    const wet = !!(r && r.on);
+    G.rainF = damp(G.rainF || 0, wet && kind !== 'snow' ? 1 : 0, 0.9, dt);
+    G.snowF = damp(G.snowF || 0, wet && kind === 'snow' ? 1 : 0, 0.9, dt);
+    if (wet && kind === 'storm') { this.boltT -= dt; if (this.boltT <= 0) { this.boltT = rand(3.5, 9); G.sky.flash = 1; this.thunderT = rand(0.25, 1.1); } }
+    if (this.thunderT > 0) { this.thunderT -= dt; if (this.thunderT <= 0) G.audio.play('thunder'); }
     if (this.fireT > 0) {
       const before = Math.floor(this.fireT / 0.45); this.fireT -= dt;
       if (Math.floor(this.fireT / 0.45) !== before) {

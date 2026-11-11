@@ -74,7 +74,7 @@ export class FX {
     this.glow = new Pool(scene, cube, new THREE.MeshBasicMaterial({ toneMapped: false }), 420);
     this.heartPool = new Pool(scene, heartGeometry(), new THREE.MeshBasicMaterial({ toneMapped: false }), 48);
     this.smoke = new Pool(scene, new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ flatShading: true, transparent: true, opacity: 0.86 }), 40);
-    this.smokeT = 0; this.petalT = 0; this.splashT = 0;
+    this.smokeT = 0; this.petalT = 0; this.splashT = 0; this.leafT = 0;
 
     // rain
     const N = 900, rp = new Float32Array(N * 6);
@@ -85,11 +85,23 @@ export class FX {
     this.rain.frustumCulled = false; this.rain.visible = false; this.rain.renderOrder = 6;
     scene.add(this.rain);
 
+    // snow: soft flakes that drift down around the farmer
+    const softDot = (mid, edge) => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+      const dc = cv.getContext('2d'), gr = dc.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, mid); gr.addColorStop(1, edge);
+      dc.fillStyle = gr; dc.fillRect(0, 0, 64, 64); return cv;
+    };
+    const SN = 850, sp = new Float32Array(SN * 3);
+    this.snowN = SN; this.snowSeed = [];
+    for (let i = 0; i < SN; i++) this.snowSeed.push([rand(-26, 26), rand(0, 22), rand(-26, 26), rand(0.7, 1.4), rand(TAU)]);
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3).setUsage(THREE.DynamicDrawUsage));
+    this.snow = new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.3, map: new THREE.CanvasTexture(softDot('rgba(255,255,255,0.85)', 'rgba(255,255,255,0)')), transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    this.snow.frustumCulled = false; this.snow.visible = false; this.snow.renderOrder = 6;
+    scene.add(this.snow);
+
     // fireflies
-    const dot = document.createElement('canvas'); dot.width = dot.height = 64;
-    const dc = dot.getContext('2d'), gr = dc.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,210,0.75)'); gr.addColorStop(1, 'rgba(255,255,160,0)');
-    dc.fillStyle = gr; dc.fillRect(0, 0, 64, 64);
+    const dot = softDot('rgba(255,255,210,0.75)', 'rgba(255,255,160,0)');
     const FN = 70, fp = new Float32Array(FN * 3), fc = new Float32Array(FN * 3);
     this.flies = []; const rng = mulberry32(77);
     for (let i = 0; i < FN; i++) {
@@ -186,10 +198,30 @@ export class FX {
     }
     // cherry petals
     this.petalT -= dt;
-    if (this.petalT <= 0 && G.world.blossoms) {
+    if (this.petalT <= 0 && G.world.blossoms && G.season === 'spring') {
       this.petalT = 0.28; const b = pick(G.world.blossoms);
       this.lit.spawn({ x: b.x + rand(-1.5, 1.5), y: rand(1.8, 3.8), z: b.z + rand(-1.5, 1.5), vx: rand(0.2, 0.9), vy: rand(-0.2, 0.3), vz: rand(-0.4, 0.4), size: rand(0.07, 0.11), sy: 0.2, life: rand(2.2, 3.4), color: Math.random() < 0.5 ? 0xffc4d8 : 0xf7a8c6, g: 0.9, drag: 1.2, spin: 5 });
     }
+
+    // autumn leaves let go of the trees near the camera
+    if (G.season === 'autumn') {
+      this.leafT -= dt;
+      if (this.leafT <= 0) {
+        this.leafT = 0.07; const tr = pick(G.world.leafTrees), f = G.cam.target;
+        if (Math.hypot(tr.x - f.x, tr.z - f.z) < 34) this.lit.spawn({ x: tr.x + rand(-1.4, 1.4) * tr.s, y: rand(2.2, 4.2) * tr.s, z: tr.z + rand(-1.4, 1.4) * tr.s, vx: rand(0.3, 1.2), vy: rand(-0.4, 0.1), vz: rand(-0.5, 0.5), size: rand(0.1, 0.16), sy: 0.16, life: rand(3.2, 4.8), color: pick([0xf0c63a, 0xe98a2b, 0xc8472d, 0xd9a02f]), g: 1.0, drag: 1.5, spin: 3.4, floor: 0.06 });
+      }
+    }
+    // snowfall
+    const snowF = G.snowF || 0;
+    if (snowF > 0.01) {
+      this.snow.visible = true; this.snow.material.opacity = snowF * 0.95;
+      const pos = this.snow.geometry.attributes.position.array, f = G.mode === 'title' ? G.cam.target : G.player.pos;
+      for (let i = 0; i < this.snowN; i++) {
+        const s = this.snowSeed[i]; s[1] -= 2.3 * s[3] * dt; if (s[1] < -0.5) { s[1] += 22; s[0] = rand(-26, 26); s[2] = rand(-26, 26); }
+        pos[i * 3] = f.x + s[0] + Math.sin(t * 0.9 + s[4]) * 0.7; pos[i * 3 + 1] = s[1]; pos[i * 3 + 2] = f.z + s[2] + Math.cos(t * 0.7 + s[4]) * 0.5;
+      }
+      this.snow.geometry.attributes.position.needsUpdate = true;
+    } else this.snow.visible = false;
 
     // rain
     if (rainF > 0.01) {
@@ -209,7 +241,7 @@ export class FX {
     } else this.rain.visible = false;
 
     // fireflies
-    const night = sky.night * (1 - rainF);
+    const night = sky.night * (1 - rainF) * (G.season === 'winter' ? 0 : 1);
     this.flyPts.visible = night > 0.03;
     if (this.flyPts.visible) {
       const p = this.flyPts.geometry.attributes.position.array, c = this.flyPts.geometry.attributes.color.array;
@@ -223,7 +255,7 @@ export class FX {
     }
 
     // butterflies
-    const dayVis = sky.day > 0.55 && rainF < 0.3;
+    const dayVis = sky.day > 0.55 && rainF < 0.3 && (G.season === 'spring' || G.season === 'summer');
     for (const b of this.butterflies) {
       b.visible = dayVis; if (!dayVis) continue;
       const u = b.userData; u.t -= dt;

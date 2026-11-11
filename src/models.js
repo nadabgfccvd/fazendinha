@@ -323,7 +323,7 @@ export function toolGeometry(kind) {
 export function makeHumanoid(o = {}) {
   const c = { skin: P.skin, hair: P.hair, shirt: P.shirt, pants: P.denim, bib: P.denim, boot: P.boot, hat: 'straw', hatBand: 0xd9453a, ...o };
   const mesh = (b, parent, x = 0, y = 0, z = 0) => {
-    const m = new THREE.Mesh(b.build(), M.solid);
+    const m = new THREE.Mesh(b.build(), M.char);
     m.castShadow = true; m.position.set(x, y, z); parent.add(m); return m;
   };
   const root = new THREE.Group();
@@ -388,7 +388,7 @@ export function makeHumanoid(o = {}) {
 //  Animals — { root, body, head, legs[], tail, extra }
 // ─────────────────────────────────────────────────────────────────────────────
 const part = (b, parent, x = 0, y = 0, z = 0) => {
-  const m = new THREE.Mesh(b.build(), M.solid);
+  const m = new THREE.Mesh(b.build(), M.char);
   m.castShadow = true; m.position.set(x, y, z); parent.add(m); return m;
 };
 
@@ -528,45 +528,45 @@ export function duckGeometry(color = 0xfdfaf0) {
 //  Trees, bushes, rocks
 // ─────────────────────────────────────────────────────────────────────────────
 export function oakGeometry(seed = 1, cols = [P.leaf, P.leafLight, P.leafDark]) {
-  const b = new Builder(seed), r = mulberry32(seed);
+  const b = new Builder(seed, { tags: true }), r = mulberry32(seed), tag = 'leaf';
   b.cyl(0.2, 0.34, 1.9, 6, P.woodDark, 0, 0, 0);
   b.box(0.12, 0.7, 0.12, P.woodDark, 0.3, 1.2, 0, { rz: -0.8 });
-  b.ico(1.35, 1, cols[0], 0, 2.9, 0, { noise: 0.16, face: 0.07, sy: 0.92 });
-  b.ico(0.95, 1, cols[1], 0.85 + r() * 0.2, 2.4, 0.3, { noise: 0.12, face: 0.07 });
-  b.ico(0.9, 1, cols[2], -0.8, 2.3 + r() * 0.2, -0.3, { noise: 0.12, face: 0.07 });
-  b.ico(0.8, 1, cols[1], 0.1, 3.7, -0.15, { noise: 0.1, face: 0.07 });
-  b.ico(0.7, 1, cols[0], -0.1, 2.5, 0.85, { noise: 0.1, face: 0.07 });
+  b.ico(1.35, 1, cols[0], 0, 2.9, 0, { noise: 0.16, face: 0.07, sy: 0.92, tag });
+  b.ico(0.95, 1, cols[1], 0.85 + r() * 0.2, 2.4, 0.3, { noise: 0.12, face: 0.07, tag });
+  b.ico(0.9, 1, cols[2], -0.8, 2.3 + r() * 0.2, -0.3, { noise: 0.12, face: 0.07, tag });
+  b.ico(0.8, 1, cols[1], 0.1, 3.7, -0.15, { noise: 0.1, face: 0.07, tag });
+  b.ico(0.7, 1, cols[0], -0.1, 2.5, 0.85, { noise: 0.1, face: 0.07, tag });
   return b.build();
 }
 export function pineGeometry(seed = 2) {
-  const b = new Builder(seed);
+  const b = new Builder(seed, { tags: true }), tag = 'ever';
   b.cyl(0.16, 0.26, 1.2, 6, P.woodDark, 0, 0, 0);
-  b.cone(1.35, 1.7, 7, P.pineDark, 0, 0.9, 0, { face: 0.06 });
-  b.cone(1.08, 1.5, 7, P.pine, 0, 1.9, 0, { face: 0.06, ry: 0.4 });
-  b.cone(0.78, 1.3, 7, 0x3a9163, 0, 2.8, 0, { face: 0.06, ry: 0.8 });
-  b.cone(0.46, 1.0, 7, 0x45a06e, 0, 3.6, 0, { face: 0.06, ry: 1.2 });
+  b.cone(1.35, 1.7, 7, P.pineDark, 0, 0.9, 0, { face: 0.06, tag });
+  b.cone(1.08, 1.5, 7, P.pine, 0, 1.9, 0, { face: 0.06, ry: 0.4, tag });
+  b.cone(0.78, 1.3, 7, 0x3a9163, 0, 2.8, 0, { face: 0.06, ry: 0.8, tag });
+  b.cone(0.46, 1.0, 7, 0x45a06e, 0, 3.6, 0, { face: 0.06, ry: 1.2, tag });
   return b.build();
 }
 export function palmGeometry(seed = 3) {
-  const b = new Builder(seed);
+  const b = new Builder(seed, { tags: true });
   let x = 0;
   for (let k = 0; k < 6; k++) { b.cyl(0.15 - k * 0.012, 0.17 - k * 0.012, 0.62, 6, k % 2 ? 0xa9824f : 0x97703f, x, k * 0.58, 0, { rz: -0.12 }); x += 0.075; }
   const top = 3.5;
   for (let k = 0; k < 7; k++) {
     const a = (k / 7) * TAU;
-    b.box(0.34, 0.04, 1.5, k % 2 ? 0x4fae4a : 0x3f9a43, x + Math.sin(a) * 0.68, top - 0.2, Math.cos(a) * 0.68, { ry: a, rx: 0.5, order: 'YXZ' });
-    b.box(0.22, 0.04, 0.8, k % 2 ? 0x4fae4a : 0x3f9a43, x + Math.sin(a) * 1.5, top - 0.82, Math.cos(a) * 1.5, { ry: a, rx: 1.05, order: 'YXZ' });
+    b.box(0.34, 0.04, 1.5, k % 2 ? 0x4fae4a : 0x3f9a43, x + Math.sin(a) * 0.68, top - 0.2, Math.cos(a) * 0.68, { ry: a, rx: 0.5, order: 'YXZ', tag: 'ever' });
+    b.box(0.22, 0.04, 0.8, k % 2 ? 0x4fae4a : 0x3f9a43, x + Math.sin(a) * 1.5, top - 0.82, Math.cos(a) * 1.5, { ry: a, rx: 1.05, order: 'YXZ', tag: 'ever' });
   }
   b.ico(0.13, 0, 0x6b4a2a, x + 0.12, top - 0.08, 0.1); b.ico(0.13, 0, 0x6b4a2a, x - 0.12, top - 0.1, -0.06);
   return b.build();
 }
 export function appleTreeGeometry(seed = 4) {
-  const b = new Builder(seed);
+  const b = new Builder(seed, { tags: true }), tag = 'leaf';
   b.cyl(0.22, 0.36, 1.6, 6, P.woodDark, 0, 0, 0);
-  b.ico(1.45, 1, 0x58b046, 0, 2.7, 0, { noise: 0.14, face: 0.07, sy: 0.9 });
-  b.ico(0.95, 1, 0x6cc050, 0.9, 2.35, 0.2, { noise: 0.1, face: 0.07 });
-  b.ico(0.95, 1, 0x4a9e40, -0.85, 2.4, -0.2, { noise: 0.1, face: 0.07 });
-  b.ico(0.85, 1, 0x6cc050, 0, 3.45, 0, { noise: 0.1, face: 0.07 });
+  b.ico(1.45, 1, 0x58b046, 0, 2.7, 0, { noise: 0.14, face: 0.07, sy: 0.9, tag });
+  b.ico(0.95, 1, 0x6cc050, 0.9, 2.35, 0.2, { noise: 0.1, face: 0.07, tag });
+  b.ico(0.95, 1, 0x4a9e40, -0.85, 2.4, -0.2, { noise: 0.1, face: 0.07, tag });
+  b.ico(0.85, 1, 0x6cc050, 0, 3.45, 0, { noise: 0.1, face: 0.07, tag });
   return b.build();
 }
 export const APPLE_SPOTS = [[1.25, 2.3, 0.75], [-1.2, 2.5, 0.6], [0.3, 2.0, 1.4], [-0.45, 3.2, 1.05], [0.85, 3.3, 0.6], [1.6, 2.8, -0.3], [-1.55, 2.1, -0.5], [0.1, 2.6, -1.45], [-0.7, 1.9, 1.15]];
@@ -576,10 +576,10 @@ export function applesGeometry() {
   return b.build();
 }
 export function bushGeometry(seed = 6, berry = 0) {
-  const b = new Builder(seed);
-  b.ico(0.6, 1, P.leaf, 0, 0.42, 0, { noise: 0.1, face: 0.08, sy: 0.8 });
-  b.ico(0.45, 0, P.leafLight, 0.45, 0.34, 0.1, { face: 0.08 });
-  b.ico(0.42, 0, P.leafDark, -0.4, 0.3, -0.15, { face: 0.08 });
+  const b = new Builder(seed, { tags: true }), tag = 'leaf';
+  b.ico(0.6, 1, P.leaf, 0, 0.42, 0, { noise: 0.1, face: 0.08, sy: 0.8, tag });
+  b.ico(0.45, 0, P.leafLight, 0.45, 0.34, 0.1, { face: 0.08, tag });
+  b.ico(0.42, 0, P.leafDark, -0.4, 0.3, -0.15, { face: 0.08, tag });
   if (berry) for (let k = 0; k < 7; k++) { const a = k * 2.4; b.ico(0.07, 0, berry, Math.sin(a) * 0.5, 0.35 + (k % 3) * 0.16, Math.cos(a) * 0.48); }
   return b.build();
 }

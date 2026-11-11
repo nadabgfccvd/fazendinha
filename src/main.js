@@ -90,7 +90,7 @@ async function boot() {
     if (mode === 'play') mv = G.controls.update(dt, t);
     if (mode === 'play' || mode === 'market') { game.update(dt); G.farm.update(dt, t); G.animals.update(dt, t); }
     if (mode !== 'menu') G.player.update(dt, mv, t);
-    const rain = G.rainF || 0;
+    const rain = Math.max(G.rainF || 0, (G.snowF || 0) * 0.6);
     windUniforms.uTime.value = t; windUniforms.uWind.value = 1 + rain * 1.3; G.ocean.material.uniforms.uTime.value = t;
     G.cam.update(dt, mode);
     G.sky.update(G.state.time, rain, dt, G.cam.target, camera);

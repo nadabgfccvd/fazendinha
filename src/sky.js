@@ -78,6 +78,8 @@ export class Sky {
     scene.add(this.sun, this.sun.target);
 
     scene.fog = new THREE.Fog(0xbfe4ff, 90, 420);
+    this.seasonLight = new THREE.Color(1, 1, 1); this.seasonSun = 1;   // set by World.easeSeason
+    this.flash = 0;                                                    // lightning: set to 1, decays by itself
 
     // clouds
     this.clouds = [];
@@ -140,6 +142,7 @@ export class Sky {
     // sky colours
     this.top.copy(K.nightTop).lerp(K.dayTop, day).lerp(K.duskTop, dusk * 0.55).lerp(K.rainTop, rain * 0.75 * (0.25 + day * 0.75));
     this.hor.copy(K.nightHor).lerp(K.dayHor, day).lerp(K.duskHor, dusk * 0.9).lerp(K.rainHor, rain * 0.8 * (0.25 + day * 0.75));
+    if (this.flash > 0) { this.top.lerp(_white, this.flash * 0.5); this.hor.lerp(_white, this.flash * 0.65); }
     const u = this.domeMat.uniforms;
     u.uTop.value.copy(this.top); u.uHor.value.copy(this.hor);
     u.uSunCol.value.copy(K.sun).lerp(K.sunLow, dusk);
@@ -152,11 +155,11 @@ export class Sky {
     this.scene.fog.far = lerp(420, 230, rain);
 
     // key light: sun by day, moon by night (cross-faded through zero at the horizon)
-    const sunI = 3.1 * smoothstep(0.0, 0.3, e) * (1 - rain * 0.68);
+    const sunI = 3.1 * smoothstep(0.0, 0.3, e) * (1 - rain * 0.68) * this.seasonSun;
     const moonI = 1.15 * smoothstep(0.02, 0.3, -e) * (1 - rain * 0.4);
     if (e > 0.01) {
       this.lightDir.copy(this.sunDir);
-      this.sun.color.copy(K.sun).lerp(K.sunLow, clamp(dusk * 1.1));
+      this.sun.color.copy(K.sun).lerp(K.sunLow, clamp(dusk * 1.1)).multiply(this.seasonLight);
       this.sun.intensity = sunI;
     } else {
       this.lightDir.copy(this.moonDir);
@@ -170,7 +173,9 @@ export class Sky {
 
     this.hemi.color.copy(K.hemiNight).lerp(K.hemiDay, day).lerp(K.hemiDusk, dusk * 0.45).lerp(K.hemiRain, rain * 0.6 * day);
     this.hemi.groundColor.copy(K.gndNight).lerp(K.gndDay, day);
-    this.hemi.intensity = lerp(1.3, 1.65, day) * (1 - rain * 0.2);
+    this.hemi.color.multiply(this.seasonLight);
+    this.hemi.intensity = lerp(1.3, 1.65, day) * (1 - rain * 0.2) + this.flash * 3.4;
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 4.5);
 
     // lamps & windows
     const glow = 1 - smoothstep(-0.02, 0.22, e - rain * 0.12);
@@ -202,4 +207,4 @@ export class Sky {
     } else this.rainbow.visible = false;
   }
 }
-const _warm = new THREE.Color(0xffe2a8);
+const _warm = new THREE.Color(0xffe2a8), _white = new THREE.Color(0xffffff);

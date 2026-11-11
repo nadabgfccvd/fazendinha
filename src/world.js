@@ -3,7 +3,8 @@
 
 import * as THREE from 'three';
 import { Builder } from './geo.js';
-import { M } from './materials.js';
+import { M, sceneryMaterial, seasonUniforms } from './materials.js';
+import { SEASON_LOOK } from './seasons.js';
 import { buildTerrain, buildOcean, islandSDF, terrainHeight, pathDist } from './terrain.js';
 import * as MD from './models.js';
 import * as BD from './buildings.js';
@@ -49,7 +50,7 @@ export class World {
     const box = (x0, z0, x1, z1) => col.push({ x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1) });
     const circle = (x, z, r) => col.push({ x, z, r });
     const own = (geo, x, z, ry = 0) => {            // a building with its own mesh/material (for hover highlight)
-      const m = new THREE.Mesh(geo, M.solid.clone());
+      const m = new THREE.Mesh(geo, sceneryMaterial());
       m.material.emissive = new THREE.Color(0xfff2c0); m.material.emissiveIntensity = 0;
       m.position.set(x, terrainHeight(x, z), z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true;
       scene.add(m); return m;
@@ -179,7 +180,7 @@ export class World {
     }
     this.ducks = [];
     for (let i = 0; i < 3; i++) {
-      const d = new THREE.Mesh(MD.duckGeometry(i === 2 ? 0xf7dc6f : 0xfdfaf0), M.solid); d.castShadow = true;
+      const d = new THREE.Mesh(MD.duckGeometry(i === 2 ? 0xf7dc6f : 0xfdfaf0), M.char); d.castShadow = true;
       d.userData = { a: (i / 3) * TAU, r: 1.2 + i * 0.75, sp: (0.16 + i * 0.05) * (i % 2 ? -1 : 1) };
       if (i === 2) d.scale.setScalar(0.7);
       scene.add(d); this.ducks.push(d);
@@ -272,8 +273,11 @@ export class World {
     instanced(MD.oakGeometry(11), M.tree, oaks);
     instanced(MD.oakGeometry(12, [0x6cbc45, 0x8ccf52, 0x4c9f3c]), M.tree, oaks2);
     instanced(MD.pineGeometry(13), M.tree, pines);
-    instanced(MD.oakGeometry(14, [0xf7a8c6, 0xfcc4d8, 0xee8fb3]), M.tree, blossoms);
+    // the cherry trees wear blossom in spring and plain leaves for the rest of the year
+    this.blossomPink = instanced(MD.oakGeometry(14, [0xf7a8c6, 0xfcc4d8, 0xee8fb3]), M.tree, blossoms);
+    this.blossomGreen = instanced(MD.oakGeometry(14, [0x62b84a, 0x84cc58, 0x479a3c]), M.tree, blossoms);
     this.blossoms = blossoms;
+    this.leafTrees = [...oaks, ...oaks2, ...blossoms];
 
     // palms on the beach
     const palms = [];
@@ -387,11 +391,29 @@ export class World {
     });
   }
 
+  /** Dress the island for a season. `instant` skips the gradual change (loading, waking up). */
+  setSeason(name, instant = false) {
+    this.season = name; this.look = SEASON_LOOK[name];
+    this.blossomPink.visible = name === 'spring'; this.blossomGreen.visible = name !== 'spring';
+    for (const d of this.ducks) d.visible = name !== 'winter';
+    if (instant) this.easeSeason(1);
+  }
+  easeSeason(k) {
+    const u = seasonUniforms, look = this.look, sky = G.sky;
+    u.uAutumn.value = lerp(u.uAutumn.value, look.autumn, k); u.uSnow.value = lerp(u.uSnow.value, look.snow, k); u.uFlower.value = lerp(u.uFlower.value, look.flower, k);
+    const c = u.uLeafTint.value; c.r = lerp(c.r, look.tint[0], k); c.g = lerp(c.g, look.tint[1], k); c.b = lerp(c.b, look.tint[2], k);
+    const l = sky.seasonLight; l.r = lerp(l.r, look.light[0], k); l.g = lerp(l.g, look.light[1], k); l.b = lerp(l.b, look.light[2], k);
+    sky.seasonSun = lerp(sky.seasonSun, look.sun, k);
+    // the pond freezes over
+    M.pondWater.color.setHex(0x4fb4e6).lerp(_ice, u.uSnow.value); M.pondWater.opacity = lerp(0.82, 0.96, u.uSnow.value);
+  }
+
   /** Repaint every text sign (after a language change). */
   relabel() { for (const m of this.labels) m.userData.redraw(); }
 
   update(dt, t) {
     const sky = G.sky;
+    if (this.look) this.easeSeason(1 - Math.exp(-dt * 0.5));
     this.blades.rotation.z -= dt * (0.55 + sky.rain * 0.9);
     this.boat.position.y = ISLAND.water + 0.1 + Math.sin(t * 1.3) * 0.07;
     this.boat.rotation.z = Math.sin(t * 1.1) * 0.06; this.boat.rotation.x = Math.sin(t * 0.8 + 1) * 0.04;
@@ -429,3 +451,4 @@ export function around(cx, cz, r, px, pz) {
   let dx = px - cx, dz = pz - cz; const d = Math.hypot(dx, dz) || 1;
   return { x: cx + (dx / d) * r, z: cz + (dz / d) * r };
 }
+const _ice = new THREE.Color(0xd6ecf8);

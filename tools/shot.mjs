@@ -2,10 +2,11 @@
 //   node tools/shot.mjs "<js> => name ||| <js> => name2" [width] [height]
 // Each step runs <js> as an async function body inside the page (with `F` = window.__farm and
 // `G` = the game context), then saves /tmp/shots/<name>.png. Use "-" as the name to skip the shot.
+// `@tools/snippets/mid.js` inside a step is replaced by the contents of that file.
 // Environment: SHOT_DIR (output folder), SHOT_URL (page to open; defaults to the built index.html),
 //              SHOT_LANG (browser locale, e.g. pt-BR), SHOT_SAVE (JSON string preloaded as the save).
 import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -29,7 +30,8 @@ await page.waitForFunction(() => window.__ready === true, null, { timeout: 12000
 
 for (const part of script.split('|||').map((s) => s.trim()).filter(Boolean)) {
   const i = part.lastIndexOf('=>');
-  const code = i < 0 ? '' : part.slice(0, i).trim();
+  let code = i < 0 ? '' : part.slice(0, i).trim();
+  code = code.replace(/@([\w./-]+\.js)/g, (m, file) => readFileSync(path.join(root, file), 'utf8'));   // @tools/snippets/mid.js inlines a file
   const name = (i < 0 ? part : part.slice(i + 2)).trim();
   if (code) {
     const res = await page.evaluate(async (c) => {

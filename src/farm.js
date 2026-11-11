@@ -9,6 +9,7 @@ import { textPlane, around } from './world.js';
 import { FIELD, TILE, PLOT, PLOTS, PLOT_COSTS, CROPS, WET_TIME } from './config.js';
 import { G, TAU, clamp, hash2, rand, mulberry32 } from './utils.js';
 import { t, fmtSecs, fmtNum, itemName, seedsName } from './i18n.js';
+import { growthRate } from './seasons.js';
 
 export const NT = FIELD.cols * FIELD.rows;
 const DRY = new THREE.Color(0xb07a4c), WET = new THREE.Color(0x6a452d);
@@ -25,8 +26,8 @@ export class Farm {
       this.cx[i] = FIELD.x0 + (c + 0.5) * TILE; this.cz[i] = FIELD.z0 + (r + 0.5) * TILE;
       this.plotOf[i] = PLOTS.findIndex((p) => p.px === ((c / PLOT) | 0) && p.pz === ((r / PLOT) | 0));
     }
-    const inst = (geo, shadow) => {
-      const m = new THREE.InstancedMesh(geo, M.solid, NT);
+    const inst = (geo, mat, shadow) => {
+      const m = new THREE.InstancedMesh(geo, mat, NT);
       m.receiveShadow = true; m.castShadow = shadow; m.frustumCulled = false;
       _d.scale.setScalar(0); _d.updateMatrix();
       for (let i = 0; i < NT; i++) { m.setMatrixAt(i, _d.matrix); m.setColorAt(i, _c.setHex(0xffffff)); }
@@ -34,12 +35,12 @@ export class Farm {
     };
     // soft grass pads mark the tiles you can till
     let b = new Builder(1); b.jit = 0; b.box(1.36, 0.03, 1.36, 0xffffff, 0, 0.004, 0);
-    this.pads = inst(b.build(), false);
+    this.pads = inst(b.build(), M.pad, false);
     for (let i = 0; i < NT; i++) this.pads.setColorAt(i, _c.setHex(0x9bd957).multiplyScalar(0.94 + hash2(i, 7) * 0.12));
     // tilled soil with furrows
     b = new Builder(2); b.jit = 0; b.box(1.4, 0.1, 1.4, 0xe4e4e4, 0, 0, 0);
     for (let k = 0; k < 4; k++) b.box(1.3, 0.07, 0.17, 0xffffff, 0, 0.1, -0.5 + k * 0.335);
-    this.soil = inst(b.build(), false);
+    this.soil = inst(b.build(), M.soil, false);
     this.crops = new Array(NT).fill(null);
     this.sprinklers = new Array(NT).fill(null);
     this.sparkT = new Float32Array(NT);
@@ -153,7 +154,7 @@ export class Farm {
       const info = CROPS[T.c], name = itemName(T.c);
       if (T.g >= info.grow) return { kind: 'harvest', label: t('tile.harvest', { name }) };
       if (T.w <= 0) return s.water > 0 ? { kind: 'water', label: t('tile.water', { name }) } : { kind: null, label: t('tile.thirsty', { name }), why: t('tile.canEmpty') };
-      const left = fmtSecs(info.grow - T.g);
+      const left = fmtSecs((info.grow - T.g) / growthRate(T.c, G.season));
       return { kind: null, label: t('tile.left', { name, t: left }), why: t('tile.growing', { name, t: left }), quiet: true };
     }
     if (sel === 'sprinkler') return s.sprinklers > 0 ? { kind: 'sprinkler', label: t('tile.placeSprinkler') } : { kind: null, label: t('tile.soil'), why: t('tile.noSprinklers') };
@@ -166,7 +167,7 @@ export class Farm {
   perform(i, kind) {
     const s = G.state, T = s.tiles[i], x = this.cx[i], z = this.cz[i], fx = G.fx, au = G.audio, game = G.game;
     if (this.actionFor(i).kind !== kind) return false;
-    const wetNow = (G.rainF || 0) > 0.5 ? WET_TIME : 0;
+    const wetNow = Math.max(G.rainF || 0, G.snowF || 0) > 0.5 ? WET_TIME : 0;
     switch (kind) {
       case 'till': T.t = 1; T.w = wetNow; fx.dirt(x, 0.1, z, 10); au.play('till'); game.emit('till'); break;
       case 'plant': {
@@ -258,7 +259,7 @@ export class Farm {
   /** Advance growth by `sec` seconds on every watered crop (used when sleeping). */
   boost(sec) {
     const tiles = G.state.tiles;
-    for (let i = 0; i < NT; i++) { const T = tiles[i]; if (T.c && T.w > 0 && T.g < CROPS[T.c].grow) { T.g = Math.min(CROPS[T.c].grow, T.g + sec); this.setCrop(i, false); } }
+    for (let i = 0; i < NT; i++) { const T = tiles[i]; if (T.c && T.w > 0 && T.g < CROPS[T.c].grow) { T.g = Math.min(CROPS[T.c].grow, T.g + sec * growthRate(T.c, G.season)); this.setCrop(i, false); } }
   }
   counts() {
     let ripe = 0, thirsty = 0, growing = 0; const tiles = G.state.tiles;
@@ -267,7 +268,7 @@ export class Farm {
   }
 
   update(dt, t) {
-    const s = G.state, tiles = s.tiles, raining = (G.rainF || 0) > 0.5;
+    const s = G.state, tiles = s.tiles, raining = Math.max(G.rainF || 0, G.snowF || 0) > 0.5, season = G.season;
     this.colorT -= dt; const recolor = this.colorT <= 0; if (recolor) this.colorT = 0.2;
     let ripened = false;
     for (let i = 0; i < NT; i++) {
@@ -277,7 +278,7 @@ export class Farm {
       if (T.c) {
         const info = CROPS[T.c], m = this.crops[i];
         if (T.g < info.grow && T.w > 0) {
-          T.g = Math.min(info.grow, T.g + dt);
+          T.g = Math.min(info.grow, T.g + dt * growthRate(T.c, season));
           if (m && this.stageOf(T) !== m.userData.stage) {
             this.setCrop(i);
             if (T.g >= info.grow) { ripened = true; G.fx.sparkle(this.cx[i], 0.7, this.cz[i], 7); G.game.emit('ripe'); }

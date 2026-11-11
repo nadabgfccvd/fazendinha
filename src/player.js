@@ -46,7 +46,7 @@ export class Player {
     // a small warm lantern glow so the farmer stays readable at night
     const lantern = new THREE.PointLight(0xffd9a0, 0, 8.5, 1.6); lantern.position.set(0, 1.9, 0.5); this.root.add(lantern); G.sky.lantern = lantern;
   }
-  addTool(geo) { const m = new THREE.Mesh(geo, M.solid); m.castShadow = true; m.visible = false; this.h.hand.add(m); return m; }
+  addTool(geo) { const m = new THREE.Mesh(geo, M.char); m.castShadow = true; m.visible = false; this.h.hand.add(m); return m; }
   setTool(k) { this.tool = k; for (const n in this.tools) this.tools[n].visible = n === k; if (k) this.toolT = 1.4; }
   refreshCan() { const tier = G.state.can; if (tier !== this.canTier) { this.canTier = tier; this.tools.can.geometry = canGeometry(CAN_TIERS[tier].color); } }
   get busy() { return !!this.action; }

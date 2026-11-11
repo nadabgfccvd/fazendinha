@@ -5,6 +5,8 @@ import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIER
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
+import { growthRate, dayOfSeason, yearOf } from './seasons.js';
+import { SEASON_DAYS } from './config.js';
 import { t, fmtNum, fmtSecs, itemName, seedsName, animalName, signature, lang, setLang, LANGS, LANG_IDS } from './i18n.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -22,6 +24,14 @@ const ICON = {
   sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffc93c"/><g stroke="#ffc93c" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></g></svg>',
   moon: '<svg viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 019.4 4.5a8 8 0 1010.1 10.1z" fill="#b9c8ff"/></svg>',
   rain: '<svg viewBox="0 0 24 24"><path d="M7 15.5a4.2 4.2 0 01.6-8.4 5.4 5.4 0 0110.3 1.4 3.6 3.6 0 01-.6 7z" fill="#9db7cf"/><g stroke="#4ab3f4" stroke-width="2.2" stroke-linecap="round"><path d="M8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/></g></svg>',
+};
+ICON.snow = '<svg viewBox="0 0 24 24"><path d="M7 14.5a4.2 4.2 0 01.6-8.4 5.4 5.4 0 0110.3 1.4 3.6 3.6 0 01-.6 7z" fill="#b9c7d6"/><g fill="#fff" stroke="#8fb4d8" stroke-width=".8"><circle cx="8.5" cy="19" r="1.5"/><circle cx="13" cy="20.5" r="1.5"/><circle cx="17" cy="18.5" r="1.5"/></g></svg>';
+ICON.storm = '<svg viewBox="0 0 24 24"><path d="M7 14.5a4.2 4.2 0 01.6-8.4 5.4 5.4 0 0110.3 1.4 3.6 3.6 0 01-.6 7z" fill="#7d8ea3"/><path d="M12.5 12.5l-3.2 5h2.6l-1.2 4.2 4.4-6h-2.7l1.6-3.2z" fill="#ffd23f" stroke="#d99a0b" stroke-width=".7" stroke-linejoin="round"/></svg>';
+const SEASON_ICON = {
+  spring: '<svg viewBox="0 0 24 24"><g fill="#ff9ec4"><circle cx="12" cy="6.4" r="3.6"/><circle cx="17.3" cy="10.3" r="3.6"/><circle cx="15.3" cy="16.5" r="3.6"/><circle cx="8.7" cy="16.5" r="3.6"/><circle cx="6.7" cy="10.3" r="3.6"/></g><circle cx="12" cy="12" r="2.9" fill="#ffd23f"/></svg>',
+  summer: ICON.sun,
+  autumn: '<svg viewBox="0 0 24 24"><path d="M12 2.8c4.9 2.3 7.9 6.2 7.3 10.9-.5 3.7-3.3 6-7.3 7-4-1-6.8-3.3-7.3-7C4.1 9 7.1 5.1 12 2.800z" fill="#ee8a2c"/><path d="M12 6.5v15M12 11l-3-2.6M12 14.5l3.4-3M12 17.5l-3-2.4" fill="none" stroke="#b5561a" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  winter: '<svg viewBox="0 0 24 24"><g fill="none" stroke="#5aa9e6" stroke-width="2" stroke-linecap="round"><path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4L4 16.600M12 6.200l-2.300-1.900M12 6.200l2.300-1.900M12 17.800l-2.300 1.900M12 17.800l2.300 1.900"/></g></svg>',
 };
 const coin = (n) => `<span class="c"><i class="coin"></i>${fmtNum(n)}</span>`;
 const SLOTS = [...CROP_IDS, 'sprinkler', 'shovel'];
@@ -45,7 +55,7 @@ export class UI {
           <div id="quest"><div class="q-h"><span id="q-idx"></span><span id="q-rew"></span></div><div class="q-t" id="q-text"></div><div class="q-bar"><i id="q-fill"></i></div><div class="q-tip" id="q-tip"></div></div>
         </div>
         <div id="tc">
-          <div class="pill" id="clock"><span id="wx"></span><b id="day"></b><span id="time"></span></div>
+          <div class="pill" id="clock"><span id="wx"></span><b id="day"></b><span id="time"></span><span id="season"></span></div>
           <div id="status"></div>
           <div id="banner"><b></b><span></span></div>
           <div id="toasts"></div>
@@ -70,7 +80,7 @@ export class UI {
       <div id="title" class="hidden"></div>
       <div id="fade"></div>`;
     this.el = {};
-    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'status', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins']) this.el[id] = document.getElementById(id);
+    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'season', 'status', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins']) this.el[id] = document.getElementById(id);
     this.slotEls = [...this.el.slots.children]; this.chipEls = {}; for (const c of this.el.chips.children) this.chipEls[c.dataset.item] = c;
 
     this.el.slots.addEventListener('click', (e) => {
@@ -125,6 +135,8 @@ export class UI {
       if (CROPS[id]) { cnt = s.seeds[id]; empty = !cnt; if (s.level < CROPS[id].level) locked = CROPS[id].level; }
       else if (id === 'sprinkler') { cnt = s.sprinklers; empty = !cnt; if (s.level < SPRINKLER.level) locked = SPRINKLER.level; }
       b.classList.toggle('sel', s.sel === id); b.classList.toggle('empty', empty && !locked); b.classList.toggle('locked', !!locked);
+      const boost = !!CROPS[id] && !locked && CROPS[id].best === G.season;
+      if (b.classList.contains('boost') !== boost) { b.classList.toggle('boost', boost); b.title = boost ? `${seedsName(id)} — ${t('hud.inSeason')}` : CROPS[id] ? seedsName(id) : b.title; }
       b.children[1].textContent = locked ? '' : cnt; b.children[3].lastChild.textContent = locked ? t('hud.lv', { n: locked }) : '';
     });
     const cap = G.game.canCap();
@@ -140,8 +152,10 @@ export class UI {
     if (!force && label === this.lastTime) return;
     this.lastTime = label;
     el.day.textContent = t('hud.day', { n: s.day }); el.time.textContent = label;
-    const h = G.game.hour(), wx = (G.rainF || 0) > 0.4 ? 'rain' : h >= 5.5 && h < 20 ? 'sun' : 'moon';
+    const h = G.game.hour(), wx = (G.snowF || 0) > 0.4 ? 'snow' : (G.rainF || 0) > 0.4 ? (s.rain && s.rain.kind === 'storm' ? 'storm' : 'rain') : h >= 5.5 && h < 20 ? 'sun' : 'moon';
     if (wx !== this.lastWx) { this.lastWx = wx; el.wx.innerHTML = ICON[wx]; }
+    const sea = G.season + s.day;
+    if (sea !== this.lastSeason) { this.lastSeason = sea; el.season.className = 'sea ' + G.season; el.season.innerHTML = `${SEASON_ICON[G.season]}<i>${t('season.' + G.season)}</i>`; el.season.title = t('season.chip', { season: t('season.' + G.season), day: dayOfSeason(s.day), days: SEASON_DAYS, year: yearOf(s.day) }); }
     const c = G.farm.counts(), parts = [];
     if (c.ripe) parts.push(`<span class="st ripe">${t('hud.ripe', { n: c.ripe })}</span>`);
     if (c.thirsty) parts.push(`<span class="st dry">${t('hud.thirsty', { n: c.thirsty })}</span>`);
@@ -265,6 +279,7 @@ export class UI {
     const tabs = [['sell', nItems], ['seeds', 0], ['animals', 0], ['upgrades', 0], ['orders', nOrders]]
       .map(([id, badge]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="tab" data-id="${id}">${t('market.tab.' + id)}${badge ? `<i>${badge}</i>` : ''}</button>`).join('');
     const lockTag = (need) => `<div class="locked-tag">${ICON.lock} ${t('market.level', { n: need })}</div>`;
+    const seasonTag = (id) => (CROPS[id].best === G.season ? `<p class="sea-tag in">${t('market.inSeason')}</p>` : G.season === 'winter' && !CROPS[id].hardy ? `<p class="sea-tag slow">${t('market.slowWinter')}</p>` : `<p class="sea-tag">${t('market.bestIn', { season: t('season.' + CROPS[id].best) })}</p>`);
     let body = '';
     if (tab === 'sell') {
       const rows = ITEM_IDS.filter((id) => s.inv[id] > 0).map((id) => {
@@ -276,7 +291,7 @@ export class UI {
     } else if (tab === 'seeds') {
       body = `<div class="grid">${CROP_IDS.map((id) => {
         const c = CROPS[id], locked = lv < c.level;
-        return `<div class="card ${locked ? 'locked' : ''}">${this.img(id)}<h3>${itemName(id)}</h3><p>${t('market.growsIn', { t: fmtSecs(c.grow) })}${c.regrow ? ` · <em>${t('market.regrows')}</em>` : ''}</p><p>${t('market.sellsFor')} ${coin(c.sell)}</p><div class="own">${t('market.youHave', { n: s.seeds[id] })}</div>${locked ? lockTag(c.level)
+        return `<div class="card ${locked ? 'locked' : ''}">${this.img(id)}<h3>${itemName(id)}</h3><p>${t('market.growsIn', { t: fmtSecs(c.grow / growthRate(id, G.season)) })}${c.regrow ? ` · <em>${t('market.regrows')}</em>` : ''}</p><p>${t('market.sellsFor')} ${coin(c.sell)}</p>${seasonTag(id)}<div class="own">${t('market.youHave', { n: s.seeds[id] })}</div>${locked ? lockTag(c.level)
           : `<div class="buy"><button class="btn sm" data-act="seed" data-id="${id}" data-n="1" ${s.coins < c.seed ? 'disabled' : ''}>1 · ${coin(c.seed)}</button><button class="btn sm" data-act="seed" data-id="${id}" data-n="8" ${s.coins < c.seed * 8 ? 'disabled' : ''}>8 · ${coin(c.seed * 8)}</button></div>`}</div>`;
       }).join('')}</div>`;
     } else if (tab === 'animals') {
@@ -316,7 +331,7 @@ export class UI {
         <button class="btn big alt" data-act="settings">${t('menu.settings')}</button>
         <button class="btn big alt" data-act="save">${t('menu.save')}</button>
         <button class="btn big red" data-act="newfarm">${t('menu.new')}</button>
-        <p class="stats">${t('menu.stats', { day: s.day, level: s.level, harvested: fmtNum(s.stats.harvested), earned: fmtNum(s.stats.earned) })}</p>
+        <p class="stats">${t('menu.stats', { season: t('season.' + G.season), year: yearOf(s.day), day: s.day, level: s.level, harvested: fmtNum(s.stats.harvested), earned: fmtNum(s.stats.earned) })}</p>
         <p class="sig">${esc(TITLE)} — ${t('sig.by')} <b>${esc(signature())}</b></p>
       </div>`, 'narrow');
   }
@@ -367,7 +382,7 @@ export class UI {
     if (G.mode !== 'title') G.mode = 'menu';
     const k = (key) => `<kbd>${key}</kbd>`;
     this.sheet('help', t('help.title'), `
-      <div class="help">${['farm', 'move', 'tools', 'water', 'market', 'camera', 'sleep', 'goal'].map((id) => `<div><h4>${t(`help.${id}.h`)}</h4><p>${t('help.' + id, { k })}</p></div>`).join('')}</div>
+      <div class="help">${['farm', 'move', 'tools', 'water', 'market', 'camera', 'sleep', 'seasons', 'goal'].map((id) => `<div><h4>${t(`help.${id}.h`)}</h4><p>${t('help.' + id, { k })}</p></div>`).join('')}</div>
       <div class="center"><button class="btn big" data-act="close">${t('help.go')}</button></div>`, 'wide');
   }
   credits() {
@@ -386,7 +401,7 @@ export class UI {
   /** Rebuild every piece of text after a language change, keeping whatever is open. */
   relang() {
     const modal = this.modal, title = G.mode === 'title';
-    for (const k of ['lastTime', 'lastStatus', 'lastWx', 'lastPrompt', 'lastTip', 'lastCoins']) this[k] = undefined;
+    for (const k of ['lastTime', 'lastStatus', 'lastWx', 'lastPrompt', 'lastTip', 'lastCoins', 'lastSeason']) this[k] = undefined;
     this.floats = []; this.flying = 0;
     this.build();
     if (title) this.showTitle(this.titleHasSave);

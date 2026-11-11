@@ -71,6 +71,22 @@ await check('settings and save-data sheets open; quality presets apply', () => {
   G.ui.openData(); const b = document.querySelector('#save-out').value.startsWith('MLF1.'); G.ui.closeModal();
   return (a && low && high && b && G.mode === 'play') || [a, low, high, b, G.mode];
 });
+await check('a year passes: four seasons, weather, no errors', () => {
+  const F = window.__farm, G = F.G, seen = new Set(), wx = new Set(), start = G.state.day;
+  const snowU = [];
+  for (let k = 0; k < 30 * 330 * 13 && G.state.day < start + 13; k++) {
+    F.step(1 / 15);
+    seen.add(G.season); if (G.state.rain && G.state.rain.on) wx.add(G.state.rain.kind);
+    if (G.season === 'winter') snowU.push(G.world.look.snow);
+  }
+  return (seen.size === 4 && snowU.length > 0 && snowU.every((v) => v === 1) && G.state.day >= start + 13) || { seen: [...seen], wx: [...wx], day: G.state.day };
+});
+await check('seasonal growth: a tomato grows faster in summer than in winter', () => {
+  const F = window.__farm, G = F.G, s = G.state, i = G.farm.plotOf.findIndex((p) => p === 0);
+  const grow = (season) => { G.game.setSeason(season, true); const T = s.tiles[i]; T.t = 1; T.c = 'tomato'; T.g = 0; T.h = 0; T.w = 60; for (let k = 0; k < 60; k++) { T.w = 60; G.farm.update(1 / 10, 0); } const g = T.g; T.c = 0; T.g = 0; return g; };
+  const a = grow('summer'), b = grow('winter'), c = grow('spring');
+  return (a > c && c > b && Math.abs(a / c - 1.3) < 0.02 && Math.abs(b / c - 0.65) < 0.02) || [a, b, c];
+});
 await check('a full in-game day passes without errors', () => { const F = window.__farm, d = F.G.state.day; for (let k = 0; k < 30 * 330; k++) F.step(1 / 30); return F.G.state.day > d || F.G.state.day; });
 await check('frames are being rendered', () => window.__frames > 5);
 
