@@ -1,11 +1,12 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, GOODS, RECIPES, SLOT_UPGRADES, ROD } from './config.js';
+import { TITLE, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, GOODS, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
 import { growthRate, dayOfSeason, yearOf } from './seasons.js';
+import { ACHIEVEMENTS } from './achievements.js';
 import { SEASON_DAYS } from './config.js';
 import { t, fmtNum, fmtSecs, itemName, seedsName, animalName, signature, lang, setLang, LANGS, LANG_IDS } from './i18n.js';
 
@@ -33,6 +34,8 @@ const SEASON_ICON = {
   autumn: '<svg viewBox="0 0 24 24"><path d="M12 2.8c4.9 2.3 7.9 6.2 7.3 10.9-.5 3.7-3.3 6-7.3 7-4-1-6.8-3.3-7.3-7C4.1 9 7.1 5.1 12 2.800z" fill="#ee8a2c"/><path d="M12 6.5v15M12 11l-3-2.6M12 14.5l3.4-3M12 17.5l-3-2.4" fill="none" stroke="#b5561a" stroke-width="1.4" stroke-linecap="round"/></svg>',
   winter: '<svg viewBox="0 0 24 24"><g fill="none" stroke="#5aa9e6" stroke-width="2" stroke-linecap="round"><path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4L4 16.600M12 6.200l-2.300-1.900M12 6.200l2.300-1.900M12 17.800l-2.300 1.900M12 17.800l2.300 1.900"/></g></svg>',
 };
+ICON.book = svg('<path d="M4.5 5.200c2.600-1 5-1 7.500.300 2.500-1.300 4.900-1.300 7.500-.300v13.300c-2.600-1-5-1-7.500.300-2.500-1.300-4.900-1.300-7.500-.300z" fill="none"/><path d="M12 5.500v13.300"/>');
+ICON.trophy = '<svg viewBox="0 0 24 24"><path d="M7 3.500h10v5.200a5 5 0 01-10 0z" fill="currentColor"/><path d="M7 5H4.200c0 3 1.200 4.600 3.300 5M17 5h2.800c0 3-1.200 4.600-3.300 5" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M12 13.500v3.300M8.200 20.500h7.600M9.500 17h5v3.500h-5z" fill="currentColor" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/></svg>';
 ICON.fish = '<svg viewBox="0 0 32 20"><path d="M2 10c5-7 14-9 21-3l6-5v16l-6-5c-7 6-16 4-21-3z" fill="#ff9a3c" stroke="#b5561a" stroke-width="1.6" stroke-linejoin="round" transform="matrix(-1 0 0 1 32 0)"/><circle cx="24.500" cy="8" r="1.7" fill="#3b2412"/></svg>';
 const coin = (n) => `<span class="c"><i class="coin"></i>${fmtNum(n)}</span>`;
 const SLOTS = [...CROP_IDS, 'sprinkler', 'shovel'];
@@ -62,6 +65,7 @@ export class UI {
           <div id="toasts"></div>
         </div>
         <div id="tr">
+          <button class="rbtn" id="b-book" title="${esc(t('book.open'))}">${ICON.book}</button>
           <button class="rbtn" id="b-sound" title="${esc(t('hud.sound'))}"></button>
           <button class="rbtn" id="b-help" title="${esc(t('hud.help'))}"><b>?</b></button>
           <button class="rbtn" id="b-menu" title="${esc(t('hud.menu'))}">${ICON.menu}</button>
@@ -97,6 +101,7 @@ export class UI {
       G.game.select(id);
     });
     $('#f-stop').addEventListener('click', () => { G.audio.play('click'); G.fishing.end(); });
+    $('#b-book').addEventListener('click', () => { G.audio.play('click'); this.openBook(); });
     $('#b-sound').addEventListener('click', () => this.toggleSound());
     $('#b-help').addEventListener('click', () => { G.audio.play('click'); this.openHelp(); });
     $('#b-menu').addEventListener('click', () => { G.audio.play('click'); this.openMenu(); });
@@ -192,6 +197,7 @@ export class UI {
     const d = document.createElement('div'); d.className = `toast ${kind}`; d.innerHTML = html; d.dataset.msg = html; d.dataset.until = performance.now() + secs * 1000;
     box.appendChild(d);
   }
+  achievement(a) { this.toast(`<span class="tro">${ICON.trophy}</span><b>${t('ach.toast')}:</b> ${esc(t('ach.' + a.id))}${a.coins ? ` &nbsp;${coin(a.coins)}` : ''}`, 'quest ach', 5); }
   questDone(q) { this.toast(`<b>${t('hud.goalDone')}</b> ${esc(t('q.' + q.id))}${q.coins ? ` &nbsp;${coin(q.coins)}` : ''}`, 'quest', 4); const e = this.el.quest; e.classList.remove('done'); void e.offsetWidth; e.classList.add('done'); }
   banner(title, sub = '') {
     const b = this.el.banner; b.firstChild.textContent = title; b.lastChild.textContent = sub;
@@ -265,7 +271,8 @@ export class UI {
   key(code) {
     if (code === 'KeyM') { this.toggleSound(); return true; }
     if (this.modal) {
-      if (code === 'Escape' || code === 'KeyP') this.closeModal();
+      if (code === 'Escape' || code === 'KeyP' || (code === 'KeyJ' && this.modal === 'book')) this.closeModal();
+      else if (this.modal === 'book' && /^Digit[1-3]$/.test(code)) { this.bookTab = ['items', 'fish', 'ach'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderBook(); }
       else if (this.modal === 'market' && /^Digit[1-5]$/.test(code)) { this.tab = ['sell', 'seeds', 'animals', 'upgrades', 'orders'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderMarket(); }
       else if ((code === 'Enter' || code === 'Space') && (this.modal === 'help' || this.modal === 'credits')) this.closeModal();
       else if ((code === 'Enter' || code === 'Space') && this.modal === 'shop' && this.shop === 'kitchen' && G.game.canSleep()) { this.closeModal(); G.game.trySleep(); }
@@ -275,6 +282,7 @@ export class UI {
     if (code === 'Escape' || code === 'KeyP') { if (G.mode === 'play') this.openMenu(); return true; }
     if (code === 'KeyH' && G.mode === 'play') { this.hudOff = !this.hudOff; this.root.classList.toggle('nohud', this.hudOff); return true; }
     if (code === 'KeyB' && G.mode === 'play') { G.game.openMarket(); return true; }
+    if (code === 'KeyJ' && G.mode === 'play') { G.audio.play('click'); this.openBook(); return true; }
     return false;
   }
 
@@ -350,6 +358,38 @@ export class UI {
     this.sheet('market', `${t('market.title')} <span class="purse">${coin(s.coins)}</span>`, `<div class="tabs">${tabs}</div><div class="tab-body">${body}</div>`, 'market');
   }
   langButtons() { return `<div class="seg">${LANG_IDS.map((id) => `<button class="${lang() === id ? 'on' : ''}" data-act="lang" data-id="${id}">${LANGS[id].name}</button>`).join('')}</div>`; }
+  // ── almanac ────────────────────────────────────────────────────────────────
+  openBook(tab) {
+    if (G.mode === 'title') return;
+    if (tab) this.bookTab = tab;
+    G.mode = 'menu'; this.renderBook();
+  }
+  renderBook() {
+    const s = G.state, tab = this.bookTab || 'items', st = s.stats;
+    const count = (id) => (CROPS[id] ? st['harvest:' + id] : id === 'apple' ? st.apple : PRODUCTS[id] ? st['collect:' + id] : st['make:' + id]) || 0;
+    const itemIds = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS], found = itemIds.filter((id) => count(id) > 0).length;
+    const caught = FISH_IDS.filter((id) => s.fish[id] && s.fish[id].n > 0).length, earned = s.ach.length;
+    const tabs = [['items', `${found}/${itemIds.length}`], ['fish', `${caught}/${FISH_IDS.length}`], ['ach', `${earned}/${ACHIEVEMENTS.length}`]]
+      .map(([id, n]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="booktab" data-id="${id}">${t('book.tab.' + id)}<i class="plain">${n}</i></button>`).join('');
+    let body = '';
+    if (tab === 'items') {
+      body = `<div class="grid book">${itemIds.map((id) => { const n = count(id); return `<div class="card ${n ? '' : 'unknown'}">${this.img(id)}<h3>${n ? itemName(id) : t('book.unknown')}</h3><p>${n ? t('book.count', { n: fmtNum(n) }) : t('book.none')}</p></div>`; }).join('')}</div>`;
+    } else if (tab === 'fish') {
+      const where = (id) => {
+        const f = FISH[id], bits = [t('fish.at.' + f.at), f.wet ? t('fish.wet') : t('fish.time.' + (f.time || 'any')) + (f.rainy ? ' ' + t('fish.rainy') : '')];
+        bits.push(f.seasons ? f.seasons.map((x) => t('season.' + x).toLowerCase()).join(', ') : t('fish.allYear'));
+        return bits.join(' · ');
+      };
+      body = `<div class="grid book fishes">${FISH_IDS.map((id) => { const r = s.fish[id], got = r && r.n > 0; return `<div class="card ${got ? '' : 'unknown'}">${this.img(id)}<h3>${got ? itemName(id) : t('book.unknown')}</h3><p>${got ? t('book.caught', { n: r.n, cm: r.max }) : t('book.none')}</p><p class="where">${where(id)}</p></div>`; }).join('')}</div>`;
+    } else {
+      body = `<div class="achs">${ACHIEVEMENTS.map((a) => {
+        const done = s.ach.includes(a.id), v = Math.min(a.n, a.check(s));
+        return `<div class="ach ${done ? 'done' : ''}"><span class="tro">${ICON.trophy}</span><div class="ab"><b>${t('ach.' + a.id)}</b><small>${t(`ach.${a.id}.d`)}</small><div class="jbar"><i style="width:${(v / a.n) * 100}%"></i></div></div><div class="ar">${done ? ICON.check : `${fmtNum(v)}/${fmtNum(a.n)}`}${a.coins ? coin(a.coins) : ''}</div></div>`;
+      }).join('')}</div>`;
+    }
+    this.sheet('book', t('book.title'), `<div class="tabs">${tabs}</div><div class="tab-body">${body}</div>`, 'market');
+  }
+
   // ── workshops ──────────────────────────────────────────────────────────────
   openShop(id) { this.shop = id; G.mode = 'market'; G.audio.play('whoosh'); G.controls.reset(); this.renderShop(); }
   renderShop() {
@@ -392,7 +432,7 @@ export class UI {
       <div class="menu">
         <button class="btn big" data-act="close">${t('menu.back')}</button>
         <button class="btn big alt" data-act="help">${t('menu.how')}</button>
-        <button class="btn big alt" data-act="settings">${t('menu.settings')}</button>
+        <div class="two"><button class="btn alt" data-act="book">${t('menu.book')}</button><button class="btn alt" data-act="settings">${t('menu.settings')}</button></div>
         <button class="btn big alt" data-act="save">${t('menu.save')}</button>
         <button class="btn big red" data-act="newfarm">${t('menu.new')}</button>
         <p class="stats">${t('menu.stats', { season: t('season.' + G.season), year: yearOf(s.day), day: s.day, level: s.level, harvested: fmtNum(s.stats.harvested), earned: fmtNum(s.stats.earned) })}</p>
@@ -475,7 +515,7 @@ export class UI {
     if (title) this.showTitle(this.titleHasSave);
     this.refresh(true);
     if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(this.helpBrief); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
-    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop();
+    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook();
   }
   modalClick(e) {
     if (e.target === this.el.modal) { if (this.modal !== 'credits') this.closeModal(); return; }
@@ -491,6 +531,8 @@ export class UI {
       case 'up': game.buyUpgrade(id); if (id === 'statue' && G.state.statue) { this.closeModal(); return; } break;
       case 'order': game.deliverOrder(+id); break;
       case 'swap': game.swapOrder(+id); break;
+      case 'booktab': this.bookTab = id; a.play('tab'); this.renderBook(); return;
+      case 'book': a.play('click'); this.openBook(); return;
       case 'make': game.make(id); this.renderShop(); return;
       case 'collect': game.collect(this.shop, null); this.renderShop(); return;
       case 'sleep': this.closeModal(); game.trySleep(); return;

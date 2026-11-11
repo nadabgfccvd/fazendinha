@@ -6,6 +6,7 @@ import { t, fmtNum, fmtClock, itemName } from './i18n.js';
 import { NT } from './farm.js';
 import { QUESTS, QUEST_IDS_V1, currentQuest } from './quests.js';
 import { seasonOf, rollWeather } from './seasons.js';
+import { newlyEarned } from './achievements.js';
 
 // customer names used by saves from before the game was translated
 const OLD_WHO = { 'Granny Mabel': 'mabel', 'Chef Otto': 'otto', 'Captain Finn': 'finn', 'Miss Clover': 'clover', 'Baker Bo': 'bo', 'Old Pete': 'pete', 'Dr. Juniper': 'juniper', 'Little Wren': 'wren', 'Mayor Plum': 'plum', 'Farmer Hazel': 'hazel' };
@@ -24,7 +25,7 @@ export class Game {
       v: 2, coins: 40, xp: 0, level: 1, day: 1, time: 8 / 24, water: CAN_TIERS[0].cap, can: 0, boots: false, statue: false, won: false,
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
-      shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {},
+      shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [],
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -237,6 +238,14 @@ export class Game {
       G.ui.questDone(q); G.audio.play('quest', 0.2); G.ui.dirty = true;
     }
   }
+  /** Hand out achievements (called once a second and whenever something notable happens). */
+  checkAchievements() {
+    const s = G.state;
+    for (const a of newlyEarned(s)) {
+      s.ach.push(a.id); s.coins += a.coins; if (a.coins) s.stats.earned += a.coins;
+      G.ui.achievement(a); G.audio.play('order', 0.2); G.ui.dirty = true;
+    }
+  }
 
   // ── workshops ──────────────────────────────────────────────────────────────
   shopSlots() { return SHOP_SLOTS + G.state.slots; }
@@ -350,6 +359,7 @@ export class Game {
       }
     }
     if (s.swapT > 0) s.swapT = Math.max(0, s.swapT - dt);
+    this.achT = (this.achT || 0) - dt; if (this.achT <= 0) { this.achT = 1; this.checkAchievements(); }
     for (const id of WORKSHOP_IDS) {
       for (const j of s.shops[id]) {
         if (j.t <= 0) continue;

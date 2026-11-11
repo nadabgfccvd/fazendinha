@@ -14,7 +14,7 @@ every model, icon, sound and song is generated in code.
 | Farm with the keyboard | Hold `Space` while walking |
 | Pick a seed / tool | Click the hotbar or press `1`–`8` · `9` sprinkler · `0` shovel |
 | Camera | Drag to look around · scroll to zoom · `Q` / `E` to turn |
-| Market shortcut | `B` |
+| Market · almanac | `B` · `J` |
 | Menu · mute · hide HUD | `Esc` · `M` · `H` |
 
 Crops only grow in wet soil. Refill the watering can at the **well** or the **pond**; rain waters
@@ -30,6 +30,8 @@ top-left corner all the way to the **Golden Meadowlark**.
 - Fishing at the dock and the pond: 11 species that depend on the hour, the season and the weather, with a hold-and-release reeling mini-game
 - Three workshops — the windmill, the farmhouse kitchen and the barn — with 12 recipes: flour, bread, carrot cake, cheese, jam, pumpkin pie …
 - Levels and unlocks, sprinklers, three watering cans, swift boots
+- An almanac that records everything you have grown, made and caught, and 18 achievements
+- A goal pointer: a golden arrow shows where the current goal wants you to go
 - Four seasons that repaint the whole island — blossom in spring, gold and red leaves in autumn, snow and a frozen pond in winter — and give every crop a favourite time of year
 - Full day/night cycle, rain and rainbows, summer thunderstorms, snowfall, fireflies, butterflies, gulls, wind in the grass
 - Click-to-move path-finding, task queue, touch support, responsive HUD
@@ -54,7 +56,8 @@ npm run bot            # a bot plays the whole game and reports when each goal f
 | --- | --- |
 | `src/config.js` | All balance numbers, the island layout and the signature text |
 | `src/i18n.js` · `src/lang/*.js` · `src/prefs.js` | Translation layer, the English and Portuguese dictionaries, player preferences |
-| `src/quests.js` · `src/seasons.js` | The chain of goals · the calendar, seasonal growth and weather odds |
+| `src/quests.js` · `src/achievements.js` · `src/seasons.js` | The chain of goals · achievements · the calendar, seasonal growth and weather odds |
+| `src/guide.js` | The goal pointer |
 | `src/main.js` | Boot and frame loop |
 | `src/game.js` | Save state, economy, levels, goals, orders, time and weather |
 | `src/farm.js` · `src/animals.js` · `src/player.js` | Field tiles and crops · livestock, orchard, dog · the farmer |

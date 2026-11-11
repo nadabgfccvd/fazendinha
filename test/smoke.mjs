@@ -133,6 +133,14 @@ await check('the goal pointer has a sensible answer for every goal', () => {
   s.qdone = keep; G.game.checkQuest();
   return (bad.length === 0 && none) || bad;
 });
+await check('almanac renders its three tabs; an earned achievement pays out once', () => {
+  const F = window.__farm, G = F.G, s = G.state, out = [];
+  for (const tab of ['items', 'fish', 'ach']) { G.ui.openBook(tab); out.push(document.querySelectorAll('#modal .tab-body .card, #modal .tab-body .ach').length); }
+  G.ui.closeModal();
+  s.ach = s.ach.filter((id) => id !== 'fish10'); s.stats.fish = 10; const coins = s.coins;
+  G.game.checkAchievements(); const paid = s.coins - coins; G.game.checkAchievements();
+  return (out[0] === 24 && out[1] === 11 && out[2] === 18 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

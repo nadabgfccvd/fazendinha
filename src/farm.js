@@ -183,7 +183,7 @@ export class Farm {
         fx.leaves(x, 0.3, z, 7); fx.sparkle(x, 0.6, z, 6); au.play('harvest');
         if (n > 1) G.ui.floatText(pos, t('float.double'), 'gold');
         if (info.regrow) { T.g = info.grow - info.regrow; T.h++; } else { T.c = 0; T.g = 0; T.h = 0; }
-        game.emit('harvest', n, id);
+        game.emit('harvest', n, id); if (G.season === 'winter') game.emit('winterharvest');
         break;
       }
       case 'dig':
