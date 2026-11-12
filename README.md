@@ -2,7 +2,7 @@
 
 A cozy 3D farming game on a little island — in **one self-contained HTML file**.
 
-*[Leia em português](README.pt-BR.md)*
+*[Leia em português](README.pt-BR.md) · [Lee en español](README.es.md)*
 
 Open `index.html` in any modern browser. No install, no network, no external assets: every model,
 icon, texture, sound and song is generated in code.
@@ -43,8 +43,8 @@ neighbours' orders, and sleep in the farmhouse after 7 PM. Follow the 28 goals i
 corner — a golden arrow shows where each one wants you to go — all the way to the
 **Golden Meadowlark**.
 
-It is built for mouse, keyboard and touch. The language follows your browser (English or
-Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces one.
+It is built for mouse, keyboard and touch. The language follows your browser (English, Brazilian
+Portuguese or Spanish) and can be switched on the title screen; `?lang=pt` or `?lang=es` forces one.
 
 ## What's in it
 

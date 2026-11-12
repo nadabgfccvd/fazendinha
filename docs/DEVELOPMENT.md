@@ -69,8 +69,8 @@ of merged PRs used in `docs/SESSION-2.md`.
 
 ## Conventions
 
-**Text.** Every string the player sees goes through `t('key', vars)` and exists in *both*
-dictionaries; `npm test` fails if a key is missing on either side or the placeholders differ.
+**Text.** Every string the player sees goes through `t('key', vars)` and exists in *all three*
+dictionaries (English, Portuguese, Spanish); `npm test` fails if a key is missing on either side or the placeholders differ.
 Entries are strings with `{placeholders}`, or functions when grammar needs it (plurals, gender).
 Do not compose sentences from fragments — write the whole sentence per language.
 A local variable called `t` hides the translate function; the lint rule `translate-not-shadowed`

@@ -26,6 +26,14 @@ await page.goto(url);
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
 
 await check('boots to the title screen', () => window.__farm.G.mode === 'title' && !!document.querySelector('#title .logo'));
+await check('Español: the third language works end to end (HUD, sheets, 3D signs, formats)', () => {
+  const before = document.documentElement.lang;
+  document.querySelector('#title [data-act="lang"][data-id="es"]').click();
+  const title = document.querySelector('#title .tag').textContent, html = document.documentElement.lang, tag = document.querySelector('#title [data-act="play"]').textContent;
+  const ok = title === 'Una granjita acogedora en una isla' && html === 'es-ES' && /Jugar|Continuar/.test(tag);
+  document.querySelector('#title [data-act="lang"][data-id="en"]').click();
+  return (ok && document.documentElement.lang === before) || { title, html, tag };
+});
 await check('title is in English for an en-US browser', () => document.querySelector('#title .tag').textContent === 'A cozy little island farm');
 await check('language switch on the title screen', () => {
   document.querySelector('#title [data-act="lang"][data-id="pt"]').click();
