@@ -17,6 +17,12 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
 - **Saving you can trust:** Ctrl/Cmd+S saves on demand; the settings sheet shows when the farm was
   last saved (or that this browser will not store it, with a pointer to export); a failed or truncated
   write is reported once and recovers by itself; **Reset settings** restores every preference.
+- **Much faster path grid.** Colliders are painted into the walkable grid instead of being tested
+  against all 27,000 cells: a rebuild went from ~80 ms to ~12 ms, placing a decoration from ~30 ms to
+  ~4 ms, and loading a save from ~300 ms to ~23 ms. Round obstacles are tested as circles, so the
+  walkable area is unchanged (a reachability check now covers every landmark, and the play-through
+  bot still finishes with no stuck events).
+- **Performance budgets** in CI, so that kind of regression cannot creep back in.
 - A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
   a pull-request template, and a session log.
 

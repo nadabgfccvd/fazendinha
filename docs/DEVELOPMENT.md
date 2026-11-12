@@ -14,6 +14,7 @@ npm test               # unit tests: dictionaries, seasons, fishing rules, achie
 npm run test:browser   # boots the built game in headless Chromium and exercises every system
 npm run test:input     # the same build driven with a real mouse and keyboard (picking, HUD, sheets)
 npm run test:layout    # four window sizes: sheets fit, scroll, and do not flicker
+npm run test:perf      # guard rails for the grid rebuild, placement, save/load and the frame step
 npm run check          # all of the above, in order
 npm run bot            # a bot plays the whole game; prints when each goal fell (-- 120 --human for human pacing)
 ```

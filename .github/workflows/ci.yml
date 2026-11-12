@@ -37,3 +37,5 @@ jobs:
         run: npm run test:input
       - name: Layout test
         run: npm run test:layout
+      - name: Performance budgets
+        run: npm run test:perf

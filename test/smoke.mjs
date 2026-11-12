@@ -80,6 +80,19 @@ await check('accessibility: contrast and colour-blind switches, named buttons, s
   ui.closeModal(); G.mode = 'play';
   return (has && classes && named && viaKey && sheet >= 10 && G.mode === 'play') || { has, classes, named, viaKey, sheet, mode: G.mode };
 });
+await check('every landmark is reachable on foot from the spawn point', () => {
+  const F = window.__farm, G = F.G, L = F.config.L, sp = L.spawn, bad = [];
+  const targets = G.interactables.filter((it) => !it.off && !['visitor', 'decor', 'transit', 'find'].includes(it.kind))
+    .map((it) => ({ name: it.id, p: it.stand ? it.stand(sp.x, sp.z) : it.pos }));
+  targets.push({ name: 'dock end', p: { x: L.dock.x, z: L.dock.z1 - 1.5 } }, { name: 'coop gate', p: { x: L.coopYard.x1 - 1.5, z: L.coopYard.gateZ } },
+    { name: 'pasture gate', p: { x: L.pasture.x0 + 1.5, z: L.pasture.gateZ } }, { name: 'statue', p: { x: L.statue.x - 2, z: L.statue.z } },
+    { name: 'lookout hill', p: { x: 30, z: 21.5 } }, { name: 'windmill hill', p: { x: 27, z: -18.4 } });
+  for (const t of targets) {
+    const path = G.nav.findPath(sp.x, sp.z, t.p.x, t.p.z);
+    if (!path || !path.length) bad.push(t.name);
+  }
+  return bad.length === 0 || bad;
+});
 await check('starting a new game enters play mode', () => { const F = window.__farm; F.G.state.help = true; F.startPlay(); F.G.guide.update(1, 0); if (!F.G.guide.has) return 'no goal pointer for the first goal'; for (let i = 0; i < 30; i++) F.step(1 / 30); return F.G.mode === 'play' && F.G.state.coins === 40; });
 await check('till → plant → water → grow → harvest', () => {
   const F = window.__farm, G = F.G, s = G.state, i = G.farm.plotOf.findIndex((p) => p === 0);

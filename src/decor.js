@@ -111,9 +111,9 @@ export class Decor {
     if (s.coins < def.cost) return 'coins';
     if (!this.fits(id, x, z)) return 'spot';
     const rec = { id, x: +x.toFixed(2), z: +z.toFixed(2), r: +r.toFixed(3) }, item = this.add(rec);
-    G.world.buildNav();
+    G.world.buildNav();   // one rebuild per placement (the reachability test below uses it)
     const sp = G.nav.nearestFree(G.player.pos.x, G.player.pos.z, 3) || L.spawn;
-    if (this.mustReach().some((p) => !G.nav.findPath(sp.x, sp.z, p.x, p.z))) { this.take(item, true); G.world.buildNav(); return 'blocks'; }
+    if (this.mustReach().some((p) => !G.nav.findPath(sp.x, sp.z, p.x, p.z))) { this.take(item, true); G.world.buildNav(); return 'blocks'; }   // refused: put the grid back
     s.decor.push(rec); s.coins -= def.cost; G.game.emit('decor', 1, id);
     G.fx.poof(x, 0.4, z, 10); G.audio.play('pop'); G.ui.dirty = true;
     return null;
