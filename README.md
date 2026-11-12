@@ -65,7 +65,7 @@ Portuguese or Spanish) and can be switched on the title screen; `?lang=pt` or `?
 - A morning report when you wake up, with yesterday's numbers and the weather ahead
 - A birthday party for the farm once a year, with a present and fireworks
 - A fair on the second day of every season, with special prices and fireworks at night
-- Day and night, rain and rainbows, summer thunderstorms, snowfall, fireflies, butterflies, gulls,
+- Soft cloud shadows drifting over the island, day and night, rain and rainbows, summer thunderstorms, snowfall, fireflies, butterflies, gulls,
   falling leaves, wind in the grass
 
 **Things to do**

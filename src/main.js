@@ -6,7 +6,7 @@ import * as config from './config.js';
 const { TITLE } = config;
 import { Sky } from './sky.js';
 import { World } from './world.js';
-import { windUniforms } from './materials.js';
+import { windUniforms, skyUniforms } from './materials.js';
 import { Farm } from './farm.js';
 import { Animals } from './animals.js';
 import { Fishing } from './fishing.js';
@@ -151,6 +151,8 @@ async function boot() {
     if (mode !== 'menu') G.player.update(dt, mv, t);
     const rain = Math.max(G.rainF || 0, (G.snowF || 0) * 0.6);
     windUniforms.uTime.value = t; windUniforms.uWind.value = 1 + rain * 1.3; G.ocean.material.uniforms.uTime.value = t;
+    // cloud shadows fade out at night and in heavy rain (an overcast sky casts no patches)
+    skyUniforms.uCloud.value = (G.reduceMotion ? 0 : 0.3) * G.sky.day * (1 - rain * 0.9);
     G.cam.update(dt, mode);
     G.sky.update(mode === 'photo' ? G.photo.time : G.state.time, rain, dt, G.cam.target, camera);
     G.fishing.update(dt, t); G.guide.update(dt, t); G.minimap.update(dt);
