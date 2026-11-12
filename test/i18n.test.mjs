@@ -63,7 +63,7 @@ test('keys built from a prefix have an entry for every id they can be built with
   const { ACHIEVEMENTS } = await import('../src/achievements.js');
   const { SEASONS } = await import('../src/seasons.js');
   const need = [
-    ...cfg.DECOR_IDS.map((i) => 'decor.' + i), ...cfg.WORKSHOP_IDS.flatMap((i) => ['shop.' + i, `shop.${i}.hint`, 'shop.lead.' + i]),
+    ...cfg.DECOR_IDS.map((i) => 'decor.' + i), ...cfg.CUSTOMERS.map((w) => 'visitor.line.' + w), ...cfg.WORKSHOP_IDS.flatMap((i) => ['shop.' + i, `shop.${i}.hint`, 'shop.lead.' + i]),
     ...ACHIEVEMENTS.flatMap((a) => ['ach.' + a.id, `ach.${a.id}.d`]), ...SEASONS.flatMap((s) => ['season.' + s, 'season.arrived.' + s, 'season.sub.' + s]),
     ...Object.values(cfg.FESTIVALS).flatMap((f) => ['fest.' + f.id, `fest.${f.id}.d`]), ...['clear', 'rain', 'storm', 'snow'].map((w) => 'wx.' + w),
     ...['rain', 'storm', 'snow'].flatMap((w) => [`banner.${w}Day`, `toast.${w}Start`]), ...['sell', 'seeds', 'animals', 'upgrades', 'orders', 'decor'].map((x) => 'market.tab.' + x),

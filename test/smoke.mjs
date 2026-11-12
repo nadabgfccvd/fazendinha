@@ -357,6 +357,22 @@ await check('almanac has a farm-book tab with the farm totals', () => {
   G.ui.closeModal();
   return (n === 12 && tabs === 4 && text.includes('Day') || text.includes('Dia')) || { n, tabs, text: text.slice(0, 90) };
 });
+await check('neighbours dress for the weather and have something to say on their order cards', () => {
+  const F = window.__farm, G = F.G, s = G.state;
+  G.game.begin(G.game.adopt(JSON.parse(G.game.snapshot())));   // everyone at the market
+  const vis = G.visitors.list[0], rain0 = G.rainF, snow0 = G.snowF, season0 = G.season;
+  G.rainF = 1; G.snowF = 0; G.game.setSeason('summer', true); F.step(1 / 30);
+  const umbrella = vis.umbrella.visible && !vis.scarf.visible;
+  G.rainF = 0; G.snowF = 1; G.game.setSeason('winter', true); F.step(1 / 30);
+  const scarf = vis.scarf.visible && vis.umbrella.visible;
+  G.snowF = 0; G.game.setSeason('spring', true); F.step(1 / 30);
+  const clear = !vis.scarf.visible && !vis.umbrella.visible;
+  s.orders[0] = { who: 'hazel', item: 'wheat', qty: 2, coins: 90, xp: 6 }; G.visitors.sync();
+  G.ui.openMarket('orders'); const lines = document.querySelectorAll('#modal .who-line').length;
+  const greeting = document.querySelector('#modal .who-line').textContent.length > 10; G.ui.closeModal();
+  G.rainF = rain0; G.snowF = snow0; G.game.setSeason(season0, true);
+  return (umbrella && scarf && clear && lines === 3 && greeting) || { umbrella, scarf, clear, lines, greeting };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

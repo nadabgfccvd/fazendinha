@@ -3,6 +3,8 @@
 // is delivered (or shrugs and leaves when the order is swapped).
 
 import * as THREE from 'three';
+import { Builder } from './geo.js';
+import { M } from './materials.js';
 import { makeHumanoid } from './models.js';
 import { L } from './config.js';
 import { G, TAU, clamp, angleDamp, rand } from './utils.js';
@@ -49,8 +51,18 @@ export class Visitors {
     root.position.set(start.x, groundHeight(start.x, start.z), start.z);
     const bubble = new THREE.Sprite(G.animals.bubbleMat(order.item)); bubble.center.set(0.5, 0); bubble.position.y = 2.25; bubble.scale.setScalar(0.9); bubble.renderOrder = 8; bubble.visible = false; root.add(bubble);
     const proxy = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2, 0.9)); proxy.position.y = 1; proxy.visible = false; root.add(proxy);
+    // weather clothes: an umbrella over the head on wet days, a scarf and earmuffs in winter
+    const extras = new THREE.Group(); root.add(extras);
+    const um = new THREE.Group();
+    const ub = new Builder(730); ub.cone(0.62, 0.32, 8, o.shirt === 0xfaf6ee ? 0x3f93a8 : o.shirt, 0, 2.62, 0); ub.box(0.045, 0.75, 0.045, 0x7d5230, 0, 2.15, 0.02); ub.box(0.09, 0.12, 0.045, 0x7d5230, 0, 1.8, 0.02, { rx: 0.5 });
+    um.add(new THREE.Mesh(ub.build(), M.solid)); um.visible = false; extras.add(um);
+    const sc = new THREE.Group();
+    const sb = new Builder(731); sb.box(0.5, 0.14, 0.46, o.hatBand === 0xfaf6ee ? 0xd9453a : o.hatBand, 0, 1.06, 0); sb.box(0.12, 0.4, 0.1, 0xd9453a, 0.2, 0.86, 0.22, { rz: 0.2 });
+    for (const x of [-0.27, 0.27]) sb.ico(0.11, 0, 0xd9453a, x, 1.46, 0);
+    sb.box(0.5, 0.05, 0.05, 0x8a5a34, 0, 1.46, 0);
+    sc.add(new THREE.Mesh(sb.build(), M.solid)); sc.visible = false; extras.add(sc);
     this.scene.add(root);
-    const v = { order, slot, h, root, bubble, size: o.s || 1, state: instant ? 'wait' : 'arrive', path: null, yaw: instant ? 0 : Math.PI, phase: rand(TAU), speed: 0, wave: 0, near: false, col: { x: start.x, z: start.z, r: 0.34, dyn: true }, mood: 0 };
+    const v = { order, slot, h, root, bubble, umbrella: um, scarf: sc, size: o.s || 1, state: instant ? 'wait' : 'arrive', path: null, yaw: instant ? 0 : Math.PI, phase: rand(TAU), speed: 0, wave: 0, near: false, col: { x: start.x, z: start.z, r: 0.34, dyn: true }, mood: 0 };
     if (!instant) v.path = G.nav.findPath(start.x, start.z, spot.x, spot.z) || [{ x: spot.x, z: spot.z }];
     const have = () => (G.state.inv[order.item] || 0) >= order.qty;
     v.it = {
@@ -108,6 +120,9 @@ export class Visitors {
       // growing in when they arrive, body language
       const target = v.state === 'leave' && !v.path ? v.size : (WHO[v.order.who] || {}).s || 1;
       v.root.scale.setScalar(Math.max(0.01, v.state === 'leave' && !v.path ? v.size : Math.min(target, v.root.scale.x + dt * 3)));
+      const wet = Math.max(G.rainF || 0, G.snowF || 0) > 0.4, cold = G.season === 'winter';
+      v.umbrella.visible = v.state === 'wait' && wet; v.scarf.visible = v.state === 'wait' && cold;
+      if (v.umbrella.visible) { v.umbrella.rotation.z = Math.sin(time * 1.3 + v.phase) * 0.05; v.umbrella.rotation.y = time * 0.12; }
       v.root.rotation.y = v.yaw;
       v.speed = moving; if (moving) v.phase += dt * 9.5;
       v.wave = Math.max(0, v.wave - dt);

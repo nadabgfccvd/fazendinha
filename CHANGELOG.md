@@ -9,6 +9,8 @@ Added after the 2.0 release, in the second part of the same session.
   into the backpack. He goes home to the barn at night. Say hello and he tells you his tally.
 - **Fixed:** the "Workshop tools" upgrade card showed a broken picture (it shipped that way in 2.0).
   A browser check now fails if any picture in the market, the workshops or the almanac is missing.
+- **The neighbours** now carry umbrellas on wet days, wear scarves and earmuffs in winter, and
+  each has a line of their own on their order card (in both languages).
 - **Morning report.** Waking up opens a card with yesterday in numbers (coins, harvests, orders,
   fish, goods), today's weather, tomorrow's forecast, a new season or a fair. A day that simply
   passes without sleeping only shows the small toast as before.

@@ -409,6 +409,16 @@ export default {
   'it.sign': 'Wooden sign', 'it.sign.hint': '“{title}” — built by {sig}', 'it.sign.verb': 'Read sign', 'it.sign.toast': '<b>{title}</b><br>Built with care by {sig}',
   'it.plot': 'Field plot for sale', 'it.plot.hint': '16 more tiles of farmland · {cost} coins', 'it.plot.verb': 'Buy plot ({cost})',
 
+  'visitor.line.mabel': 'A pie would warm an old soul right up.',
+  'visitor.line.otto': 'Fresh ingredients make all the difference.',
+  'visitor.line.finn': 'The sea was generous this morning — and so should you be.',
+  'visitor.line.clover': 'I have been tending the flowers all day. How is your field?',
+  'visitor.line.bo': 'The oven is hot and my shelf is empty!',
+  'visitor.line.pete': 'Been farming this island since before the barn was painted.',
+  'visitor.line.juniper': 'I have been cataloguing every fish in these waters.',
+  'visitor.line.wren': 'I saved you the shiniest shell I found.',
+  'visitor.line.plum': 'A fair day for trade, do you not agree?',
+  'visitor.line.hazel': 'Nothing beats a harvest you grew yourself.',
   'visitor.wants': 'Would like {n} × {name} — pays {coins} coins', 'visitor.ready': 'You have what they asked for — deliver it at the Market', 'visitor.verb': 'See the order',
 
   // ── text painted on 3D signs ───────────────────────────────────────────────

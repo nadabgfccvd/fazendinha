@@ -159,6 +159,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
 .card.locked img { filter: grayscale(1); opacity: .4; } .card.locked h3, .card.locked p { opacity: .55; }
 .locked-tag, .owned-tag, .note { margin-top: auto; display: inline-flex; align-items: center; gap: .35em; font-weight: 600; font-size: .92em; padding: .35em .9em; border-radius: 1em; background: #efe3c4; color: #9b8259; }
 .locked-tag svg, .owned-tag svg { width: 1.05em; height: 1.05em; } .owned-tag { background: #e2f4d2; color: #3f8f2c; } .note { background: #fdf1cf; color: var(--ink2); font-weight: 500; }
+.card.order .who-line { font-size: .76em; color: var(--ink2); font-style: italic; margin: -.1em 0 .2em; }
 .card.order .who { font-size: .86em; font-weight: 600; color: #c2772a; } .card.order.ready { box-shadow: 0 0 0 .18em var(--gold), inset 0 -.2em 0 rgba(91, 58, 30, .08); }
 .obar { position: relative; width: 86%; height: 1.25em; border-radius: 1em; background: #ecdcb4; overflow: hidden; margin: .25em 0 .4em; }
 .obar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#9ee05f, #62b83a); border-radius: 1em; } .obar span { position: relative; font-size: .78em; font-weight: 600; line-height: 1.6em; }

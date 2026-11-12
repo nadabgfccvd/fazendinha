@@ -409,6 +409,16 @@ export default {
   'it.sign': 'Placa de madeira', 'it.sign.hint': '“{title}” — feito por {sig}', 'it.sign.verb': 'Ler a placa', 'it.sign.toast': '<b>{title}</b><br>Feito com carinho por {sig}',
   'it.plot': 'Lote à venda', 'it.plot.hint': 'Mais 16 canteiros para plantar · {cost} moedas', 'it.plot.verb': 'Comprar lote ({cost})',
 
+  'visitor.line.mabel': 'Uma torta esquenta o coração desta vovó.',
+  'visitor.line.otto': 'Ingredientes frescos fazem toda a diferença.',
+  'visitor.line.finn': 'O mar foi generoso hoje — seja você também.',
+  'visitor.line.clover': 'Cuidei das flores o dia inteiro. E a sua plantação?',
+  'visitor.line.bo': 'O forno está quente e minha prateleira está vazia!',
+  'visitor.line.pete': 'Cuido desta ilha desde antes do celeiro ser pintado.',
+  'visitor.line.juniper': 'Ando catalogando todos os peixes destas águas.',
+  'visitor.line.wren': 'Guardei para você a concha mais bonita que achei.',
+  'visitor.line.plum': 'Um dia e tanto para negociar, não acha?',
+  'visitor.line.hazel': 'Nada melhor que uma colheita que você mesmo plantou.',
   'visitor.wants': 'Quer {n} × {name} — paga {coins} moedas', 'visitor.ready': 'Você tem o que foi pedido — entregue no Mercado', 'visitor.verb': 'Ver o pedido',
 
   // ── textos pintados nas placas 3D ──────────────────────────────────────────
