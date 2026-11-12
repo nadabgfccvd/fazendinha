@@ -347,6 +347,27 @@ export class Game {
     });
   }
 
+  /**
+   * A farm can get stuck: no seeds, nothing growing, nothing in the bag and no coins for the
+   * cheapest seed. Rather than leave the player with nothing to do, a neighbour drops off a few
+   * seeds (only after a while, so it never feels like a cheat).
+   */
+  checkRescue(dt) {
+    const s = G.state;
+    s.stuckT = Math.max(0, (s.stuckT || 0) + dt);   // counts up; reset below when the farm is fine
+    const seeds = CROP_IDS.reduce((a, id) => a + (s.seeds[id] || 0), 0);
+    const growing = s.tiles.some((T, i) => G.farm.owned(i) && T.c);
+    const goods = ITEM_IDS.reduce((a, id) => a + (s.inv[id] || 0), 0);
+    const can = seeds > 0 || growing || goods > 0 || s.coins >= this.seedCost('wheat') || s.sprinklers > 0;
+    if (can) { s.stuckT = 0; return null; }
+    if (s.stuckT < 25) return null;
+    s.stuckT = 0; s.rescues = (s.rescues || 0) + 1;
+    s.seeds.wheat += 4;
+    G.ui.toast(t('rescue.seeds'), 'good', 8); G.audio.play('pop'); G.ui.dirty = true;
+    this.save();
+    return 'seeds';
+  }
+
   // ── workshops ──────────────────────────────────────────────────────────────
   shopSlots() { return SHOP_SLOTS + G.state.slots; }
   shopOpen(id) { return G.state.level >= WORKSHOPS[id].level; }
@@ -493,6 +514,7 @@ export class Game {
         if (j.t <= 0) { j.t = 0; G.ui.toast(t('toast.jobDone', { name: itemName(j.r), shop: t('shop.' + id) }), 'good', 3.5); G.audio.play('ripe', 0.3); G.ui.dirty = true; }
       }
     }
+    this.checkRescue(dt);
     this.saveT += dt; if (this.saveT > 20) { this.saveT = 0; this.save(); }
   }
 }

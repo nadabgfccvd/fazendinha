@@ -312,6 +312,8 @@ export default {
   'menu.settings': 'Settings',
   'menu.book': 'Almanac',
   'menu.photo': 'Photo mode',
+  'menu.sleep': 'Sleep until morning', 'menu.sleepLater': 'You can sleep at the farmhouse after 7 PM',
+  'rescue.seeds': 'Granny Mabel noticed your field was empty and left four wheat seeds by your door.',
   'look.titleNew': 'Your farm, your farmer', 'look.title': 'Name and look',
   'look.farm': 'Farm name', 'look.skin': 'Skin', 'look.hair': 'Hair', 'look.style': 'Hairstyle', 'look.hat': 'Hat', 'look.shirt': 'Shirt', 'look.pants': 'Overalls',
   'look.style.short': 'Short', 'look.style.long': 'Long', 'look.style.tail': 'Ponytail',

@@ -250,6 +250,7 @@ em.up { font-style: normal; background: #fff0c2; color: #b47400; border-radius: 
 .seg { display: inline-flex; background: #f1e3bf; border-radius: .8em; padding: .18em; gap: .15em; }
 .seg button { padding: .32em .9em; border-radius: .65em; font-weight: 600 !important; color: var(--ink2) !important; transition: all .12s; }
 .seg button:hover { background: #f7ecd0; } .seg button.on { background: var(--ink); color: #fff8e6 !important; }
+.menu .hint.star { color: #b47400; font-weight: 600; }
 .menu .hint { margin: -.2em .2em 0; font-size: .82em; color: var(--ink2); font-weight: 400; }
 .menu .rule { height: .16em; background: var(--line); border-radius: 1em; margin: .35em 10%; }
 .vol { display: flex; align-items: center; gap: .6em; } .vol input { width: 7.5em; accent-color: var(--green-d); cursor: pointer; }
