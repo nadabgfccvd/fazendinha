@@ -61,6 +61,7 @@ espanhol) e pode ser trocado na tela de título; `?lang=pt` força o português.
 - Quatro estações que repintam a ilha inteira — flores na primavera, folhas douradas e vermelhas no
   outono, neve e lago congelado no inverno — e dão a cada planta sua época favorita
 - Um relatório ao acordar, com os números de ontem e o tempo dos próximos dias
+- Uma festa de aniversário da fazenda uma vez por ano, com presente e fogos
 - Uma festa no segundo dia de cada estação, com preços especiais e fogos à noite
 - Dia e noite, chuva e arco-íris, tempestades de verão, neve, vaga-lumes, borboletas, gaivotas,
   folhas caindo, vento na grama

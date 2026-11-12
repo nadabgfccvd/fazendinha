@@ -1,6 +1,6 @@
 // Game rules: the save state, economy, levels, goals, orders, time and weather.
 
-import { SAVE_SLOTS, saveKey, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE, FISH_IDS, FRAMES, LIGHTHOUSE, BEACH_DAILY, HAND } from './config.js';
+import { SAVE_SLOTS, saveKey, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE, FISH_IDS, FRAMES, LIGHTHOUSE, BEACH_DAILY, HAND, BIRTHDAY } from './config.js';
 import { G, clamp, damp, rand, pick } from './utils.js';
 import { prefs, setPref } from './prefs.js';
 import { t, fmtNum, fmtClock, itemName } from './i18n.js';
@@ -477,6 +477,8 @@ export class Game {
   newDay() {
     const s = G.state; if (G.derby && G.derby.active) G.derby.finish();   // a contest never runs into tomorrow
     s.day++;
+    // the farm's birthday: once a year there is cake, a parcel and fireworks
+    if (s.day > 1 && (s.day - 1) % BIRTHDAY.every === 0) this.birthday();
     // today's weather was forecast yesterday; roll tomorrow's now
     const season = seasonOf(s.day), kind = s.day === 2 ? 'rain' : s.forecast !== undefined ? s.forecast : rollWeather(season, Math.random());
     const wetYesterday = !!s.rain;
@@ -500,6 +502,20 @@ export class Game {
     else G.ui.banner(t('hud.day', { n: s.day }), t(kind ? `banner.${kind}Day` : 'banner.sunDay'));
     G.ui.dirty = true; this.save();
   }
+  /** A small yearly celebration: coins, a present and fireworks over the farmhouse. */
+  birthday() {
+    const s = G.state, years = Math.floor((s.day - 1) / BIRTHDAY.every);
+    const coins = BIRTHDAY.coins + years * 250;
+    this.addCoins(coins);
+    const open = CROP_IDS.filter((id) => CROPS[id].level <= s.level), seeds = open[Math.floor(Math.random() * open.length)];
+    s.seeds[seeds] += 6;
+    s.birthdays = (s.birthdays || 0) + 1;
+    this.fireT = Math.max(this.fireT, 8);
+    G.ui.banner(t('birthday.title', { n: years + 1 }), t('birthday.parcel', { coins: fmtNum(coins), n: 6, name: t('seeds.' + seeds) }));
+    G.audio.play('win', 0.3); G.player.cheer(2.4); G.fx.confetti(G.player.pos.x, 2.2, G.player.pos.z, 90);
+    this.emit('birthday'); G.ui.dirty = true;
+  }
+
   win() {
     const s = G.state; s.won = true;
     this.showStatue(true); this.fireT = 16; G.cam.shake = 1; G.player.cheer(3);

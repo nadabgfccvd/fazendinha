@@ -315,6 +315,8 @@ export default {
   'menu.book': 'Almanaque',
   'menu.photo': 'Modo foto',
   'menu.sleep': 'Dormir até de manhã', 'menu.sleepLater': 'Dá para dormir na casa depois das 19h',
+  'birthday.title': ({ n }) => `Feliz aniversário, fazenda — ${n} ${n === 1 ? 'ano' : 'anos'}!`,
+  'birthday.parcel': 'Um presente: {coins} moedas e 6 × {name}. Fogos hoje à noite',
   'rescue.seeds': 'A Vovó Mabel viu que sua plantação estava vazia e deixou quatro sementes de trigo na sua porta.',
   'look.titleNew': 'Sua fazenda, seu fazendeiro', 'look.title': 'Nome e visual',
   'look.farm': 'Nome da fazenda', 'look.skin': 'Pele', 'look.hair': 'Cabelo', 'look.style': 'Penteado', 'look.hat': 'Chapéu', 'look.shirt': 'Camisa', 'look.pants': 'Macacão',

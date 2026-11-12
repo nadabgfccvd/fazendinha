@@ -208,6 +208,8 @@ export const UNLOCKS = {
 export const ORDER_SWAP_WAIT = 40;   // seconds before another order can be swapped for a new one
 // the neighbours who place orders (names: who.<id> in src/lang)
 export const CUSTOMERS = ['mabel', 'otto', 'finn', 'clover', 'bo', 'pete', 'juniper', 'wren', 'plum', 'hazel'];
+// the farm's birthday, once a year: a cake, a parcel and fireworks
+export const BIRTHDAY = { coins: 500, every: 48 };   // in days (48 = one full year of 12-day years)
 
 // ── World layout (x → east, z → south, y up) ─────────────────────────────────
 export const ISLAND = { hx: 38, hz: 30, r: 14, water: -0.55, shore: 1.3 };

@@ -315,6 +315,8 @@ export default {
   'menu.book': 'Almanac',
   'menu.photo': 'Photo mode',
   'menu.sleep': 'Sleep until morning', 'menu.sleepLater': 'You can sleep at the farmhouse after 7 PM',
+  'birthday.title': ({ n }) => `Happy birthday, farm — ${n} ${n === 1 ? 'year' : 'years'}!`,
+  'birthday.parcel': 'A present: {coins} coins and 6 × {name}. Fireworks tonight',
   'rescue.seeds': 'Granny Mabel noticed your field was empty and left four wheat seeds by your door.',
   'look.titleNew': 'Your farm, your farmer', 'look.title': 'Name and look',
   'look.farm': 'Farm name', 'look.skin': 'Skin', 'look.hair': 'Hair', 'look.style': 'Hairstyle', 'look.hat': 'Hat', 'look.shirt': 'Shirt', 'look.pants': 'Overalls',
