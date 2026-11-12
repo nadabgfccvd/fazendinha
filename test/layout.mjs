@@ -65,6 +65,22 @@ for (const [w, h] of [[1280, 720], [844, 390], [390, 844], [800, 450]]) {
   ok(`${w}x${h} no page errors`, errs.length === 0, errs.slice(0, 2));
   await page.close();
 }
+// a browser that asks for reduced motion gets a calmer game
+{
+  const page = await (await browser.newContext({ viewport: { width: 900, height: 600 }, reducedMotion: 'reduce' })).newPage();
+  await page.addInitScript(() => { window.__LOCKQ = true; });
+  await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
+  await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  const r = await page.evaluate(() => {
+    const G = window.__farm.G;
+    const before = G.fx.glow.p.filter((p) => p.on).length;
+    G.fx.confetti(0, 2, 0, 70); G.fx.firework(0, 4, 0, 0xff0000);
+    const after = G.fx.glow.p.filter((p) => p.on).length;
+    return { reduced: G.reduceMotion, confettiSkipped: after === before, bannerAnim: getComputedStyle(document.querySelector('#banner')).animationName };
+  });
+  ok('reduced motion is honoured', r.reduced === true && r.confettiSkipped, r);
+  await page.close();
+}
 await browser.close();
 console.log(failed ? `\n${failed} check(s) failed` : '\nall layout checks passed');
 process.exit(failed ? 1 : 0);

@@ -328,3 +328,9 @@ em.up { font-style: normal; background: #fff0c2; color: #b47400; border-radius: 
 /* the backpack folds down to its title bar (tap it); on small screens it starts folded */
 .bag-h { cursor: pointer; pointer-events: auto; } #bag.min #chips, #bag.min #bag-empty { display: none; } #bag.min { width: auto; } #bag.min .bag-h { margin-bottom: 0; }
 .bag-h::after { content: '▾'; margin-left: .4em; opacity: .55; font-size: .9em; } #bag.min .bag-h::after { content: '▸'; }
+
+/* people who ask their system for less motion get no big swoops or pulses */
+@media (prefers-reduced-motion: reduce) {
+  #banner.show, #guide.show, .sea.fest, .toast.ach, #title, .t-lang, .t-sig, .t-slots, .sheet.pop, #modal.opening { animation: none; opacity: 1; }
+  .f-msg.bite { animation: none; }
+}

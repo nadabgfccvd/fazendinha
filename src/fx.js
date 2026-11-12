@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { groundHeight } from './terrain.js';
 import { G, TAU, rand, clamp, pick, mulberry32 } from './utils.js';
+import { reduceMotion } from './prefs.js';
 
 const _d = new THREE.Object3D();
 const _c = new THREE.Color();
@@ -174,11 +175,11 @@ export class FX {
     for (let i = 0; i < n; i++) this.heartPool.spawn({ x: x + rand(-0.35, 0.35), y: y + rand(0, 0.3), z: z + rand(-0.35, 0.35), vx: rand(-0.4, 0.4), vy: rand(1.2, 2.1), vz: rand(-0.4, 0.4), size: rand(0.2, 0.32), life: rand(0.8, 1.3), color: i % 2 ? 0xff5a7a : 0xff8fa8, g: 0, drag: 1.2, spin: 0 }).rx = 0;
     for (const p of this.heartPool.p) if (p.on && p.spin === 0) { p.rx = 0; p.rz = rand(-0.3, 0.3); p.ry = G.cam ? G.cam.yaw : 0; }
   }
-  confetti(x, y, z, n = 70) {
+  confetti(x, y, z, n = 70) { if (reduceMotion) return;
     const cols = [0xff5a7a, 0xffd23f, 0x62d96b, 0x4cb6ff, 0xc79bff, 0xff9a3c, 0xffffff];
     for (let i = 0; i < n; i++) { const a = rand(TAU), s = rand(1.5, 5.5); this.glow.spawn({ x, y, z, vx: Math.cos(a) * s, vy: rand(5, 10.5), vz: Math.sin(a) * s, size: rand(0.09, 0.17), sy: 0.3, life: rand(1.1, 2.1), color: pick(cols), g: 9, drag: 1.1, spin: 13 }); }
   }
-  firework(x, y, z, color) {
+  firework(x, y, z, color) { if (reduceMotion) return;
     for (let i = 0; i < 46; i++) {
       const a = rand(TAU), e = Math.acos(rand(-1, 1)), s = rand(5, 8);
       this.glow.spawn({ x, y, z, vx: Math.sin(e) * Math.cos(a) * s, vy: Math.cos(e) * s, vz: Math.sin(e) * Math.sin(a) * s, size: rand(0.16, 0.3), life: rand(0.9, 1.5), color: i % 4 ? color : 0xffffff, g: 3, drag: 1.6, spin: 8 });

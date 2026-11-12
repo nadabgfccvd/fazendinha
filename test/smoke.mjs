@@ -449,6 +449,19 @@ await check('photo album: a photo is saved, can be opened and the album can be c
   G.ui.closeModal();
   return (saved && one && opened && back && cleared) || { saved, thumbs, opened, back, before };
 });
+await check('malformed saves, junk codes and blocked storage are handled without breaking the farm', () => {
+  const F = window.__farm, G = F.G, game = G.game;
+  const bad = [null, 0, 'x', [], {}, { v: 1 }, { v: 2 }, { v: 2, tiles: [1] }, { v: 3, tiles: [] }, { v: 2, tiles: Array(96).fill({}), seeds: null, inv: {}, plots: [] }];
+  const refused = bad.every((x) => game.adopt(x) === null);
+  const junk = ['', 'not a code', 'MLF1.!!!', 'MLF1.' + btoa('{"v":2}'), '{"v":9}'].every((x) => game.importCode(x) === false);
+  const snapshot = game.exportCode(), roundTrip = game.importCode(snapshot) === true;
+  const setItem = Storage.prototype.setItem;
+  let blocked = false;
+  try { Storage.prototype.setItem = () => { throw new Error('blocked'); }; blocked = game.save() === false && game.exportCode().startsWith('MLF1.'); } catch (e) { blocked = false; } finally { Storage.prototype.setItem = setItem; }
+  const alive = !!(G.state && G.state.tiles && G.farm && G.ui) && typeof G.game.quest === 'function';
+  F.step(1 / 30);
+  return (refused && junk && roundTrip && blocked && alive && !window.__errors) || { refused, junk, roundTrip, blocked, alive };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

@@ -11,6 +11,11 @@ Added after the 2.0 release, in the second part of the same session.
   into the backpack. He goes home to the barn at night. Say hello and he tells you his tally.
 - **Fixed:** the "Workshop tools" upgrade card showed a broken picture (it shipped that way in 2.0).
   A browser check now fails if any picture in the market, the workshops or the almanac is missing.
+- **Reduced motion.** If the operating system asks for less motion, camera shake starts off,
+  confetti and fireworks are skipped, and the big HUD animations are turned off.
+- **Robustness.** A browser test now feeds malformed saves, junk import codes and a browser that
+  refuses to write to localStorage; the game refuses the junk, keeps the farm alive and still exports
+  a save code.
 - **Photo album.** Every picture taken in photo mode is saved as a small JPEG in a fifth almanac
   tab (up to eight). Click one to see it larger; the album can be cleared with a two-click confirm.
   It is shared across farm slots and deliberately not part of save codes, so those stay small.

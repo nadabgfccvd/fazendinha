@@ -28,7 +28,7 @@ import { Game } from './game.js';
 import { UI } from './ui.js';
 import { renderIcons } from './icons.js';
 import { t, initLang, onLang } from './i18n.js';
-import { prefs, setPref } from './prefs.js';
+import { prefs, setPref, reduceMotion } from './prefs.js';
 import { QUESTS } from './quests.js';
 
 async function boot() {
@@ -58,6 +58,7 @@ async function boot() {
   });
   canvas.addEventListener('webglcontextrestored', () => { lost.className = 'hidden'; });
   const scene = new THREE.Scene();
+  G.reduceMotion = reduceMotion;
   const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.5, 2000);
   G.renderer = renderer; G.scene = scene; G.camera = camera;
 
