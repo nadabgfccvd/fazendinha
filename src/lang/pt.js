@@ -222,6 +222,16 @@ export default {
   'decor.taken': 'Você recolheu: {name} · +{coins} moedas',
   'decor.no.spot': 'Não cabe aí', 'decor.no.blocks': 'Isso bloquearia o caminho', 'decor.no.coins': 'Moedas insuficientes',
   'decor.no.full': 'A ilha já tem todas as decorações que cabem', 'decor.no.unknown': 'Isso não pode ser colocado',
+  'zone.coop': 'o galinheiro', 'zone.pasture': 'o pasto',
+  'transit.name': 'Ponto de viagem', 'transit.lead': 'Um ponto em cada cercado, e a viagem entre eles leva um instante.',
+  'transit.placed': ({ n }) => `${n} de 2 pontos colocados`, 'transit.done': 'Os dois pontos colocados',
+  'transit.bar': ({ cost, n }) => `Ponto de viagem · ${cost} moedas — clique dentro de um cercado (${n}/2)`,
+  'transit.stop': ({ zone }) => `Ponto de viagem · ${zone}`, 'transit.hint': ({ zone }) => `Leva você ao ponto em ${zone}`,
+  'transit.verb': 'Viajar', 'transit.alone': 'Um ponto precisa de um par no outro cercado', 'transit.aloneShort': 'Ponto sozinho',
+  'transit.pair': 'Os pontos estão ligados — chegue perto de um para viajar', 'transit.locked': 'Pontos de viagem abrem no nível {n}',
+  'transit.no.zone': 'O ponto precisa ficar dentro de um cercado (o galinheiro ou o pasto)',
+  'transit.no.full': 'Esse cercado já tem o seu ponto', 'transit.no.near': 'Perto demais do outro ponto',
+  'transit.no.coins': 'Moedas insuficientes', 'transit.no.spot': 'Não cabe aí', 'transit.no.locked': 'Pontos de viagem abrem no nível 5',
 
   // ── pescaria ───────────────────────────────────────────────────────────────
   'fish.spot.sea': 'Ponto de pesca · píer', 'fish.spot.pond': 'Ponto de pesca · lago',

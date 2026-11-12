@@ -69,6 +69,8 @@ test('keys built from a prefix have an entry for every id they can be built with
     ...['rain', 'storm', 'snow'].flatMap((w) => [`banner.${w}Day`, `toast.${w}Start`]), ...['sell', 'seeds', 'animals', 'upgrades', 'orders', 'decor'].map((x) => 'market.tab.' + x),
     ...['items', 'fish', 'ach', 'stats', 'photos'].map((x) => 'book.tab.' + x), ...['sea', 'pond'].flatMap((x) => ['fish.spot.' + x, 'fish.hint.' + x, 'fish.at.' + x]),
     ...['day', 'night', 'any'].map((x) => 'fish.time.' + x), ...['spot', 'blocks', 'coins', 'full', 'unknown'].map((x) => 'decor.no.' + x),
+    ...['zone', 'full', 'near', 'coins', 'spot', 'locked'].map((x) => 'transit.no.' + x), ...['coop', 'pasture'].map((x) => 'zone.' + x),
+    'transit.name', 'transit.lead', 'transit.done', 'transit.verb', 'transit.alone', 'transit.aloneShort', 'transit.pair', 'transit.locked',
     ...['harvest', 'water', 'plant', 'idle', 'home'].map((x) => 'hand.work.' + x), ...[1, 2, 3, 4, 5, 6].map((n) => 'beach.note.' + n),
     ...['auto', 'high', 'medium', 'low'].map((x) => 'set.q.' + x), ...['title','open','keys','move','act','tools','bulk','drag','scroll','camera','panels','system','sheets','place','touchKey','touch','note'].map((x) => 'keys.' + x), ...['clear', 'rain', 'snow'].map((x) => 'photo.w.' + x), ...['none', 'warm', 'cool', 'mono', 'retro'].map((x) => 'photo.f.' + x),
     ...cfg.LOOKS.style.map((x) => 'look.style.' + x), ...cfg.LOOKS.hat.map((x) => 'look.hat.' + x),

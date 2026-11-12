@@ -483,6 +483,30 @@ await check('malformed saves, junk codes and blocked storage are handled without
   F.step(1 / 30);
   return (refused && junk && roundTrip && blocked && alive && !window.__errors) || { refused, junk, roundTrip, blocked, alive };
 });
+await check('travel stops: place one in each pen and travel between them', () => {
+  const F = window.__farm, G = F.G, s = G.state, tr = G.transit, L = F.config.L;
+  const coop = { x: (L.coopYard.x0 + L.coopYard.x1) / 2, z: (L.coopYard.z0 + L.coopYard.z1) / 2 };
+  const pasture = { x: (L.pasture.x0 + L.pasture.x1) / 2, z: (L.pasture.z0 + L.pasture.z1) / 2 };
+  s.transit.length = 0; tr.sync(); G.player.place(L.spawn.x, L.spawn.z, 0); G.mode = 'play'; if (G.ui.modal) G.ui.closeModal();
+  s.level = Math.max(s.level, 5); s.coins = 5000;
+  const outOfZone = tr.place(6, 4), locked = (() => { const l = s.level; s.level = 1; const w = tr.place(coop.x, coop.z); s.level = l; return w; })();
+  const first = tr.place(coop.x, coop.z), coinsAfter = s.coins;
+  const again = tr.place(coop.x + 1, coop.z + 1);
+  const second = tr.place(pasture.x, pasture.z);
+  const placed = s.transit.length === 2 && tr.stops.length === 2 && coinsAfter === 4000 && s.coins === 3000 && s.stats.transit === 2;
+  const refuse = outOfZone === 'zone' && locked === 'locked' && again === 'full';
+  // travelling: stand at one stop, press the action, and end up inside the other pen
+  G.player.place(coop.x + 1.2, coop.z, 0); G.controls.reset();
+  const stop = tr.stops.find((x) => x.rec.zone === 'coop').it;
+  stop.act();
+  return (async () => { await new Promise((r) => setTimeout(r, 1200)); })().then(() => {
+    const p = G.player.pos, lands = p.x > L.pasture.x0 && p.x < L.pasture.x1 && p.z > L.pasture.z0 && p.z < L.pasture.z1;
+    const tripped = (s.stats.trip || 0) === 1 && G.mode === 'play' && G.nav.free(p.x, p.z);
+    const lonely = (() => { const keep = s.transit.pop(); tr.sync(); const it = tr.stops[0].it; it.act(); const stayed = G.player.pos.x > L.pasture.x0; s.transit.push(keep); tr.sync(); return stayed; })();
+    s.transit.length = 0; tr.sync();
+    return (refuse && first === null && second === null && placed && lands && tripped && lonely) || { outOfZone, locked, first, again, second, placed, lands, tripped, lonely, coins: s.coins };
+  });
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

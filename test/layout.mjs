@@ -45,7 +45,7 @@ for (const [w, h] of [[1280, 720], [844, 390], [390, 844], [800, 450]]) {
   ok(`${w}x${h} re-render does not animate`, again === 'none', again);
   // a real wheel gesture over the sheet scrolls it
   await open(() => window.__farm.G.ui.closeModal());
-  await open(() => window.__farm.G.ui.openMarket('decor'));
+  await open(() => window.__farm.G.ui.openMarket('seeds'));   // a long list: taller than the sheet
   await page.waitForTimeout(320);
   const box = await page.locator('#modal .sh-body').boundingBox();
   const before = await page.evaluate(() => document.querySelector('#modal .sh-body').scrollTop);

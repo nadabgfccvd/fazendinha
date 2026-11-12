@@ -7,6 +7,7 @@ import { t, fmtNum, fmtClock, itemName } from './i18n.js';
 import { NT } from './farm.js';
 import { QUESTS, QUEST_IDS_V1, currentQuest } from './quests.js';
 import { seasonOf, rollWeather, festivalOf, sellBonus, seedBonus } from './seasons.js';
+import { landingFor } from './transit-rules.js';
 import { newlyEarned } from './achievements.js';
 
 // customer names used by saves from before the game was translated
@@ -27,7 +28,7 @@ export class Game {
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
       shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [], look: { ...DEFAULT_LOOK }, farm: '',
-      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [], beach: [], hand: false, derbyBest: 0, derbyPlace: 9, derbyPlays: 0,
+      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [], beach: [], hand: false, transit: [], derbyBest: 0, derbyPlace: 9, derbyPlays: 0,
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -41,6 +42,7 @@ export class Game {
     for (const id of WORKSHOP_IDS) if (!Array.isArray(s.shops[id])) s.shops[id] = [];
     if (!Array.isArray(s.decor)) s.decor = [];
     if (!Array.isArray(s.beach)) s.beach = [];
+    if (!Array.isArray(s.transit)) s.transit = [];
     for (const k in f.seeds) if (s.seeds[k] === undefined) s.seeds[k] = 0;
     for (const k in f.inv) if (s.inv[k] === undefined) s.inv[k] = 0;
     for (const o of s.orders) { if (OLD_WHO[o.who]) o.who = OLD_WHO[o.who]; else if (!CUSTOMERS.includes(o.who)) o.who = CUSTOMERS[0]; }
@@ -99,7 +101,7 @@ export class Game {
     G.farm.sync(); G.animals.sync(); G.visitors.sync(); G.player.setLook(s.look); G.player.refreshCan(); G.world.relabel();
     const sx = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.px : L.spawn.x, sz = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.pz : L.spawn.z;
     G.player.place(sx, sz, 0);
-    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse); G.decor.sync(); G.beach.sync(); G.hand.sync();
+    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse); G.decor.sync(); G.beach.sync(); G.hand.sync(); G.transit.sync();
     if (!s.beach.length && s.day === 1 && s.played === 0) G.beach.wash(2);   // a new farm starts with something on the sand
     G.controls.reset(); G.ui.dirty = true; G.ui.refresh(true);
   }
@@ -305,6 +307,21 @@ export class Game {
       s.seeds[id] += n; G.audio.play('pop'); G.ui.toast(t('dog.seeds', { n, name: t('seeds.' + id) }), 'good', 4); G.ui.dirty = true;
     }
     G.fx.dirt(pos.x, 0.1, pos.z, 12);
+  }
+
+  /** Carry the farmer between two travel stops (a short fade instead of the walk). */
+  travel(to) {
+    if (!to || this.travelling) return;
+    this.travelling = true;
+    G.audio.play('whoosh'); G.fx.sparkle(G.player.pos.x, 1.2, G.player.pos.z, 14, 0xd4ffc4, 0.6);
+    G.ui.fade(true, () => {
+      const land = landingFor(to);
+      G.player.place(land.x, land.z, Math.atan2((to.x - land.x), (to.z - land.z)));
+      G.cam.focus = null; G.cam.enterPlay();
+      G.fx.sparkle(land.x, 1.2, land.z, 14, 0xd4ffc4, 0.6);
+      this.emit('trip'); this.travelling = false;
+      setTimeout(() => { G.ui.fade(false); G.player.cheer(0.6); }, 260);
+    });
   }
 
   // ── workshops ──────────────────────────────────────────────────────────────
