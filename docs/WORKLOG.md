@@ -75,6 +75,17 @@ The session started at **2026-11-11 19:56 UTC**, when the repository was first c
 | 2026-11-12 18:09 | `387442b` | Show the finished town square with a short camera tour (#10) |
 | 2026-11-12 18:20 | `02c96e0` | Gallery: the finished town square, and fresh screenshots for every page |
 | 2026-11-12 18:27 | `5023b9e` | Gallery: the finished town square, fresh screenshots (#11) |
+| 2026-11-12 18:27 | `ef1a0ca` | Session log: the table of merged pull requests and the timer |
+| 2026-11-12 18:33 | `407f022` | Give the farm a birthday once a year |
+| 2026-11-12 18:40 | `c4e2008` | Give the farm a birthday once a year (#12) |
+| 2026-11-12 18:41 | `2af70b3` | Spanish README: add the morning report and the birthday |
+| 2026-11-12 18:48 | `874613f` | Spanish README: morning report and birthday (#13) |
+| 2026-11-12 18:56 | `fd3dbc8` | Cloud shadows drifting over the island |
+| 2026-11-12 19:03 | `a2ec321` | Cloud shadows drifting over the island (#14) |
+| 2026-11-12 19:11 | `8703dff` | Give each forecast its own three-note chime |
+| 2026-11-12 19:18 | `62a4d12` | Weather signatures: a three-note chime for today's forecast (#15) |
+| 2026-11-12 19:29 | `ff1b0df` | Add Woody the woodsman, who stacks logs by the barn |
+| 2026-11-12 19:35 | `35a20b3` | Woody the woodsman: logs stacked by the barn (#16) |
 
 _This table is regenerated from `git log` — run `python3 tools/worklog.py` after committing._
 
