@@ -54,6 +54,14 @@ for (const [w, h] of [[1280, 720], [844, 390], [390, 844], [800, 450]]) {
   const after = await page.evaluate(() => document.querySelector('#modal .sh-body').scrollTop);
   const scrollable = await page.evaluate(() => { const b = document.querySelector('#modal .sh-body'); return b.scrollHeight > b.clientHeight + 2; });
   ok(`${w}x${h} wheel scrolls the sheet`, !scrollable || after > before, { before, after, scrollable });
+  // the mini-map (when it is on) must not sit on top of the hotbar
+  const overlap = await page.evaluate(() => {
+    const a = document.getElementById('minimap'), b = document.getElementById('bar');
+    if (!a || a.classList.contains('hidden') || !b) return null;
+    const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+    return r.right > q.left && r.left < q.right && r.bottom > q.top && r.top < q.bottom;
+  });
+  ok(`${w}x${h} mini-map does not cover the hotbar`, overlap !== true, overlap);
   ok(`${w}x${h} no page errors`, errs.length === 0, errs.slice(0, 2));
   await page.close();
 }

@@ -41,7 +41,7 @@ The browser tools need a Chromium once: `npx playwright install chromium` (on a 
 | Materials and the wind / season shader patches | `materials.js` |
 | Particles and ambient life, sound | `fx.js`, `ambient.js`, `audio.js` |
 | HUD, sheets, title screen, morning report | `ui.js`, `style.css`, `index.html` |
-| Goal pointer, photo mode | `guide.js`, `photo.js` |
+| Goal pointer, photo mode, mini-map | `guide.js`, `photo.js`, `minimap.js` |
 | Text | `i18n.js`, `lang/en.js`, `lang/pt.js` |
 | Preferences (language, audio, graphics) | `prefs.js` |
 

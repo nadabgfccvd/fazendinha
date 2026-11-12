@@ -19,6 +19,7 @@ externos: todos os modelos, ícones, texturas, sons e músicas são gerados por 
 | ![O almanaque](docs/img/almanac.jpg) | ![Monte seu fazendeiro](docs/img/look.jpg) |
 | ![Decorando](docs/img/decor.jpg) | ![A cozinha da casa](docs/img/kitchen.jpg) |
 | ![Três fazendas](docs/img/slots.jpg) | ![Conquistas](docs/img/achievements.jpg) |
+| ![O minimapa](docs/img/minimap.jpg) | ![A ilha num dia de festa](docs/img/island.jpg) |
 
 ## Como jogar
 
@@ -32,7 +33,7 @@ externos: todos os modelos, ícones, texturas, sons e músicas são gerados por 
 | Câmera | Arraste para olhar ao redor · role para dar zoom · `Q` / `E` para girar |
 | Mercado · almanaque | `B` · `J` |
 | Modo foto | `C` — voe com a câmera, escolha hora, estação, clima e um filtro, salve um PNG |
-| Menu · som · esconder a interface | `Esc` · `M` · `H` |
+| Menu · som · esconder a interface · minimapa | `Esc` · `M` · `H` · `N` |
 
 As plantas só crescem em terra molhada. Encha o regador no **poço** ou no **lago**; chuva e neve
 regam tudo de graça. Venda no **Mercado**, compre sementes, animais e melhorias, atenda os pedidos

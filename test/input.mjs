@@ -89,6 +89,13 @@ ok('buying a seed with a click costs coins', await G((c) => window.__farm.G.stat
 await page.keyboard.press('Escape');
 ok('Esc closes the market', await G(() => window.__farm.G.mode === 'play'));
 
+// the mini-map toggles with N
+const mapBefore = await G(() => !document.getElementById('minimap').classList.contains('hidden'));
+await page.keyboard.press('KeyN');
+ok('N hides the mini-map', await G(() => document.getElementById('minimap').classList.contains('hidden')));
+await page.keyboard.press('KeyN');
+ok('N shows it again', await G((b) => !document.getElementById('minimap').classList.contains('hidden') === b, mapBefore));
+
 // bulk buttons with a real mouse, and their keyboard shortcuts
 await G(() => {
   const G = window.__farm.G, s = G.state, f = G.farm;

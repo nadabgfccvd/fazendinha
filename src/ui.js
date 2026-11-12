@@ -307,6 +307,7 @@ export class UI {
     if (code === 'Escape' || code === 'KeyP') { if (G.mode === 'play') this.openMenu(); return true; }
     if (code === 'KeyH' && G.mode === 'play') { this.hudOff = !this.hudOff; this.root.classList.toggle('nohud', this.hudOff); return true; }
     if (code === 'KeyB' && G.mode === 'play') { G.game.openMarket(); return true; }
+    if (code === 'KeyN' && G.mode === 'play') { G.audio.play('click'); G.minimap.toggle(); G.ui.toast(G.minimap.on ? t('map.on') : t('map.off'), 'info', 2); return true; }
     if (code === 'KeyG' && G.mode === 'play') { G.audio.play('click'); G.controls.queueAll('harvest'); return true; }
     if (code === 'KeyV' && G.mode === 'play') { G.audio.play('click'); G.controls.queueAll('water'); return true; }
     if (code === 'KeyC' && G.mode === 'play') { G.photo.enter(); return true; }
@@ -558,6 +559,7 @@ export class UI {
         <div class="opt"><span>${t('set.hints')}</span>${seg('hints', prefs.hints ? '1' : '0', onoff)}</div>
         <div class="opt"><span>${t('set.ui')}</span>${seg('uiscale', String(prefs.uiScale), [['0.88', t('set.ui.s')], ['1', t('set.ui.m')], ['1.18', t('set.ui.l')]])}</div>
         <div class="opt"><span>${t('set.fps')}</span>${seg('fps', prefs.fps ? '1' : '0', onoff)}</div>
+        <div class="opt"><span>${t('set.map')}</span>${seg('map', G.minimap.on ? '1' : '0', onoff)}</div>
         ${G.mode === 'title' ? '' : `<button class="btn big alt" data-act="lookopen">${t('set.look')}</button>`}
         <button class="btn big alt" data-act="data">${t('set.export')}</button>
         <button class="btn big" data-act="${G.mode === 'title' ? 'close' : 'menu'}">${t('data.back')}</button>
@@ -658,6 +660,7 @@ export class UI {
       case 'hints': setPref('hints', id === '1'); a.play('click'); this.openSettings(); return;
       case 'uiscale': setPref('uiScale', +id); document.documentElement.style.setProperty('--ui', +id); a.play('click'); this.openSettings(); return;
       case 'fps': setPref('fps', id === '1'); a.play('click'); this.openSettings(); return;
+      case 'map': G.minimap.on = id === '1'; setPref('map', G.minimap.on); G.minimap.apply(); a.play('click'); this.openSettings(); return;
       case 'copy': {
         const ta = $('#save-out', this.el.modal); ta.focus(); ta.select();
         const done = () => { b.textContent = t('data.copied'); a.play('click'); };

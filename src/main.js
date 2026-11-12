@@ -16,6 +16,7 @@ import { Decor } from './decor.js';
 import { Beach } from './beach.js';
 import { Farmhand } from './farmhand.js';
 import { Derby } from './derby.js';
+import { Minimap } from './minimap.js';
 import { Guide } from './guide.js';
 import { Photo } from './photo.js';
 import { Player } from './player.js';
@@ -82,6 +83,7 @@ async function boot() {
   G.controls = new Controls(canvas, scene);
   G.guide = new Guide(scene, document.getElementById('app'));
   G.photo = new Photo(document.getElementById('app'), canvas, () => renderer.render(scene, camera));
+  G.minimap = new Minimap(document.getElementById('app'));
 
   const game = G.game, ui = G.ui;
   G.mode = 'title';
@@ -125,7 +127,7 @@ async function boot() {
     windUniforms.uTime.value = t; windUniforms.uWind.value = 1 + rain * 1.3; G.ocean.material.uniforms.uTime.value = t;
     G.cam.update(dt, mode);
     G.sky.update(mode === 'photo' ? G.photo.time : G.state.time, rain, dt, G.cam.target, camera);
-    G.fishing.update(dt, t); G.guide.update(dt, t);
+    G.fishing.update(dt, t); G.guide.update(dt, t); G.minimap.update(dt);
     G.world.update(dt, t); G.fx.update(dt, t); G.ambient.update(dt, t); ui.update(dt);
   };
 

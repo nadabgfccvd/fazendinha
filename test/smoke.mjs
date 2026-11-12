@@ -44,6 +44,21 @@ await check('no stray panels are left on screen at boot', () => {
   const shown = ids.filter((id) => { const e = document.getElementById(id); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.opacity !== '0' && !e.classList.contains('hidden'); });
   return shown.length === 0 || shown;
 });
+await check('mini-map: draws the island, follows the farmer, and toggles', () => {
+  const F = window.__farm, G = F.G, mm = G.minimap;
+  if (G.ui.modal) G.ui.closeModal(); G.mode = 'play'; G.ui.hudOff = false; mm.on = true; mm.apply();
+  const c = document.getElementById('minimap'), ctx = c.getContext('2d');
+  const visible = !c.classList.contains('hidden');
+  const px = (x, y) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3).join(',');
+  const land = px(96, 80), sea = px(4, 4);   // centre of the island / the far corner of the sea
+  const px0 = c.toDataURL();
+  G.player.place(12, 8, 0); mm.draw(); const px1 = c.toDataURL();
+  const moved = px0 !== px1;
+  const off = mm.toggle() === false && c.classList.contains('hidden');
+  const on = mm.toggle() === true && !c.classList.contains('hidden');
+  G.player.place(F.config.L.spawn.x, F.config.L.spawn.z, 0);
+  return (visible && land !== sea && land !== '0,0,0' && moved && off && on) || { visible, land, sea, moved, off, on };
+});
 await check('starting a new game enters play mode', () => { const F = window.__farm; F.G.state.help = true; F.startPlay(); F.G.guide.update(1, 0); if (!F.G.guide.has) return 'no goal pointer for the first goal'; for (let i = 0; i < 30; i++) F.step(1 / 30); return F.G.mode === 'play' && F.G.state.coins === 40; });
 await check('till → plant → water → grow → harvest', () => {
   const F = window.__farm, G = F.G, s = G.state, i = G.farm.plotOf.findIndex((p) => p === 0);
