@@ -401,7 +401,7 @@ await check('waking up shows a morning report; a natural day rollover does not',
   game.setSeason('summer', true); s.day = 8; s.time = 21 / 24; s.forecast = 'rain';
   const st = s.stats; s.mark = { earned: st.earned || 0, harvest: st.harvest || 0, order: st.order || 0, fish: st.fish || 0, make: st.make || 0 };
   st.earned = (st.earned || 0) + 120; st.harvest = (st.harvest || 0) + 5; st.order = (st.order || 0) + 2; st.fish = (st.fish || 0) + 3; st.make = (st.make || 0) + 1;
-  game.trySleep(); const sleeping = G.mode === 'sleep';
+  game.trySleep(); const sleeping = G.mode === 'sleep'; G.ui.fade(false);   // skip the fade-out instead of waiting for it
   return (async () => { await new Promise((r) => setTimeout(r, 1900)); })().then(() => {
     const sheet = document.querySelector('#modal .sheet'); const text = sheet ? sheet.textContent : '';
     const opened = G.ui.modal === 'report' && !!sheet && text.includes('120') && text.includes('5') && text.includes('Day 9');
@@ -577,6 +577,28 @@ await check('the pause menu offers sleep at night and names the fair', () => {
   const fair = !!document.querySelector('#modal .hint.star') && document.querySelector('#modal .hint.star').textContent.includes('Fishing Derby');
   ui.closeModal(); s.time = 12 / 24; G.game.setSeason('spring', true); s.day = 1;
   return (atNight && atNoon && fair) || { atNight, atNoon, fair };
+});
+await check('the town square: three stages, neighbourly first gift, and the perks they bring', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game, r = G.communityRules;
+  if (G.ui.modal) G.ui.closeModal(); G.mode = 'play'; s.level = 9;
+  s.community = { given: 0 }; s.communityStage = 0; G.community.sync(); s.coins = 20000;
+  // a first gift brings a neighbourly quarter; later gifts do not
+  const give1 = game.contribute(400); const afterFirst = s.community.given;
+  const give2 = game.contribute(100); const afterSecond = s.community.given;
+  const gift = afterFirst === 400 + r.neighbourGift(400, 0) && give1 === 400 && give2 === 100 && afterSecond === afterFirst + 100;
+  // finishing stage 1 makes orders bigger and pays a tenth more…
+  s.community.given = r.STAGES[0].at; G.community.sync(); game.communityStage(1);
+  const big = game.genOrder();
+  const plain = (() => { const keep = s.communityStage; s.communityStage = 0; const o = game.genOrder(); s.communityStage = keep; return o; })();
+  // … stage 2 adds a tip on delivery, stage 3 a workshop slot
+  s.communityStage = 2; const before = s.coins; s.orders[0] = { who: 'mabel', item: 'wheat', qty: 1, coins: 200, xp: 5 }; s.inv.wheat = 1;
+  game.deliverOrder(0); const tipped = s.coins - before;
+  const slotsBefore = G.game.shopSlots(); s.communityStage = 3; const slotsAfter = G.game.shopSlots();
+  s.community.given = r.TOTAL; G.community.sync();   // finish the square
+  const built = G.community.stage === 3 && s.communityStage === 3;
+  const ui = (G.ui.openCommunity(), document.querySelectorAll('#modal .cs').length === 3 && !!document.querySelector('#modal .cs-progress')); G.ui.closeModal();
+  s.community = { given: 0 }; s.communityStage = 0; G.community.sync(); s.coins = 1000;
+  return (gift && big.qty > 0 && plain.qty > 0 && tipped === 230 && slotsAfter === slotsBefore + 1 && built && ui) || { gift, afterFirst, afterSecond, tipped, slotsBefore, slotsAfter, built, ui, bigQty: big.qty, plainQty: plain.qty, bigCoins: big.coins, plainCoins: plain.coins };
 });
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());

@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, VERSION, SAVE_SLOTS, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX, FIND_IDS, HAND, TRANSIT } from './config.js';
+import { TITLE, VERSION, SAVE_SLOTS, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX, FIND_IDS, HAND, TRANSIT, COMMUNITY } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -495,6 +495,28 @@ export class UI {
       <div class="center"><button class="btn big" data-act="close">${t('report.go')}</button></div>`, '');
   }
 
+  // ── the town square ───────────────────────────
+  openCommunity() {
+    if (G.state.level < COMMUNITY.level) { this.toast(t('community.locked', { n: COMMUNITY.level }), 'info', 4); G.audio.play('error'); return; }
+    G.mode = 'menu'; this.renderCommunity();
+  }
+  renderCommunity() {
+    const s = G.state, com = s.community, r = G.communityRules, stage = r.stageOf(com.given), need = r.nextNeed(com.given);
+    const rows = r.STAGES.map((st, i) => {
+      const done = stage > i, now = stage === i;
+      return `<div class="cs ${done ? 'done' : now ? 'now' : ''}"><span class="cs-n">${done ? ICON.check : i + 1}</span><div><b>${t(st.name)}</b><p>${t('community.perk.' + (i + 1))}</p></div><small>${done ? t('community.done') : now ? `${fmtNum(Math.max(0, st.at - com.given))} ${t('community.toGo')}` : `${fmtNum(st.at)}`}</small></div>`;
+    }).join('');
+    const offers = need ? [20, 100, 500, need] : [];
+    this.sheet('community', t('community.name'), `
+      <p class="lead">${t('community.lead')}</p>
+      <div class="cs-progress"><i style="width:${Math.round(clamp(com.given / r.TOTAL) * 100)}%"></i><b>${fmtNum(com.given)} / ${fmtNum(r.TOTAL)}</b></div>
+      <div class="cs-list">${rows}</div>
+      ${need ? `<p class="hint">${t('community.prompt', { need: fmtNum(need) })}</p>
+        <div class="cs-give">${offers.map((n) => `<button class="btn ${n >= 500 ? 'gold' : ''}" data-act="give" data-id="${Math.min(n, need)}" ${s.coins < 10 ? 'disabled' : ''}>${t('community.give', { n: fmtNum(Math.min(n, need, Math.max(10, s.coins))) })}</button>`).join('')}</div>`
+        : `<p class="hint good">${t('community.complete')}</p>`}
+    `, 'wide');
+  }
+
   // ── almanac ────────────────────────────────────────────────────────────────
   openBook(tab) {
     if (G.mode === 'title') return;
@@ -679,7 +701,7 @@ export class UI {
     if (title) this.showTitle(this.titleHasSave);
     this.refresh(true);
     if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(this.helpBrief); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
-    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook(); else if (modal === 'report') this.openReport(this.report); else if (modal === 'photoview') { this.bookTab = 'photos'; this.renderBook(); } else if (modal === 'keys') this.openKeys(); else if (modal === 'look') this.openLook(this.lookFirst);
+    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook(); else if (modal === 'report') this.openReport(this.report); else if (modal === 'photoview') { this.bookTab = 'photos'; this.renderBook(); } else if (modal === 'keys') this.openKeys(); else if (modal === 'community') this.renderCommunity(); else if (modal === 'look') this.openLook(this.lookFirst);
   }
   modalClick(e) {
     if (e.target === this.el.modal) { if (this.modal !== 'credits') this.closeModal(); return; }
@@ -723,6 +745,7 @@ export class UI {
       case 'hints': setPref('hints', id === '1'); a.play('click'); this.openSettings(); return;
       case 'uiscale': setPref('uiScale', +id); document.documentElement.style.setProperty('--ui', +id); a.play('click'); this.openSettings(); return;
       case 'fps': setPref('fps', id === '1'); a.play('click'); this.openSettings(); return;
+      case 'give': game.contribute(+id); this.renderCommunity(); return;
       case 'reset': b.dataset.act = 'reset2'; b.textContent = t('set.resetConfirm'); a.play('error'); return;
       case 'reset2': window.__resetPrefs = true; location.reload(); return;
       case 'keys': this.closeModal(); a.play('click'); this.openKeys(); return;

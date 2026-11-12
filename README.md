@@ -51,6 +51,8 @@ Portuguese or Spanish) and can be switched on the title screen; `?lang=pt` or `?
 **Farming**
 - 8 crops with 4 growth stages each (two of them regrow), 6 buyable field plots (96 tiles)
 - Sprinklers, three watering cans, swift boots, cold frames for the winter
+- A community board that rebuilds the town square in three stages, each with a perk for the whole
+  island
 - Travel stops that link the coop and the pasture once the farm is big
 - Lino the farmhand, who picks, waters and replants for you once you can afford him
 - A lighthouse to build once the farm is rich, with a beam that sweeps the night

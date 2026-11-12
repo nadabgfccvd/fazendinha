@@ -36,6 +36,7 @@ The browser tools need a Chromium once: `npx playwright install chromium` (on a 
 | Beachcombing | `beach.js`, `beach-rules.js` |
 | The Fishing Derby (scoring, stand, ranking) | `derby.js`, `derby-rules.js` |
 | Travel stops | `transit.js`, `transit-rules.js` |
+| The town square and its community board | `community.js`, `community-rules.js` |
 | Fishing (staging) | `fishing.js` |
 | The farmer, input, camera, path-finding | `player.js`, `controls.js`, `camera.js`, `nav.js` |
 | The island | `world.js`, `terrain.js`, `sky.js`, `buildings.js` |

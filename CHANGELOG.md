@@ -29,6 +29,11 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
 - **The pause menu** can send you to bed when it is late, and names the day's fair.
 - **Español:** a third complete language (417 strings), picked up from the browser, switchable on the
   title screen and in the settings, with Spanish number and clock formats.
+- **The town square.** A paved square on the south-east grass with a dry fountain, a bench and a
+  community board. Everyone chips in over three stages (the board, the fountain, then lanterns and
+  bunting); the neighbours add a quarter of your first gift. Each stage gives the whole island
+  something: bigger orders that pay 10% more, a 15% tip on every delivery, and a job slot in every
+  workshop. Rules in `community-rules.js` with unit tests.
 - A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
   a pull-request template, and a session log.
 

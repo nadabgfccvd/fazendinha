@@ -28,7 +28,7 @@ export class Game {
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
       shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [], look: { ...DEFAULT_LOOK }, farm: '',
-      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [], beach: [], hand: false, transit: [], derbyBest: 0, derbyPlace: 9, derbyPlays: 0,
+      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [], beach: [], hand: false, transit: [], community: { given: 0 }, communityStage: 0, derbyBest: 0, derbyPlace: 9, derbyPlays: 0,
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -43,6 +43,8 @@ export class Game {
     if (!Array.isArray(s.decor)) s.decor = [];
     if (!Array.isArray(s.beach)) s.beach = [];
     if (!Array.isArray(s.transit)) s.transit = [];
+    if (!s.community || typeof s.community !== 'object') s.community = { given: 0 };
+    if (typeof s.communityStage !== 'number') s.communityStage = 0;
     for (const k in f.seeds) if (s.seeds[k] === undefined) s.seeds[k] = 0;
     for (const k in f.inv) if (s.inv[k] === undefined) s.inv[k] = 0;
     for (const o of s.orders) { if (OLD_WHO[o.who]) o.who = OLD_WHO[o.who]; else if (!CUSTOMERS.includes(o.who)) o.who = CUSTOMERS[0]; }
@@ -124,7 +126,7 @@ export class Game {
     G.farm.sync(); G.animals.sync(); G.visitors.sync(); G.player.setLook(s.look); G.player.refreshCan(); G.world.relabel();
     const sx = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.px : L.spawn.x, sz = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.pz : L.spawn.z;
     G.player.place(sx, sz, 0);
-    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse); G.decor.sync(); G.beach.sync(); G.hand.sync(); G.transit.sync();
+    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse); G.decor.sync(); G.beach.sync(); G.hand.sync(); G.transit.sync(); G.community.sync();
     if (!s.beach.length && s.day === 1 && s.played === 0) G.beach.wash(2);   // a new farm starts with something on the sand
     G.controls.reset(); G.ui.dirty = true; G.ui.refresh(true);
   }
@@ -268,17 +270,20 @@ export class Game {
     const taken = s.orders.map((o) => o.item), free = pool.filter((id) => !taken.includes(id));
     const item = pick(free.length ? free : pool), info = itemInfo(item);
     const small = !!GOODS[item] || !!FISH[item];   // goods and fish come in small batches
-    const qty = clamp(Math.round((26 + s.level * 26 + Math.random() * 30) / info.sell), small ? 1 : 2, small ? 5 : 14);
+    let qty = clamp(Math.round((26 + s.level * 26 + Math.random() * 30) / info.sell), small ? 1 : 2, small ? 5 : 14);
+    if ((s.communityStage || 0) >= 1) qty += 1;   // the fixed notice board brings in bigger orders …
     const who = pick(CUSTOMERS.filter((c) => !s.orders.some((o) => o.who === c)));
-    return { who, item, qty, coins: Math.ceil((qty * info.sell * 1.75) / 5) * 5, xp: Math.round(qty * info.xp * 0.6) + 4 };
+    const bonus = (s.communityStage || 0) >= 1 ? 1.1 : 1;   // … that pay a tenth more
+    return { who, item, qty, coins: Math.ceil((qty * info.sell * 1.75 * bonus) / 5) * 5, xp: Math.round(qty * info.xp * 0.6) + 4 };
   }
   deliverOrder(i) {
     const s = G.state, o = s.orders[i]; if (!o || (s.inv[o.item] || 0) < o.qty) return;
     s.inv[o.item] -= o.qty; s.stats.orders++;
     s.orders.splice(i, 1); s.orders.splice(i, 0, this.genOrder());
     G.visitors.replace(i, true);
-    this.addCoins(o.coins); this.addXP(o.xp);
-    G.audio.play('order'); G.ui.toast(t('toast.order', { who: t('who.' + o.who), coins: fmtNum(o.coins), xp: o.xp }), 'good'); this.emit('order');
+    const tip = (G.state.communityStage || 0) >= 2 ? Math.round(o.coins * 0.15) : 0;   // the fountain: neighbours tip
+    this.addCoins(o.coins + tip); this.addXP(o.xp);
+    G.audio.play('order'); G.ui.toast(t('toast.order', { who: t('who.' + o.who), coins: fmtNum(o.coins + tip), xp: o.xp }) + (tip ? ' · ' + t('toast.tip', { n: fmtNum(tip) }) : ''), 'good'); this.emit('order');
   }
 
   /** Send an order back and get a different one (with a short wait before the next swap). */
@@ -368,8 +373,35 @@ export class Game {
     return 'seeds';
   }
 
+  // ── the town square ───────────────────────────
+  /** Give coins to the community board; neighbours add a quarter of the very first gift. */
+  contribute(amount) {
+    const s = G.state, com = s.community, r = G.communityRules;
+    const give = r.allowedGift(s.coins, com.given, amount);
+    if (!give || give < 10) { G.ui.toast(t('community.tooLittle'), 'info', 3); G.audio.play('error'); return 0; }
+    const gift = r.neighbourGift(give, com.given);
+    s.coins -= give; com.given += give + gift;
+    this.emit('community', give);
+    const stage = r.stageOf(com.given), before = s.communityStage;
+    G.community.sync();
+    if (stage > before) this.communityStage(stage);
+    else G.ui.toast(t('community.thanks', { n: fmtNum(give), gift: fmtNum(gift), need: fmtNum(r.nextNeed(com.given)) }), 'good', 4.5);
+    if (stage > before) return give;
+    G.ui.dirty = true; this.save(); G.audio.play('coin');
+    return give;
+  }
+  /** A stage was finished: say what the island gained. */
+  communityStage(stage) {
+    const s = G.state;
+    s.communityStage = stage;
+    G.ui.banner(t('community.built.' + stage), t('community.perk.' + stage));
+    G.audio.play('quest', 0.2); G.fx.confetti(L.square.x, 3, L.square.z, 80); G.player.cheer(1.8);
+    this.checkAchievements(); G.ui.dirty = true; this.save();
+    if (stage >= G.communityRules.STAGES.length) { G.ui.toast(t('community.complete'), 'good', 8); G.audio.play('win', 0.4); this.fireT = Math.max(this.fireT, 10); }
+  }
+
   // ── workshops ──────────────────────────────────────────────────────────────
-  shopSlots() { return SHOP_SLOTS + G.state.slots; }
+  shopSlots() { return SHOP_SLOTS + G.state.slots + ((G.state.communityStage || 0) >= 3 ? 1 : 0); }   // the square's lanterns pay for one more pair of hands
   shopOpen(id) { return G.state.level >= WORKSHOPS[id].level; }
   /** How many of an ingredient are in the backpack (`anyfish` counts every kind of fish). */
   have(id) { const s = G.state; return id === 'anyfish' ? FISH_IDS.reduce((a, f) => a + (s.inv[f] || 0), 0) : s.inv[id] || 0; }

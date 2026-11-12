@@ -409,7 +409,7 @@ export default {
   'toast.boots': 'Botas ligeras: caminas un 35% más rápido',
   'toast.sprinkler': 'Aspersor en la barra: colócalo en un cuadro del campo',
   'toast.plot': '¡Nueva parcela desbloqueada: 16 cuadros más!',
-  'toast.order': '¡{who} está encantado! +{coins} monedas · +{xp} xp',
+  'toast.order': '¡{who} está encantado! +{coins} monedas · +{xp} xp', 'toast.tip': '(+{n} de propina)',
   'toast.notSleepy': 'Todavía no tienes sueño: vuelve después de las 19:00',
   'toast.rainStart': 'Está lloviendo: todos los cultivos se riegan gratis',
   'toast.rainEnd': 'Ha pasado la lluvia. ¡Mira, un arcoíris!',
@@ -457,6 +457,20 @@ export default {
   'visitor.line.plum': 'Buen día para el comercio, ¿no crees?',
   'visitor.line.hazel': 'Nada supera una cosecha que has plantado tú.',
   'visitor.wants': 'Quiere {n} × {name}: paga {coins} monedas', 'visitor.ready': 'Tienes lo que pidió: entrégalo en el Mercado', 'visitor.verb': 'Ver el pedido',
+
+  // -- la plaza ------------------------------------------------------------------
+  'community.name': 'La plaza', 'community.verb': 'Ver el tablón del pueblo',
+  'community.hint': ({ need, stage }) => (!need ? 'Las tres etapas hechas: ven a disfrutarla' : `La etapa ${stage} necesita ${need} monedas más`),
+  'community.lead': 'La isla tiene una plaza, pero la fuente lleva años seca. Todo el mundo ayuda a arreglarla: cada etapa da algo a toda la isla.',
+  'community.stage.1': 'Arreglar el tablón', 'community.stage.2': 'Arreglar la fuente', 'community.stage.3': 'Faroles y banderines',
+  'community.perk.1': 'Los pedidos piden una cosa más y pagan un 10% más', 'community.perk.2': 'Los vecinos dan propina: cada entrega paga un +15%', 'community.perk.3': 'Faroles todo el año, y un puesto más en cada taller',
+  'community.done': 'Hecho', 'community.toGo': 'monedas para acabar',
+  'community.prompt': 'La siguiente etapa necesita {need} monedas más. Los vecinos ponen una cuarta parte de tu primer donativo.',
+  'community.give': 'Dar {n}', 'community.giveRest': 'Dar todo ({n})',
+  'community.thanks': ({ n, gift, need }) => `Has dado ${n} monedas${gift ? ` y los vecinos han añadido ${gift}` : ''} · faltan ${need}`,
+  'community.tooLittle': 'El tablón acepta diez monedas como mínimo', 'community.locked': 'El tablón del pueblo abre en el nivel {n}',
+  'community.built.1': '¡El tablón está arreglado!', 'community.built.2': '¡La fuente vuelve a correr!', 'community.built.3': '¡Faroles y banderines!',
+  'community.complete': 'La plaza está terminada. Gracias: ahora la usa toda la isla',
 
   // ── texto pintado en los carteles 3D ───────────────────────────────────────
   'sign.market': 'MERCADO',
