@@ -27,6 +27,12 @@ const until = async (fn, arg, max = 30) => { for (let k = 0; k < max * 2; k++) {
 const screen = (x, y, z) => G(([x, y, z]) => { const p = window.__farm.G.ui.project({ x, y, z }); return [p.x, p.y]; }, [x, y, z]);
 const tilePos = (i) => G((i) => { const f = window.__farm.G.farm; return [f.cx[i], 0.1, f.cz[i]]; }, i);
 
+// title → pick a different farm slot with the mouse, then back
+ok('the title screen shows three farm slots', await G(() => document.querySelectorAll('#title .t-slots button').length === 3));
+await page.click('#title .t-slots button[data-id="1"]');
+ok('clicking a slot switches farms', await G(() => document.querySelector('#title .t-slots button.on').dataset.id === '1'));
+await page.click('#title .t-slots button[data-id="0"]');
+
 // title → play, with the mouse
 await page.click('#title [data-act="play"]');
 ok('Play button starts the game', await G(() => window.__farm.G.mode === 'play'));

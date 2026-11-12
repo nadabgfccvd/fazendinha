@@ -39,6 +39,11 @@ await check('everything that can be shown has an icon', () => {
   const missing = ids.filter((id) => !(G.icons[id] || '').startsWith('data:image/png'));
   return missing.length === 0 || missing;
 });
+await check('no stray panels are left on screen at boot', () => {
+  const ids = ['derby-panel', 'photo', 'guide', 'fps', 'glost'];
+  const shown = ids.filter((id) => { const e = document.getElementById(id); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.opacity !== '0' && !e.classList.contains('hidden'); });
+  return shown.length === 0 || shown;
+});
 await check('starting a new game enters play mode', () => { const F = window.__farm; F.G.state.help = true; F.startPlay(); F.G.guide.update(1, 0); if (!F.G.guide.has) return 'no goal pointer for the first goal'; for (let i = 0; i < 30; i++) F.step(1 / 30); return F.G.mode === 'play' && F.G.state.coins === 40; });
 await check('till → plant → water → grow → harvest', () => {
   const F = window.__farm, G = F.G, s = G.state, i = G.farm.plotOf.findIndex((p) => p === 0);
@@ -391,6 +396,23 @@ await check('Harvest all / Water all queue the right tiles, and the buttons keep
   s.water = 0; G.ui.clock(true); const noWater = document.querySelector('#bulk [data-bulk="water"]').classList.contains('hidden');
   ctl.tasks = []; s.water = 12;
   return (shown && queued && done && queuedWater && noWater) || { shown, queued, done, queuedWater, noWater, n, nw, inv: [s.inv.wheat, s.inv.carrot] };
+});
+await check('three farm slots: saves are independent and old saves stay in slot 1', () => {
+  const F = window.__farm, G = F.G, game = G.game;
+  const keys = [0, 1, 2].map((i) => game.key(i));
+  try { for (let i = 0; i < 3; i++) localStorage.removeItem(keys[i]); } catch (e) { return 'storage unavailable'; }
+  const old = game.slot(); game.selectSlot(0);
+  G.mode = 'play'; G.game.setFarm('First Farm'); G.state.day = 4; G.state.level = 3; game.save();
+  game.selectSlot(1); const empty = !game.hasSave() && G.state.day === 1 && G.state.level === 1 && G.state.farm === '';
+  G.mode = 'play'; G.game.setFarm('Second Farm'); G.state.day = 9; G.state.level = 7; game.save();
+  game.selectSlot(2); const third = !game.hasSave();
+  G.ui.showTitle(game.hasSave()); const buttons = document.querySelectorAll('#title .t-slots button').length;
+  const info = [0, 1, 2].map((i) => game.slotInfo(i));
+  game.selectSlot(0); G.ui.showTitle(true);
+  const back = G.state.farm === 'First Farm' && G.state.day === 4 && G.state.level === 3 && game.hasSave();
+  const oldKey = !!localStorage.getItem('meadowlark-farm-save-v1');
+  game.selectSlot(old); G.mode = 'play';
+  return (empty && third && buttons === 3 && info[0].farm.includes('First') && info[1].farm.includes('Second') && info[2] === null && back && oldKey) || { empty, third, buttons, info, back, oldKey };
 });
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());

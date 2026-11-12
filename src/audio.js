@@ -4,6 +4,7 @@
 import { G, clamp, mulberry32 } from './utils.js';
 import { prefs, setPref } from './prefs.js';
 import { islandSDF } from './terrain.js';
+import { musicTempo } from './audio-rules.js';
 
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 const CHORDS = [[0, 4, 7], [9, 0, 4], [5, 9, 0], [7, 11, 2], [0, 4, 7], [4, 7, 11], [5, 9, 0], [7, 11, 2]]; // C Am F G | C Em F G
@@ -169,7 +170,9 @@ export class AudioSys {
     const c = this.ctx; if (!c || c.state !== 'running') return;
     this.ambience();
     if (!this.musicOn) { this.nextT = Math.max(this.nextT, c.currentTime + 0.2); return; }
-    const night = G.sky ? G.sky.night : 0, beat = 60 / (night > 0.5 ? 76 : 88), stepDur = beat / 2;
+    const night = G.sky ? G.sky.night : 0;
+    const fest = !!(G.state && G.game && G.game.festival());
+    const beat = 60 / musicTempo(G.season, night, fest), stepDur = beat / 2;
     if (this.nextT < c.currentTime) this.nextT = c.currentTime + 0.05;
     while (this.nextT < c.currentTime + 0.35) {
       const t = this.nextT, bar = this.bar, s = this.step, ch = CHORDS[bar % 8];

@@ -38,6 +38,16 @@ The session started at **2026-11-11 19:56 UTC**, when the repository was first c
 | 2026-11-11 22:51 | `7b2592f` | One bad frame no longer freezes the farm |
 | 2026-11-11 23:02 | `933bf49` | Late-game purchases: cold frames and a lighthouse |
 | 2026-11-11 23:13 | `5f618b2` | Add decorations |
+| 2026-11-11 23:14 | `81235c6` | Work log: notes for the owner of the repository |
+| 2026-11-11 23:28 | `cdb08cf` | Show a loading screen while the game boots; add npm run check |
+| 2026-11-11 23:32 | `530065e` | Add beachcombing |
+| 2026-11-11 23:38 | `7e0a1f6` | Add Lino the farmhand; fix a missing upgrade picture |
+| 2026-11-11 23:39 | `d2420b5` | Tests: every text key used in the source exists; everything shown has an icon |
+| 2026-11-11 23:53 | `18a0ab7` | Sheets: stop the flicker on re-render, improve small-window layout, add a layout test |
+| 2026-11-12 00:01 | `2834b31` | Make the Fishing Derby a real contest |
+| 2026-11-12 00:08 | `be6db36` | Add a morning report and a farm-book page |
+| 2026-11-12 00:12 | `06810e0` | Neighbours dress for the weather and get their own lines |
+| 2026-11-12 00:24 | `fe91b6b` | Add Harvest all / Water all bulk buttons |
 
 _This table is regenerated from `git log` — run `python3 tools/worklog.py` after committing._
 

@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, VERSION, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX, FIND_IDS, HAND } from './config.js';
+import { TITLE, VERSION, SAVE_SLOTS, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX, FIND_IDS, HAND } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -121,7 +121,7 @@ export class UI {
       if (e.target.id === 'farm-name') G.game.setFarm(e.target.value);
       if (e.target.id === 'save-file' && e.target.files && e.target.files[0]) { const fr = new FileReader(); fr.onload = () => this.importSave(String(fr.result)); fr.readAsText(e.target.files[0]); }
     });
-    this.el.title.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'lang') { G.audio.init(); G.audio.play('click'); setLang(b.dataset.id); } else if (b.dataset.act === 'settings') { G.audio.init(); G.audio.play('click'); this.openSettings(); } else if (this.onTitle) this.onTitle(b.dataset.act); });
+    this.el.title.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'lang') { G.audio.init(); G.audio.play('click'); setLang(b.dataset.id); } else if (b.dataset.act === 'settings') { G.audio.init(); G.audio.play('click'); this.openSettings(); } else if (this.onTitle) this.onTitle(b.dataset.act, b.dataset.id); });
     this.el.banner.addEventListener('animationend', () => this.el.banner.classList.remove('show'));
     // HUD buttons must never take keyboard focus (Space / Enter belong to the game)
     this.el.hud.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
@@ -695,6 +695,10 @@ export class UI {
           ${hasSave ? `<button class="btn huge" data-act="play">${t('title.continue')}<small>${esc(t('title.saved', { farm: G.game.farmName(), day: G.state.day }))}</small></button><button class="btn big alt" data-act="new">${t('title.new')}</button>` : `<button class="btn huge" data-act="play">${t('title.play')}</button>`}
           <button class="btn big alt" data-act="how">${t('title.how')}</button>
         </div>
+        <div class="t-slots"><span>${t('title.farms')}</span>${Array.from({ length: SAVE_SLOTS }, (_, i) => {
+          const info = G.game.slotInfo(i);
+          return `<button class="${i === G.game.slot() ? 'on' : ''}" data-act="slot" data-id="${i}"><b>${i + 1}</b> ${info ? `${esc(info.farm)} <small>${t('title.slot', { day: info.day, level: info.level })}</small>` : esc(t('title.empty'))}</button>`;
+        }).join('')}</div>
       </div>
       <div class="t-sig">${t('sig.by')} <b>${esc(signature())}</b></div>
       <div class="t-ver">v${VERSION}</div>`;

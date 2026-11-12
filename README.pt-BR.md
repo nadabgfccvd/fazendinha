@@ -18,6 +18,7 @@ externos: todos os modelos, ícones, texturas, sons e músicas são gerados por 
 | ![O Mercado em português](docs/img/mercado.jpg) | ![Pescaria no píer](docs/img/fishing.jpg) |
 | ![O almanaque](docs/img/almanac.jpg) | ![Monte seu fazendeiro](docs/img/look.jpg) |
 | ![Decorando](docs/img/decor.jpg) | ![A cozinha da casa](docs/img/kitchen.jpg) |
+| ![Três fazendas](docs/img/slots.jpg) | ![Conquistas](docs/img/achievements.jpg) |
 
 ## Como jogar
 
@@ -77,7 +78,7 @@ Brasil) e pode ser trocado na tela de título; `?lang=pt` força o português.
   lugar da ilha e recolha de novo recebendo as moedas de volta
 - Modo foto com câmera livre, qualquer hora, estação e clima, lente e filtros de cor
 - Configurações de idioma, volume do som e da música, qualidade gráfica e tremor da câmera
-- Salvamento automático no `localStorage`, e códigos de jogo salvo para copiar para outro aparelho
+- Salvamento automático no `localStorage` em **três espaços de fazenda**, e códigos de jogo salvo para copiar para outro aparelho
   (ou guardar, quando o navegador se recusa a armazenar)
 
 **Por baixo do capô**

@@ -2,6 +2,8 @@
 
 ## 2.1 — the session continues (2026-11-11 → 12)
 
+Released as `v2.1`; the attached single-file build is all you need to play.
+
 Added after the 2.0 release, in the second part of the same session.
 
 - **Lino the farmhand** (level 8, 5,000 coins). From seven to seven he walks the field, picks what is
@@ -9,6 +11,12 @@ Added after the 2.0 release, in the second part of the same session.
   into the backpack. He goes home to the barn at night. Say hello and he tells you his tally.
 - **Fixed:** the "Workshop tools" upgrade card showed a broken picture (it shipped that way in 2.0).
   A browser check now fails if any picture in the market, the workshops or the almanac is missing.
+- **Three farm slots.** The title screen now lists your farms; click one to switch. Each slot has
+  its own save, and slot 1 uses the original key, so saves made by 2.0 carry over untouched.
+- Fixed a blank cream pill in the top-right corner: the derby score panel was created without its
+  hidden class. A boot-time browser check now fails if any panel is left visible.
+- The generative soundtrack now follows the world: spring and summer are brisk, autumn slower,
+  winter slower still, fairs lift the tempo and nights settle it. A pure tempo rule with unit tests.
 - **Harvest all / Water all.** When there are ripe or thirsty crops, two buttons appear under the
   clock (or press G / V). They queue up to 48 tiles, nearest first, and Water all never queues more
   than the can holds. Crop counters now refresh every half second instead of only when the clock

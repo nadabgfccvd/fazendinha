@@ -94,9 +94,10 @@ async function boot() {
     if (!G.state.help) setTimeout(() => { if (G.mode === 'play' && !ui.modal && !G.state.help) ui.openLook(true); }, 1300);
     else ui.banner(t('hud.day', { n: G.state.day }), t('banner.welcome', { farm: game.farmName() }));
   };
-  ui.onTitle = (act) => {
+  ui.onTitle = (act, id) => {
     G.audio.init();
     if (act === 'how') { G.audio.play('click'); ui.openHelp(); return; }
+    if (act === 'slot') { G.audio.play('click'); game.selectSlot(+id); ui.showTitle(game.hasSave()); return; }
     if (act === 'new') { game.wipe(); game.begin(game.fresh()); }
     startPlay();
   };

@@ -301,6 +301,7 @@ export default {
   'farm.named': 'Fazenda {name}',
   'set.look': 'Nome da fazenda e visual…',
   'title.saved': '{farm} · dia {day}',
+  'title.farms': 'Suas fazendas', 'title.empty': 'Espaço vago', 'title.slot': 'dia {day} · nível {level}',
   'photo.time': 'Hora', 'photo.lens': 'Lente', 'photo.farmer': 'Fazendeiro',
   'photo.w.clear': 'Limpo', 'photo.w.rain': 'Chuva', 'photo.w.snow': 'Neve',
   'photo.f.none': 'Sem filtro', 'photo.f.warm': 'Quente', 'photo.f.cool': 'Frio', 'photo.f.mono': 'P&B', 'photo.f.retro': 'Retrô',

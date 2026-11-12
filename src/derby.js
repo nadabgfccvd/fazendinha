@@ -51,7 +51,7 @@ export class Derby {
       act: () => this.enter(),
     };
     proxy.userData.it = this.it; G.interactables.push(this.it);
-    this.panel = document.createElement('div'); this.panel.id = 'derby-panel'; root.appendChild(this.panel);
+    this.panel = document.createElement('div'); this.panel.id = 'derby-panel'; this.panel.className = 'hidden'; root.appendChild(this.panel);
   }
 
   isDay() { const f = G.game.festival(); return !!f && f.id === 'derby'; }

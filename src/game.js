@@ -1,7 +1,8 @@
 // Game rules: the save state, economy, levels, goals, orders, time and weather.
 
-import { SAVE_KEY, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE, FISH_IDS, FRAMES, LIGHTHOUSE, BEACH_DAILY, HAND } from './config.js';
+import { SAVE_SLOTS, saveKey, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, UNLOCKS, CUSTOMERS, DAY_LENGTH, L, GOODS, GOOD_IDS, RECIPES, WORKSHOPS, WORKSHOP_IDS, SHOP_SLOTS, SLOT_UPGRADES, TREE_TIME, ROD, FISH, ORDER_SWAP_WAIT, DEFAULT_LOOK, FARM_NAME_MAX, TITLE, FISH_IDS, FRAMES, LIGHTHOUSE, BEACH_DAILY, HAND } from './config.js';
 import { G, clamp, damp, rand, pick } from './utils.js';
+import { prefs, setPref } from './prefs.js';
 import { t, fmtNum, fmtClock, itemName } from './i18n.js';
 import { NT } from './farm.js';
 import { QUESTS, QUEST_IDS_V1, currentQuest } from './quests.js';
@@ -46,10 +47,25 @@ export class Game {
     if (!hadMark) s.mark = { earned: s.stats.earned || 0, harvest: s.stats.harvest || 0, order: s.stats.order || 0 };   // "yesterday" starts now
     return s;
   }
+  /** Whichever slot is active. Slot 1 uses the original key, so old saves stay put. */
+  slot() { return Math.max(0, Math.min(SAVE_SLOTS - 1, prefs.slot | 0)); }
+  key(slot = this.slot()) { return saveKey(slot); }
   load() {
-    try { const raw = localStorage.getItem(SAVE_KEY); return raw ? this.adopt(JSON.parse(raw)) : null; } catch (e) { return null; }
+    try { const raw = localStorage.getItem(this.key()); return raw ? this.adopt(JSON.parse(raw)) : null; } catch (e) { return null; }
   }
-  hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
+  hasSave() { try { return !!localStorage.getItem(this.key()); } catch (e) { return false; } }
+  /** A short description of each slot for the title screen, without booting it. */
+  slotInfo(i) {
+    try {
+      const raw = localStorage.getItem(saveKey(i)); if (!raw) return null;
+      const s = JSON.parse(raw);
+      return { farm: s.farm ? t('farm.named', { name: s.farm }) : TITLE, day: s.day | 0, level: s.level | 0 };
+    } catch (e) { return null; }
+  }
+  /** Choose a slot on the title screen and load (or start) that farm. */
+  selectSlot(i) {
+    setPref('slot', i); this.begin(this.load() || this.fresh()); return this.hasSave();
+  }
   /** The whole game state as a JSON string. */
   snapshot() {
     if (G.mode !== 'title') { G.animals.store(); G.state.px = +G.player.pos.x.toFixed(2); G.state.pz = +G.player.pos.z.toFixed(2); }
@@ -57,7 +73,7 @@ export class Game {
   }
   save() {
     if (!G.state || G.mode === 'title') return false;
-    try { localStorage.setItem(SAVE_KEY, this.snapshot()); return true; } catch (e) { return false; }
+    try { localStorage.setItem(this.key(), this.snapshot()); return true; } catch (e) { return false; }
   }
   /** A copy-and-paste save code (works even where the browser refuses to store anything). */
   exportCode() { return 'MLF1.' + btoa(unescape(encodeURIComponent(this.snapshot()))); }
@@ -67,11 +83,11 @@ export class Game {
       if (raw.startsWith('MLF1.')) raw = decodeURIComponent(escape(atob(raw.slice(5).replace(/\s+/g, ''))));
       const s = this.adopt(JSON.parse(raw)); if (!s) return false;
       this.begin(s);
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* storage unavailable */ }
+      try { localStorage.setItem(this.key(), JSON.stringify(s)); } catch (e) { /* storage unavailable */ }
       return true;
     } catch (e) { return false; }
   }
-  wipe() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
+  wipe() { try { localStorage.removeItem(this.key()); } catch (e) { /* ignore */ } }
 
   /** Start playing with the given state (fresh or loaded). */
   begin(state) {

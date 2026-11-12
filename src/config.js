@@ -3,14 +3,16 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const TITLE = 'Meadowlark Farm';
-export const VERSION = '2.0';
+export const VERSION = '2.1';
 
 /** The maker's signature — shown on the title screen, the pause menu and
  *  carved into the wooden sign by the dock. Change it here, in one place
  *  (a plain string works too; the object gives one wording per language). */
 export const SIGNATURE = { en: 'a helpful agent on Arena.ai', pt: 'um agente prestativo da Arena.ai' };
 
-export const SAVE_KEY = 'meadowlark-farm-save-v1';
+export const SAVE_KEY = 'meadowlark-farm-save-v1';   // slot 1 (kept for saves made by older versions)
+export const SAVE_SLOTS = 3;
+export const saveKey = (slot) => (slot ? SAVE_KEY + '-slot' + (slot + 1) : SAVE_KEY);
 
 // ── The farmer's look (chosen when a farm is started; indices into these palettes are saved) ──
 export const LOOKS = {

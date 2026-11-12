@@ -301,6 +301,7 @@ export default {
   'farm.named': '{name} Farm',
   'set.look': 'Farm name and look…',
   'title.saved': '{farm} · day {day}',
+  'title.farms': 'Your farms', 'title.empty': 'Empty slot', 'title.slot': 'day {day} · level {level}',
   'photo.time': 'Time', 'photo.lens': 'Lens', 'photo.farmer': 'Farmer',
   'photo.w.clear': 'Clear', 'photo.w.rain': 'Rain', 'photo.w.snow': 'Snow',
   'photo.f.none': 'No filter', 'photo.f.warm': 'Warm', 'photo.f.cool': 'Cool', 'photo.f.mono': 'B&W', 'photo.f.retro': 'Retro',
