@@ -64,6 +64,7 @@ portugués de Brasil o español) y se cambia en la pantalla de título; `?lang=e
 - Un mercado con venta, semillas, animales, mejoras y pedidos de los vecinos (que llegan por el
   embarcadero, se visten según el tiempo y, si la granja se queda sin nada, dejan semillas en tu puerta)
 - Lino, el peón, que cosecha, riega y replanta de 7 a 19 cuando puedes permitírtelo
+- Un tablón del pueblo que reconstruye la plaza en tres etapas, cada una con una ventaja para toda la isla
 - Puntos de viaje que enlazan el gallinero y el prado
 - Cosas del mar: conchas, estrellas y mensajes en botellas que aparecen cada mañana
 - 28 objetivos con flecha, 15 niveles, 22 logros y un almanaque con todo lo cultivado, hecho y pescado

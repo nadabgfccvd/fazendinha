@@ -408,7 +408,7 @@ export default {
   'toast.boots': 'Swift Boots — you walk 35% faster',
   'toast.sprinkler': 'Sprinkler added to your hotbar — place it on a field tile',
   'toast.plot': 'New field plot unlocked — 16 more tiles!',
-  'toast.order': '{who} is delighted! +{coins} coins · +{xp} xp',
+  'toast.order': '{who} is delighted! +{coins} coins · +{xp} xp', 'toast.tip': '(+{n} tip)',
   'toast.notSleepy': 'Not sleepy yet — come back after 7 PM',
   'toast.rainStart': 'It is raining — every crop gets watered for free',
   'toast.rainEnd': 'The rain has passed. Look — a rainbow!',
@@ -456,6 +456,20 @@ export default {
   'visitor.line.plum': 'A fair day for trade, do you not agree?',
   'visitor.line.hazel': 'Nothing beats a harvest you grew yourself.',
   'visitor.wants': 'Would like {n} × {name} — pays {coins} coins', 'visitor.ready': 'You have what they asked for — deliver it at the Market', 'visitor.verb': 'See the order',
+
+  // -- the town square ----------------------------------------------------------
+  'community.name': 'The town square', 'community.verb': 'Visit the community board',
+  'community.hint': ({ need, stage }) => (!need ? 'All three stages built — come and enjoy it' : `Stage ${stage} needs ${need} more coins`),
+  'community.lead': 'Meadowlark Island has a square, but the fountain has been dry for years. Everyone chips in to fix it up — every stage gives the whole island something.',
+  'community.stage.1': 'Fix the notice board', 'community.stage.2': 'Mend the fountain', 'community.stage.3': 'Lanterns and bunting',
+  'community.perk.1': 'Orders ask for one more thing and pay 10% more', 'community.perk.2': 'Neighbours tip better: every delivery pays +15%', 'community.perk.3': 'Lanterns all year round, and a job slot in every workshop',
+  'community.done': 'Built', 'community.toGo': 'coins to go',
+  'community.prompt': 'The next stage needs {need} more coins. The neighbours chip in a quarter of your first gift.',
+  'community.give': 'Give {n}', 'community.giveRest': 'Give everything ({n})',
+  'community.thanks': ({ n, gift, need }) => `You gave ${n} coins${gift ? ` and the neighbours added ${gift}` : ''} · ${need} to go`,
+  'community.tooLittle': 'Ten coins is the least the board accepts', 'community.locked': 'The community board opens at level {n}',
+  'community.built.1': 'The notice board is fixed!', 'community.built.2': 'The fountain runs again!', 'community.built.3': 'Lanterns and bunting!',
+  'community.complete': 'The square is finished. Thank you — the whole island uses it now',
 
   // ── text painted on 3D signs ───────────────────────────────────────────────
   'sign.market': 'MARKET',

@@ -184,7 +184,9 @@ export const STATUE = { cost: 10000, level: 7 };
 export const FRAMES = { cost: 4000, level: 6 };          // cold frames: winter no longer slows the crops
 export const HAND = { cost: 5000, level: 8, speed: 3.1, from: 7, to: 19 };
 // quick travel: one stop in each pen turns a long walk between them into a moment
-export const TRANSIT = { cost: 1000, level: 5, minGap: 3 };   // the farmhand: harvests, waters, replants; works from–to (hours)
+export const TRANSIT = { cost: 1000, level: 5, minGap: 3 };
+// the town square: three stages, paid for by the farmer (and a neighbourly first gift)
+export const COMMUNITY = { level: 3 };   // the farmhand: harvests, waters, replants; works from–to (hours)
 export const LIGHTHOUSE = { cost: 15000, level: 9 };     // a late-game landmark on the rocks off the south-east shore
 
 // Total XP needed to *be* level n (index = level)
@@ -225,7 +227,8 @@ export const L = {
   dock:     { x: -2, z0: 25.2, z1: 37.5, w: 2.8, y: 0.14 },
   sign:     { x: 1.4, z: 23.4 },
   nameSign: { x: -5.4, z: -2.15 },
-  lighthouse: { x: 45, z: 33 },                   // on its own rock in the sea                // the farm's own name, by the field
+  lighthouse: { x: 45, z: 33 },
+  square:   { x: 13, z: 21.5, r: 4.6 },           // the town square, on the open grass south-east of the field                   // on its own rock in the sea                // the farm's own name, by the field
   // fishing spots: where the farmer stands, which way they face (yaw) and how far out the float lands
   fishing:  { sea: { x: -2, z: 36.5, yaw: 0, cast: 4.4 }, pond: { x: 13.3, z: 15.5, yaw: Math.PI / 2, cast: 3.3 } },
   statue:   { x: -2, z: 12.7 },

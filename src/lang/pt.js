@@ -408,7 +408,7 @@ export default {
   'toast.boots': 'Botas Velozes — você anda 35% mais rápido',
   'toast.sprinkler': 'Irrigador adicionado à barra — coloque-o num canteiro',
   'toast.plot': 'Novo lote liberado — mais 16 canteiros!',
-  'toast.order': '{who} adorou! +{coins} moedas · +{xp} xp',
+  'toast.order': '{who} adorou! +{coins} moedas · +{xp} xp', 'toast.tip': '(+{n} de gorjeta)',
   'toast.notSleepy': 'Ainda sem sono — volte depois das 19h',
   'toast.rainStart': 'Está chovendo — todas as plantas são regadas de graça',
   'toast.rainEnd': 'A chuva passou. Olha — um arco-íris!',
@@ -456,6 +456,20 @@ export default {
   'visitor.line.plum': 'Um dia e tanto para negociar, não acha?',
   'visitor.line.hazel': 'Nada melhor que uma colheita que você mesmo plantou.',
   'visitor.wants': 'Quer {n} × {name} — paga {coins} moedas', 'visitor.ready': 'Você tem o que foi pedido — entregue no Mercado', 'visitor.verb': 'Ver o pedido',
+
+  // -- a praça -----------------------------------------------------------------
+  'community.name': 'A praça', 'community.verb': 'Ver o mural da comunidade',
+  'community.hint': ({ need, stage }) => (!need ? 'As três etapas prontas — venha aproveitar' : `A etapa ${stage} precisa de mais ${need} moedas`),
+  'community.lead': 'A Ilha Meadowlark tem uma praça, mas a fonte está seca há anos. Todo mundo ajuda a reformar — cada etapa dá algo para a ilha inteira.',
+  'community.stage.1': 'Consertar o mural', 'community.stage.2': 'Consertar a fonte', 'community.stage.3': 'Lanternas e bandeirinhas',
+  'community.perk.1': 'Os pedidos pedem mais uma coisa e pagam 10% mais', 'community.perk.2': 'Os vizinhos dão gorjeta: cada entrega paga +15%', 'community.perk.3': 'Lanternas o ano inteiro, e um posto a mais em cada oficina',
+  'community.done': 'Pronto', 'community.toGo': 'moedas faltando',
+  'community.prompt': 'A próxima etapa precisa de mais {need} moedas. Os vizinhos entram com um quarto do seu primeiro presente.',
+  'community.give': 'Dar {n}', 'community.giveRest': 'Dar tudo ({n})',
+  'community.thanks': ({ n, gift, need }) => `Você deu ${n} moedas${gift ? ` e os vizinhos somaram ${gift}` : ''} · faltam ${need}`,
+  'community.tooLittle': 'O mural aceita no mínimo dez moedas', 'community.locked': 'O mural da comunidade abre no nível {n}',
+  'community.built.1': 'O mural está consertado!', 'community.built.2': 'A fonte voltou a funcionar!', 'community.built.3': 'Lanternas e bandeirinhas!',
+  'community.complete': 'A praça está pronta. Obrigado — a ilha inteira usa agora',
 
   // ── textos pintados nas placas 3D ──────────────────────────────────────────
   'sign.market': 'MERCADO',
