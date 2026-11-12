@@ -297,7 +297,7 @@ export class UI {
       const focus = document.activeElement, inSheet = !!focus && focus !== document.body && this.el.modal.contains(focus);
       if (code === 'Tab' || (inSheet && (code === 'Enter' || code === 'Space' || code.startsWith('Arrow')))) return false;
       if (code === 'Escape' || code === 'KeyP' || (code === 'KeyJ' && this.modal === 'book')) this.closeModal();
-      else if (this.modal === 'book' && /^Digit[1-4]$/.test(code)) { this.bookTab = ['items', 'fish', 'ach', 'stats'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderBook(); }
+      else if (this.modal === 'book' && /^Digit[1-5]$/.test(code)) { this.bookTab = ['items', 'fish', 'ach', 'stats', 'photos'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderBook(); }
       else if (this.modal === 'market' && /^Digit[1-6]$/.test(code)) { this.tab = ['sell', 'seeds', 'animals', 'upgrades', 'orders', 'decor'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderMarket(); }
       else if ((code === 'Enter' || code === 'Space') && (this.modal === 'help' || this.modal === 'credits')) this.closeModal();
       else if ((code === 'Enter' || code === 'Space') && this.modal === 'shop' && this.shop === 'kitchen' && G.game.canSleep()) { this.closeModal(); G.game.trySleep(); }
@@ -462,7 +462,7 @@ export class UI {
     const count = (id) => (CROPS[id] ? st['harvest:' + id] : id === 'apple' ? st.apple : PRODUCTS[id] ? st['collect:' + id] : FIND_IDS.includes(id) ? st['find:' + id] : st['make:' + id]) || 0;
     const itemIds = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS, ...FIND_IDS], found = itemIds.filter((id) => count(id) > 0).length;
     const caught = FISH_IDS.filter((id) => s.fish[id] && s.fish[id].n > 0).length, earned = s.ach.length;
-    const tabs = [['items', `${found}/${itemIds.length}`], ['fish', `${caught}/${FISH_IDS.length}`], ['ach', `${earned}/${ACHIEVEMENTS.length}`], ['stats', '']]
+    const tabs = [['items', `${found}/${itemIds.length}`], ['fish', `${caught}/${FISH_IDS.length}`], ['ach', `${earned}/${ACHIEVEMENTS.length}`], ['stats', ''], ['photos', `${(prefs.photos || []).length}/8`]]
       .map(([id, n]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="booktab" data-id="${id}">${t('book.tab.' + id)}<i class="plain">${n}</i></button>`).join('');
     let body = '';
     if (tab === 'items') {
@@ -474,6 +474,11 @@ export class UI {
         return bits.join(' · ');
       };
       body = `<div class="grid book fishes">${FISH_IDS.map((id) => { const r = s.fish[id], got = r && r.n > 0; return `<div class="card ${got ? '' : 'unknown'}">${this.img(id)}<h3>${got ? itemName(id) : t('book.unknown')}</h3><p>${got ? t('book.caught', { n: r.n, cm: r.max }) : t('book.none')}</p><p class="where">${where(id)}</p></div>`; }).join('')}</div>`;
+    } else if (tab === 'photos') {
+      const photos = prefs.photos || [];
+      body = photos.length
+        ? `<div class="album">${photos.map((src, i) => `<button class="ph" data-act="albumview" data-id="${i}"><img src="${src}" alt="${i + 1}"><span>${i + 1}</span></button>`).join('')}</div><div class="center"><button class="btn sm alt" data-act="albumclear">${t('album.clear')}</button></div>`
+        : `<div class="nothing">${this.img('sunflower')}<p>${t('album.empty')}</p></div>`;
     } else if (tab === 'stats') {
       const hours = Math.floor((s.played || 0) / 3600), mins = Math.floor(((s.played || 0) % 3600) / 60);
       const rows = [
@@ -624,7 +629,7 @@ export class UI {
     if (title) this.showTitle(this.titleHasSave);
     this.refresh(true);
     if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(this.helpBrief); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
-    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook(); else if (modal === 'report') this.openReport(this.report); else if (modal === 'look') this.openLook(this.lookFirst);
+    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook(); else if (modal === 'report') this.openReport(this.report); else if (modal === 'photoview') { this.bookTab = 'photos'; this.renderBook(); } else if (modal === 'look') this.openLook(this.lookFirst);
   }
   modalClick(e) {
     if (e.target === this.el.modal) { if (this.modal !== 'credits') this.closeModal(); return; }
@@ -645,6 +650,13 @@ export class UI {
       case 'look': game.setLook(id, +b.dataset.n); a.play('tab'); this.openLook(this.lookFirst); return;
       case 'lookopen': a.play('click'); this.openLook(false); return;
       case 'booktab': this.bookTab = id; a.play('tab'); this.renderBook(); return;
+      case 'albumview': {
+        const src = (prefs.photos || [])[+id]; if (!src) return;
+        a.play('click'); this.sheet('photoview', t('album.photo'), `<div class="ph-full"><img src="${src}" alt=""></div><div class="center"><button class="btn big" data-act="booktab" data-id="photos">${t('album.back')}</button></div>`, 'wide');
+        return;
+      }
+      case 'albumclear': b.dataset.act = 'albumclear2'; b.textContent = t('album.clearConfirm'); a.play('error'); return;
+      case 'albumclear2': setPref('photos', []); a.play('click'); this.renderBook(); return;
       case 'book': a.play('click'); this.openBook(); return;
       case 'make': game.make(id); this.renderShop(); return;
       case 'collect': game.collect(this.shop, null); this.renderShop(); return;

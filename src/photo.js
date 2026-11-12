@@ -3,6 +3,7 @@
 
 import { G, clamp, damp } from './utils.js';
 import { t } from './i18n.js';
+import { prefs, setPref } from './prefs.js';
 import { seasonOf, SEASONS } from './seasons.js';
 
 const FILTERS = {
@@ -30,7 +31,7 @@ export class Photo {
       <div class="ph-row">${this.seg('season', o.season, SEASONS.map((s) => [s, t('season.' + s)]))}${this.seg('weather', o.weather, ['clear', 'rain', 'snow'].map((w) => [w, t('photo.w.' + w)]))}</div>
       <div class="ph-row">${this.seg('filter', o.filter, Object.keys(FILTERS).map((f) => [f, t('photo.f.' + f)]))}${this.seg('farmer', o.farmer ? '1' : '0', [['1', t('photo.farmer')], ['0', '—']])}</div>
       <div class="ph-row"><button class="btn gold" data-act="take">${t('photo.take')}</button><button class="btn alt" data-act="exit">${t('photo.exit')}</button></div>
-      <p class="ph-hint">${t('photo.hint')}</p>${this.last ? `<div class="ph-last"><img src="${this.last}" alt=""><span>${t('photo.last')}</span></div>` : ''}`;
+      <p class="ph-hint">${t('photo.hint')}</p>${this.last ? `<div class="ph-last"><img src="${this.last}" alt=""><span>${t('photo.last')}</span></div>` : ''}<div class="ph-count">${t('album.count', { n: (prefs.photos || []).length })}</div>`;
   }
 
   enter() {
@@ -80,6 +81,12 @@ export class Photo {
       const out = document.createElement('canvas'); out.width = this.canvas.width; out.height = this.canvas.height;
       const c = out.getContext('2d'); if (FILTERS[this.o.filter] && 'filter' in c) c.filter = FILTERS[this.o.filter];
       c.drawImage(this.canvas, 0, 0); url = out.toDataURL('image/png');
+      // keep a small JPEG in the photo album (shared across farm slots, not part of the save code)
+      const thumb = document.createElement('canvas'); thumb.width = 320; thumb.height = 180;
+      const tc = thumb.getContext('2d'), scale = Math.max(thumb.width / out.width, thumb.height / out.height);
+      const dw = out.width * scale, dh = out.height * scale;
+      tc.drawImage(out, (thumb.width - dw) / 2, (thumb.height - dh) / 2, dw, dh);
+      setPref('photos', [...(prefs.photos || []), thumb.toDataURL('image/jpeg', 0.72)].slice(-8));
       const a = document.createElement('a'); a.href = url; a.download = `meadowlark-farm-day-${G.state.day}.png`; document.body.appendChild(a); a.click(); a.remove();
     } catch (err) { /* downloads can be blocked in embedded frames */ }
     this.last = url; this.build();

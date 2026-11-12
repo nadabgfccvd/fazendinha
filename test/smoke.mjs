@@ -375,7 +375,7 @@ await check('almanac has a farm-book tab with the farm totals', () => {
   const n = document.querySelectorAll('#modal .stats-grid .stat').length, text = document.querySelector('#modal .stats-grid').textContent;
   const tabs = document.querySelectorAll('#modal .tabs .tab').length;
   G.ui.closeModal();
-  return (n === 12 && tabs === 4 && text.includes('Day') || text.includes('Dia')) || { n, tabs, text: text.slice(0, 90) };
+  return (n === 12 && tabs === 5 && (text.includes('Day') || text.includes('Dia'))) || { n, tabs, text: text.slice(0, 90) };
 });
 await check('neighbours dress for the weather and have something to say on their order cards', () => {
   const F = window.__farm, G = F.G, s = G.state;
@@ -428,6 +428,26 @@ await check('three farm slots: saves are independent and old saves stay in slot 
   const oldKey = !!localStorage.getItem('meadowlark-farm-save-v1');
   game.selectSlot(old); G.mode = 'play';
   return (empty && third && buttons === 3 && info[0].farm.includes('First') && info[1].farm.includes('Second') && info[2] === null && back && oldKey) || { empty, third, buttons, info, back, oldKey };
+});
+await check('photo album: a photo is saved, can be opened and the album can be cleared', () => {
+  const F = window.__farm, G = F.G;
+  if (G.ui.modal) G.ui.closeModal(); G.fishing.end(); G.decor.end(); G.photo.exit(); G.mode = 'play';
+  G.photo.enter(); const png = G.photo.take();
+  const saved = typeof png === 'string' && png.startsWith('data:image/png') && G.photo.last === png;
+  G.photo.exit();
+  G.ui.openBook('photos');
+  const thumbs = document.querySelectorAll('#modal .album .ph').length;
+  const one = thumbs >= 1;   // the album persists across tests in this page
+  document.querySelector('#modal .album .ph').click();
+  const opened = G.ui.modal === 'photoview' && !!document.querySelector('#modal .ph-full img');
+  document.querySelector('#modal [data-act="booktab"][data-id="photos"]').click();
+  const back = G.ui.modal === 'book' && G.ui.bookTab === 'photos';
+  const before = document.querySelectorAll('#modal .album .ph').length;
+  document.querySelector('#modal [data-act="albumclear"]').click();
+  document.querySelector('#modal [data-act="albumclear2"]').click();
+  const cleared = document.querySelectorAll('#modal .album .ph').length === 0 && !!document.querySelector('#modal .nothing');
+  G.ui.closeModal();
+  return (saved && one && opened && back && cleared) || { saved, thumbs, opened, back, before };
 });
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());

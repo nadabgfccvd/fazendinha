@@ -246,12 +246,16 @@ export default {
 
   // ── almanaque e conquistas ─────────────────────────────────────────────────
   'book.title': 'Almanaque', 'book.open': 'Almanaque (J)',
-  'book.tab.items': 'Colheita e produtos', 'book.tab.fish': 'Peixes', 'book.tab.ach': 'Conquistas', 'book.tab.stats': 'Caderno da fazenda',
+  'book.tab.items': 'Colheita e produtos', 'book.tab.fish': 'Peixes', 'book.tab.ach': 'Conquistas', 'book.tab.stats': 'Caderno da fazenda', 'book.tab.photos': 'Fotos',
   'book.unknown': '???',
   'book.count': '{n} até agora',
   'book.none': 'Ainda não',
   'book.found': '{a} de {b} descobertos',
   'book.caught': ({ n, cm }) => `${n} ${n === 1 ? 'pescado' : 'pescados'} · recorde ${cm} cm`,
+  'album.empty': 'Tire uma foto no modo foto (C) e ela aparecerá aqui.',
+  'album.clear': 'Apagar álbum', 'album.clearConfirm': 'Apagar mesmo todas as fotos? Clique de novo',
+  'album.back': 'Voltar ao álbum', 'album.photo': 'Foto',
+  'album.count': ({ n }) => `${n} de 8 fotos guardadas`,
   'book.done': '{a} de {b} conquistadas',
   'fish.at.sea': 'Píer', 'fish.at.pond': 'Lago',
   'fish.time.day': 'de dia', 'fish.time.night': 'à noite', 'fish.time.any': 'a qualquer hora',

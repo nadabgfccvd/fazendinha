@@ -11,6 +11,9 @@ Added after the 2.0 release, in the second part of the same session.
   into the backpack. He goes home to the barn at night. Say hello and he tells you his tally.
 - **Fixed:** the "Workshop tools" upgrade card showed a broken picture (it shipped that way in 2.0).
   A browser check now fails if any picture in the market, the workshops or the almanac is missing.
+- **Photo album.** Every picture taken in photo mode is saved as a small JPEG in a fifth almanac
+  tab (up to eight). Click one to see it larger; the album can be cleared with a two-click confirm.
+  It is shared across farm slots and deliberately not part of save codes, so those stay small.
 - **Mini-map.** A little map in the corner shows the island, the paths, the buildings, the
   farmer and the current goal; press N (or use the settings) to hide it. It starts off on narrow
   screens and never covers the hotbar — checked at four window sizes.

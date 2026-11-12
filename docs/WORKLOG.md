@@ -50,6 +50,7 @@ The session started at **2026-11-11 19:56 UTC**, when the repository was first c
 | 2026-11-12 00:24 | `fe91b6b` | Add Harvest all / Water all bulk buttons |
 | 2026-11-12 00:47 | `9d95ee7` | Three farm slots, seasonal tempo, and the 2.1 release |
 | 2026-11-12 00:53 | `e994c47` | CI: make the Play-button check tolerant of a slow first frame |
+| 2026-11-12 01:11 | `0d48c36` | Add a mini-map |
 
 _This table is regenerated from `git log` — run `python3 tools/worklog.py` after committing._
 

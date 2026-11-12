@@ -20,6 +20,7 @@ icon, texture, sound and song is generated in code.
 | ![Decorating](docs/img/decor.jpg) | ![The Market in Portuguese](docs/img/mercado.jpg) |
 | ![Three farm slots](docs/img/slots.jpg) | ![Achievements](docs/img/achievements.jpg) |
 | ![The mini-map](docs/img/minimap.jpg) | ![A season in photos](docs/img/island.jpg) |
+| ![The photo album](docs/img/album.jpg) | ![The farmhouse kitchen](docs/img/kitchen.jpg) |
 
 ## Play
 
@@ -32,7 +33,7 @@ icon, texture, sound and song is generated in code.
 | Pick a seed / tool | Click the hotbar or press `1`–`8` · `9` sprinkler · `0` shovel |
 | Camera | Drag to look around · scroll to zoom · `Q` / `E` to turn |
 | Market · almanac | `B` · `J` |
-| Photo mode | `C` — fly the camera, pick the hour, season, weather and a filter, save a PNG |
+| Photo mode | `C` — fly the camera, pick the hour, season, weather and a filter, save a PNG or keep it in the photo album |
 | Menu · mute · hide HUD · mini-map | `Esc` · `M` · `H` · `N` |
 
 Crops only grow in wet soil. Refill the watering can at the **well** or the **pond**; rain and snow

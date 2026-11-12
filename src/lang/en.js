@@ -246,12 +246,16 @@ export default {
 
   // ── almanac and achievements ───────────────────────────────────────────────
   'book.title': 'Almanac', 'book.open': 'Almanac (J)',
-  'book.tab.items': 'Harvest & goods', 'book.tab.fish': 'Fish', 'book.tab.ach': 'Achievements', 'book.tab.stats': 'Farm book',
+  'book.tab.items': 'Harvest & goods', 'book.tab.fish': 'Fish', 'book.tab.ach': 'Achievements', 'book.tab.stats': 'Farm book', 'book.tab.photos': 'Photos',
   'book.unknown': '???',
   'book.count': '{n} so far',
   'book.none': 'Not yet',
   'book.found': '{a} of {b} discovered',
   'book.caught': ({ n, cm }) => `${n} caught · record ${cm} cm`,
+  'album.empty': 'Take a photo in photo mode (C) and it will appear here.',
+  'album.clear': 'Clear album', 'album.clearConfirm': 'Really delete every photo? Click again',
+  'album.back': 'Back to the album', 'album.photo': 'Photo',
+  'album.count': ({ n }) => `${n} of 8 photos kept`,
   'book.done': '{a} of {b} earned',
   'fish.at.sea': 'Dock', 'fish.at.pond': 'Pond',
   'fish.time.day': 'by day', 'fish.time.night': 'at night', 'fish.time.any': 'any time',

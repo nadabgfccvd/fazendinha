@@ -23,4 +23,5 @@ node tools/shot.mjs "F.startPlay(); for (let i = 0; i < 50; i++) F.step(1 / 30);
 SHOT_LANG=pt-BR node tools/shot.mjs "$MID G.state.coins = 900; G.ui.openMarket('seeds'); => mercado.jpg" 1280 720
 node tools/shot.mjs "F.startPlay(); G.state.help = true; G.game.setFarm('Sunny Acres'); G.mode = 'play'; G.game.save(); G.game.selectSlot(1); G.mode = 'play'; G.game.setFarm('Pomar Feliz'); G.state.day = 12; G.game.save(); G.game.selectSlot(0); G.mode = 'title'; G.ui.showTitle(true); for (let i = 0; i < 50; i++) F.step(1 / 30); await new Promise((r) => setTimeout(r, 2200)); => slots.jpg" 1280 720
 SHOT_WAIT=250 node tools/shot.mjs "$MID G.mode = 'play'; G.ui.hudOff = false; G.minimap.on = true; G.minimap.apply(); G.player.place(-12, 6, 0.6); G.cam.tDist = 15; G.cam.tPitch = 0.6; for (let i = 0; i < 90; i++) F.step(1 / 30); $QUIET => minimap.jpg" 1280 720
+node tools/shot.mjs "$MID G.photo.enter(); G.photo.take(); G.photo.exit(); G.ui.openBook('photos'); => album.jpg" 1280 720
 ls -la docs/img

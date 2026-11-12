@@ -67,7 +67,7 @@ test('keys built from a prefix have an entry for every id they can be built with
     ...ACHIEVEMENTS.flatMap((a) => ['ach.' + a.id, `ach.${a.id}.d`]), ...SEASONS.flatMap((s) => ['season.' + s, 'season.arrived.' + s, 'season.sub.' + s]),
     ...Object.values(cfg.FESTIVALS).flatMap((f) => ['fest.' + f.id, `fest.${f.id}.d`]), ...['clear', 'rain', 'storm', 'snow'].map((w) => 'wx.' + w),
     ...['rain', 'storm', 'snow'].flatMap((w) => [`banner.${w}Day`, `toast.${w}Start`]), ...['sell', 'seeds', 'animals', 'upgrades', 'orders', 'decor'].map((x) => 'market.tab.' + x),
-    ...['items', 'fish', 'ach'].map((x) => 'book.tab.' + x), ...['sea', 'pond'].flatMap((x) => ['fish.spot.' + x, 'fish.hint.' + x, 'fish.at.' + x]),
+    ...['items', 'fish', 'ach', 'stats', 'photos'].map((x) => 'book.tab.' + x), ...['sea', 'pond'].flatMap((x) => ['fish.spot.' + x, 'fish.hint.' + x, 'fish.at.' + x]),
     ...['day', 'night', 'any'].map((x) => 'fish.time.' + x), ...['spot', 'blocks', 'coins', 'full', 'unknown'].map((x) => 'decor.no.' + x),
     ...['harvest', 'water', 'plant', 'idle', 'home'].map((x) => 'hand.work.' + x), ...[1, 2, 3, 4, 5, 6].map((n) => 'beach.note.' + n),
     ...['auto', 'high', 'medium', 'low'].map((x) => 'set.q.' + x), ...['clear', 'rain', 'snow'].map((x) => 'photo.w.' + x), ...['none', 'warm', 'cool', 'mono', 'retro'].map((x) => 'photo.f.' + x),
