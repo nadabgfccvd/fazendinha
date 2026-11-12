@@ -5,6 +5,9 @@
 The second long session. Every batch is a pull request, checked by CI, then merged.
 See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
 
+- **Accessibility:** high-contrast UI, colour-blind patterns (hatched fishing zone, dashed
+  status chips and outlines), an accessible name for every titled button, a visible keyboard focus
+  ring, and a **Keyboard & mouse** sheet (F1 / K / pause menu) listing every control.
 - A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
   a pull-request template, and a session log.
 

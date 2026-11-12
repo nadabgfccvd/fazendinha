@@ -35,6 +35,7 @@ icon, texture, sound and song is generated in code.
 | Market · almanac | `B` · `J` |
 | Photo mode | `C` — fly the camera, pick the hour, season, weather and a filter, save a PNG or keep it in the photo album |
 | Menu · mute · hide HUD · mini-map | `Esc` · `M` · `H` · `N` |
+| All the controls in one sheet | `F1` or the pause menu |
 
 Crops only grow in wet soil. Refill the watering can at the **well** or the **pond**; rain and snow
 water everything for free. Sell at the **Market**, buy seeds, animals and upgrades, fill your
@@ -80,7 +81,8 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
 - Decorate: benches, lamps, flower pots, fences, a garden gnome … put down anywhere on the island and
   picked up again for a full refund
 - Photo mode with a free camera, any hour, season and weather, lens and colour filters
-- Settings for language, sound and music volume, graphics quality and camera shake
+- Settings for language, sound and music volume, graphics quality, camera shake, high contrast and
+  colour-blind patterns
 - Auto-save to `localStorage` in **three farm slots**, plus save codes you can copy to another device
   (or keep, where the browser refuses to store anything)
 

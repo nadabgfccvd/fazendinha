@@ -20,7 +20,8 @@ body { font-family: 'Fredoka', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif
 @keyframes spin { to { transform: rotate(360deg); } }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; pointer-events: auto; }
 button:focus { outline: none; } button:focus-visible { outline: .16em solid var(--gold); outline-offset: .12em; }
-#hud button { outline: none !important; }
+#hud button:focus:not(:focus-visible) { outline: none; }
+#hud button:focus-visible, #modal button:focus-visible, #title button:focus-visible { outline: .18em solid #fff !important; box-shadow: 0 0 0 .38em var(--green-d), 0 .2em 0 rgba(91, 58, 30, .3) !important; }
 #ui img { -webkit-user-drag: none; }
 .hidden { display: none !important; }
 kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .12em; border-radius: .4em; background: #fff; border: .1em solid var(--line); border-bottom-width: .22em; font: inherit; font-weight: 600; font-size: .86em; text-align: center; color: var(--ink); }
@@ -334,3 +335,20 @@ em.up { font-style: normal; background: #fff0c2; color: #b47400; border-radius: 
   #banner.show, #guide.show, .sea.fest, .toast.ach, #title, .t-lang, .t-sig, .t-slots, .sheet.pop, #modal.opening { animation: none; opacity: 1; }
   .f-msg.bite { animation: none; }
 }
+
+/* accessibility: high contrast and colour-blind patterns */
+.contrast { --ink: #2a1607; --ink2: #4a2b12; --cream: #fffdf6; --line: #a9772f; --green-d: #356c1b; --gold-d: #a05e00; }
+.contrast #quest, .contrast .pill, .contrast .st, .contrast #bag, .contrast .card, .contrast .toast, .contrast .f-msg { border: .16em solid #6b4226; }
+.contrast .q-tip, .contrast .card p, .contrast .r-name small, .contrast .job small { font-weight: 600; }
+.contrast .st { box-shadow: 0 .16em 0 #6b4226; }
+.contrast #modal .sh-head h2 { text-shadow: 0 .08em 0 #6b2018, 0 0 .3em #6b2018; }
+.contrast .btn.alt { border: .14em solid #6b4226; }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(20em, 1fr)); gap: .4em 1em; }
+.k-row { display: flex; align-items: center; gap: .5em; padding: .35em .5em; border-bottom: .1em dashed var(--line); font-size: .92em; }
+.k-row span { margin-left: auto; text-align: right; color: var(--ink2); font-weight: 500; }
+.keys .hint { margin: .8em 0; font-size: .88em; color: var(--ink2); text-align: center; }
+.cb .f-zone { background: repeating-linear-gradient(135deg, rgba(120, 235, 80, .85) 0 .55em, rgba(60, 160, 40, .85) .55em 1.1em) !important; border-style: dashed !important; }
+.cb .sea { border: .18em dashed currentColor; } .cb .st.ripe { border: .18em solid #b47400; } .cb .st.dry { border: .18em dashed #2476b8; } .cb .st.grow { border: .18em dotted #3f8f2c; }
+.cb .slot.sel { box-shadow: 0 0 0 .2em var(--gold), inset 0 0 0 .18em #fff, inset 0 -.3em 0 rgba(0, 0, 0, .18); }
+.cb .job.done { outline: .18em dashed #b47400; outline-offset: -.2em; } .cb .card.order.ready { outline: .18em dashed #b47400; }
+.cb .f-fish { filter: drop-shadow(0 0 .12em #000); }
