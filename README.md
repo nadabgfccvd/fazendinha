@@ -26,6 +26,7 @@ icon, texture, sound and song is generated in code.
 | Farm | **Click a field tile.** The farmer tills, plants, waters or harvests — whatever the tile needs. **Drag across tiles** to queue a whole row. |
 | Move | `W` `A` `S` `D` / arrow keys, or click anywhere |
 | Farm with the keyboard | Hold `Space` while walking |
+| Do the whole field at once | **Harvest all** (`G`) · **Water all** (`V`) |
 | Pick a seed / tool | Click the hotbar or press `1`–`8` · `9` sprinkler · `0` shovel |
 | Camera | Drag to look around · scroll to zoom · `Q` / `E` to turn |
 | Market · almanac | `B` · `J` |
@@ -66,7 +67,8 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
 - Fishing at the dock and the pond: 11 species that depend on the hour, the season and the weather,
   with a hold-and-release reeling mini-game
 - A market with selling, seeds, animals, upgrades, and orders from the neighbours — who walk up
-  from the dock and wait by the stall with what they want in a bubble (swap the orders you cannot fill)
+  from the dock, dress for the weather and wait by the stall with what they want in a bubble
+  (swap the orders you cannot fill)
 - 28 goals with a pointer to guide you, 15 levels, 22 achievements, and an almanac that records
   everything you have grown, made and caught, with a farm-book page of totals
 

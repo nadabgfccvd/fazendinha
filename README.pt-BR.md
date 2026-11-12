@@ -26,6 +26,7 @@ externos: todos os modelos, ícones, texturas, sons e músicas são gerados por 
 | Cultivar | **Clique num canteiro.** O fazendeiro ara, planta, rega ou colhe — o que o canteiro precisar. **Arraste pelos canteiros** para enfileirar uma fileira inteira. |
 | Andar | `W` `A` `S` `D` / setas, ou clique em qualquer lugar |
 | Cultivar pelo teclado | Segure `Espaço` enquanto anda |
+| Fazer a plantação inteira de uma vez | **Colher tudo** (`G`) · **Regar tudo** (`V`) |
 | Escolher semente / ferramenta | Clique na barra ou aperte `1`–`8` · `9` irrigador · `0` pá |
 | Câmera | Arraste para olhar ao redor · role para dar zoom · `Q` / `E` para girar |
 | Mercado · almanaque | `B` · `J` |
@@ -64,8 +65,9 @@ Brasil) e pode ser trocado na tela de título; `?lang=pt` força o português.
 - Praia: conchas, estrelas-do-mar e de vez em quando uma mensagem na garrafa aparecem toda manhã
 - Pescaria no píer e no lago: 11 espécies (lambari, tilápia, tucunaré, dourado…) que dependem da
   hora, da estação e do clima, com um minijogo de segurar e soltar
-- Mercado com venda, sementes, animais, melhorias e pedidos dos vizinhos — que chegam pelo píer e
-  esperam ao lado da barraca com o que querem num balão (troque os pedidos que não der para atender)
+- Mercado com venda, sementes, animais, melhorias e pedidos dos vizinhos — que chegam pelo píer, se
+  vestem conforme o tempo e esperam ao lado da barraca com o que querem num balão (troque os pedidos
+  que não der para atender)
 - 28 objetivos com uma seta para guiar, 15 níveis, 22 conquistas e um almanaque que registra tudo o
   que você plantou, produziu e pescou, com uma página de números da fazenda
 

@@ -37,6 +37,7 @@ const SEASON_ICON = {
 ICON.book = svg('<path d="M4.5 5.200c2.600-1 5-1 7.500.300 2.500-1.300 4.900-1.300 7.500-.300v13.300c-2.600-1-5-1-7.500.300-2.500-1.300-4.900-1.300-7.500-.300z" fill="none"/><path d="M12 5.500v13.300"/>');
 ICON.trophy = '<svg viewBox="0 0 24 24"><path d="M7 3.500h10v5.200a5 5 0 01-10 0z" fill="currentColor"/><path d="M7 5H4.200c0 3 1.200 4.600 3.300 5M17 5h2.800c0 3-1.200 4.600-3.300 5" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M12 13.500v3.300M8.200 20.500h7.600M9.500 17h5v3.500h-5z" fill="currentColor" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/></svg>';
 ICON.star = '<svg viewBox="0 0 24 24"><path d="M12 2.800l2.700 5.700 6.200.800-4.500 4.300 1.100 6.200L12 16.800 6.500 19.800l1.100-6.200L3.100 9.300l6.200-.800z" fill="#ffc93c" stroke="#c98a0c" stroke-width="1.300" stroke-linejoin="round"/></svg>';
+ICON.basket = '<svg viewBox="0 0 24 24"><path d="M3 9h18l-2 10H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9C7 5 9 3 12 3s5 2 4 6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 13v3M12 13v3M16 13v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 ICON.fish = '<svg viewBox="0 0 32 20"><path d="M2 10c5-7 14-9 21-3l6-5v16l-6-5c-7 6-16 4-21-3z" fill="#ff9a3c" stroke="#b5561a" stroke-width="1.6" stroke-linejoin="round" transform="matrix(-1 0 0 1 32 0)"/><circle cx="24.500" cy="8" r="1.7" fill="#3b2412"/></svg>';
 const coin = (n) => `<span class="c"><i class="coin"></i>${fmtNum(n)}</span>`;
 const SLOTS = [...CROP_IDS, 'sprinkler', 'shovel'];
@@ -62,6 +63,7 @@ export class UI {
         <div id="tc">
           <div class="pill" id="clock"><span id="wx"></span><b id="day"></b><span id="time"></span><span id="season"></span></div>
           <div id="status"></div>
+          <div id="bulk" class="hidden"><button data-bulk="harvest">${ICON.basket}${t('bulk.harvest')}<kbd>G</kbd></button><button data-bulk="water">${ICON.drop}${t('bulk.water')}<kbd>V</kbd></button></div>
           <div id="banner"><b></b><span></span></div>
           <div id="toasts"></div>
         </div>
@@ -92,7 +94,7 @@ export class UI {
       <div id="title" class="hidden"></div>
       <div id="fade"></div>`;
     this.el = {};
-    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'season', 'status', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins', 'fish', 'f-msg', 'f-reel', 'f-zone', 'f-fish', 'f-prog', 'place', 'pl-msg']) this.el[id] = document.getElementById(id);
+    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'season', 'status', 'bulk', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins', 'fish', 'f-msg', 'f-reel', 'f-zone', 'f-fish', 'f-prog', 'place', 'pl-msg']) this.el[id] = document.getElementById(id);
     this.slotEls = [...this.el.slots.children]; this.chipEls = {}; for (const c of this.el.chips.children) this.chipEls[c.dataset.item] = c;
 
     this.el.slots.addEventListener('click', (e) => {
@@ -107,6 +109,7 @@ export class UI {
     this.el.bag.classList.toggle('min', this.bagMin);
     this.el.place.addEventListener('click', (e) => { const b = e.target.closest('[data-pl]'); if (!b) return; if (b.dataset.pl === 'turn') G.decor.turn(1); else G.decor.end(); });
     $('#f-stop').addEventListener('click', () => { G.audio.play('click'); G.fishing.end(); });
+    this.el.bulk.addEventListener('click', (e) => { const b = e.target.closest('[data-bulk]'); if (b) { G.audio.play('click'); G.controls.queueAll(b.dataset.bulk); } });
     $('#b-book').addEventListener('click', () => { G.audio.play('click'); this.openBook(); });
     $('#b-sound').addEventListener('click', () => this.toggleSound());
     $('#b-help').addEventListener('click', () => { G.audio.play('click'); this.openHelp(); });
@@ -168,18 +171,23 @@ export class UI {
   }
   clock(force) {
     const s = G.state, el = this.el, label = G.game.timeLabel();
-    if (!force && label === this.lastTime) return;
-    this.lastTime = label;
-    el.day.textContent = t('hud.day', { n: s.day }); el.time.textContent = label;
-    const h = G.game.hour(), wx = (G.snowF || 0) > 0.4 ? 'snow' : (G.rainF || 0) > 0.4 ? (s.rain && s.rain.kind === 'storm' ? 'storm' : 'rain') : h >= 5.5 && h < 20 ? 'sun' : 'moon';
-    if (wx !== this.lastWx) { this.lastWx = wx; el.wx.innerHTML = ICON[wx]; }
-    const sea = G.season + s.day;
-    if (sea !== this.lastSeason) { const fest = G.game.festival(); this.lastSeason = sea; el.season.className = 'sea ' + G.season + (fest ? ' fest' : ''); el.season.innerHTML = `${fest ? ICON.star : SEASON_ICON[G.season]}<i>${fest ? t('fest.' + fest.id) : t('season.' + G.season)}</i>`; el.season.title = t('season.chip', { season: t('season.' + G.season), day: dayOfSeason(s.day), days: SEASON_DAYS, year: yearOf(s.day) }); }
+    // the clock face only changes every ten game-minutes, but the crop counters must stay live
+    if (force || label !== this.lastTime) {
+      this.lastTime = label;
+      el.day.textContent = t('hud.day', { n: s.day }); el.time.textContent = label;
+      const h = G.game.hour(), wx = (G.snowF || 0) > 0.4 ? 'snow' : (G.rainF || 0) > 0.4 ? (s.rain && s.rain.kind === 'storm' ? 'storm' : 'rain') : h >= 5.5 && h < 20 ? 'sun' : 'moon';
+      if (wx !== this.lastWx) { this.lastWx = wx; el.wx.innerHTML = ICON[wx]; }
+      const sea = G.season + s.day;
+      if (sea !== this.lastSeason) { const fest = G.game.festival(); this.lastSeason = sea; el.season.className = 'sea ' + G.season + (fest ? ' fest' : ''); el.season.innerHTML = `${fest ? ICON.star : SEASON_ICON[G.season]}<i>${fest ? t('fest.' + fest.id) : t('season.' + G.season)}</i>`; el.season.title = t('season.chip', { season: t('season.' + G.season), day: dayOfSeason(s.day), days: SEASON_DAYS, year: yearOf(s.day) }); }
+    }
     const c = G.farm.counts(), parts = [];
     if (c.ripe) parts.push(`<span class="st ripe">${t('hud.ripe', { n: c.ripe })}</span>`);
     if (c.thirsty) parts.push(`<span class="st dry">${t('hud.thirsty', { n: c.thirsty })}</span>`);
     if (c.growing) parts.push(`<span class="st grow">${t('hud.growing', { n: c.growing })}</span>`);
     const html = parts.join(''); if (html !== this.lastStatus) { this.lastStatus = html; el.status.innerHTML = html; }
+    el.bulk.classList.toggle('hidden', !c.ripe && !c.thirsty);
+    el.bulk.querySelector('[data-bulk="harvest"]').classList.toggle('hidden', !c.ripe);
+    el.bulk.querySelector('[data-bulk="water"]').classList.toggle('hidden', !c.thirsty || s.water <= 0);
   }
 
   // ── placing decorations ────────────────────────────────────────────────────
@@ -299,6 +307,8 @@ export class UI {
     if (code === 'Escape' || code === 'KeyP') { if (G.mode === 'play') this.openMenu(); return true; }
     if (code === 'KeyH' && G.mode === 'play') { this.hudOff = !this.hudOff; this.root.classList.toggle('nohud', this.hudOff); return true; }
     if (code === 'KeyB' && G.mode === 'play') { G.game.openMarket(); return true; }
+    if (code === 'KeyG' && G.mode === 'play') { G.audio.play('click'); G.controls.queueAll('harvest'); return true; }
+    if (code === 'KeyV' && G.mode === 'play') { G.audio.play('click'); G.controls.queueAll('water'); return true; }
     if (code === 'KeyC' && G.mode === 'play') { G.photo.enter(); return true; }
     if (code === 'KeyJ' && G.mode === 'play') { G.audio.play('click'); this.openBook(); return true; }
     return false;

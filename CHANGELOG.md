@@ -9,6 +9,10 @@ Added after the 2.0 release, in the second part of the same session.
   into the backpack. He goes home to the barn at night. Say hello and he tells you his tally.
 - **Fixed:** the "Workshop tools" upgrade card showed a broken picture (it shipped that way in 2.0).
   A browser check now fails if any picture in the market, the workshops or the almanac is missing.
+- **Harvest all / Water all.** When there are ripe or thirsty crops, two buttons appear under the
+  clock (or press G / V). They queue up to 48 tiles, nearest first, and Water all never queues more
+  than the can holds. Crop counters now refresh every half second instead of only when the clock
+  label changes.
 - **The neighbours** now carry umbrellas on wet days, wear scarves and earmuffs in winter, and
   each has a line of their own on their order card (in both languages).
 - **Morning report.** Waking up opens a card with yesterday in numbers (coins, harvests, orders,

@@ -55,6 +55,10 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
 #wx { width: 1.6em; height: 1.6em; display: block; } #wx svg { width: 100%; height: 100%; display: block; }
 #day { font-size: 1.05em; } #time { color: var(--ink2); font-weight: 500; min-width: 4.6em; }
 #status { display: flex; gap: .35em; min-height: 1.4em; }
+#bulk { position: relative; z-index: 2; display: flex; justify-content: center; gap: .4em; flex-wrap: wrap; }
+#bulk.hidden, #bulk button.hidden { display: none; }
+#bulk button { display: inline-flex; align-items: center; gap: .35em; padding: .25em .8em; border-radius: 1em; background: #fff; border: .14em solid #fff !important; box-shadow: 0 .16em 0 rgba(91, 58, 30, .18); font-size: .86em; font-weight: 600; }
+#bulk button:hover { background: #fffbe0; } #bulk button svg { width: 1.2em; height: 1.2em; } #bulk kbd { font-size: .8em; }
 .st { font-size: .8em; font-weight: 600; padding: .12em .65em; border-radius: 1em; background: rgba(255, 248, 230, .92); box-shadow: 0 .12em 0 rgba(91, 58, 30, .18); }
 .st.ripe { color: #b47400; } .st.dry { color: #2476b8; } .st.grow { color: #3f8f2c; }
 #toasts { display: flex; flex-direction: column; align-items: center; gap: .35em; margin-top: .2em; }
@@ -107,7 +111,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
 .float.coin, .float.gold { color: #ffd84a; } .float.xp { color: #b6f08a; font-size: 1em; } .float.pink { color: #ffa3bd; } .float.water { color: #a8e0ff; }
 .float .coin { width: .85em; height: .85em; }
 .fly { position: absolute; width: 3em; height: 3em; pointer-events: none; will-change: transform; transform: translate(-50%, -50%) scale(.3); filter: drop-shadow(0 .15em .2em rgba(0, 0, 0, .3)); }
-#banner { display: none; text-align: center; pointer-events: none; margin: .1em 0 .3em; white-space: nowrap; }
+#banner { position: relative; z-index: 1; display: none; text-align: center; pointer-events: none; margin: .1em 0 .3em; white-space: nowrap; }
 #banner b { display: block; font-size: 3.6em; line-height: 1.05; font-weight: 700; color: #fff; text-shadow: 0 .06em 0 #c9891a, 0 .12em 0 rgba(91, 58, 30, .5), 0 0 .5em rgba(91, 58, 30, .35); -webkit-text-stroke: .035em #7a4b12; paint-order: stroke fill; }
 #banner span { display: inline-block; margin-top: .35em; font-size: 1.1em; font-weight: 500; background: rgba(60, 40, 22, .85); color: #fff8e6; padding: .3em 1em; border-radius: 1.2em; }
 #banner.show { display: block; animation: banner 3.6s cubic-bezier(.2, 1.3, .4, 1) forwards; }

@@ -82,13 +82,29 @@ ok('buying a seed with a click costs coins', await G((c) => window.__farm.G.stat
 await page.keyboard.press('Escape');
 ok('Esc closes the market', await G(() => window.__farm.G.mode === 'play'));
 
+// bulk buttons with a real mouse, and their keyboard shortcuts
+await G(() => {
+  const G = window.__farm.G, s = G.state, f = G.farm;
+  if (G.ui.modal) G.ui.closeModal(); G.fishing.end(); G.decor.end(); G.mode = 'play'; G.controls.tasks = [];
+  const ids = []; for (let i = 0; i < s.tiles.length; i++) if (f.owned(i)) ids.push(i);
+  for (const i of ids) { const T = s.tiles[i]; T.t = 1; T.s = 0; T.c = 0; T.g = 0; T.w = 60; }
+  for (const i of ids.slice(0, 3)) Object.assign(s.tiles[i], { c: 'wheat', g: window.__farm.config.CROPS.wheat.grow });
+  s.water = 12; G.rainF = 0; G.snowF = 0; s.rain = null; f.sync(); G.ui.clock(true);
+});
+await page.click('#bulk [data-bulk="harvest"]');
+ok('clicking Harvest all queues the ripe crops', await G(() => window.__farm.G.controls.tasks.length === 3), await G(() => window.__farm.G.controls.tasks.length));
+await G(() => { window.__farm.G.controls.tasks = []; });
+await page.keyboard.press('KeyG');
+ok('G does the same from the keyboard', await G(() => window.__farm.G.controls.tasks.length === 3));
+await G(() => { window.__farm.G.controls.tasks = []; });
+
 // keyboard only: Tab to a button inside the market, Enter to press it
 await page.keyboard.press('KeyB');
 ok('B opens the market', await G(() => window.__farm.G.ui.modal === 'market'));
 await page.keyboard.press('Digit2');
 const seedsBefore = await G(() => window.__farm.G.state.seeds.wheat);
 let reached = false;
-for (let k = 0; k < 12 && !reached; k++) { await page.keyboard.press('Tab'); reached = await G(() => { const a = document.activeElement; return !!a && a.dataset && a.dataset.act === 'seed' && a.dataset.id === 'wheat' && a.dataset.n === '1'; }); }
+for (let k = 0; k < 48 && !reached; k++) { await page.keyboard.press('Tab'); reached = await G(() => { const a = document.activeElement; return !!a && a.dataset && a.dataset.act === 'seed' && a.dataset.id === 'wheat' && a.dataset.n === '1'; }); }
 await page.keyboard.press('Enter');
 ok('Tab reaches a Buy button and Enter presses it', reached && await G((n) => window.__farm.G.state.seeds.wheat === n + 1, seedsBefore));
 await page.keyboard.press('Escape');

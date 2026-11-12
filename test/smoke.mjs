@@ -373,6 +373,25 @@ await check('neighbours dress for the weather and have something to say on their
   G.rainF = rain0; G.snowF = snow0; G.game.setSeason(season0, true);
   return (umbrella && scarf && clear && lines === 3 && greeting) || { umbrella, scarf, clear, lines, greeting };
 });
+await check('Harvest all / Water all queue the right tiles, and the buttons keep up with the field', () => {
+  const F = window.__farm, G = F.G, s = G.state, farm = G.farm, ctl = G.controls;
+  if (G.ui.modal) G.ui.closeModal(); G.fishing.end(); G.decor.end(); G.mode = 'play';
+  G.player.place(F.config.L.spawn.x, F.config.L.spawn.z, 0); ctl.tasks = [];
+  const mine = []; for (let i = 0; i < s.tiles.length; i++) if (farm.owned(i)) mine.push(i);
+  for (const i of mine) { const T = s.tiles[i]; T.t = 1; T.s = 0; T.c = 0; T.g = 0; T.h = 0; T.w = 60; }
+  for (const i of mine.slice(0, 5)) Object.assign(s.tiles[i], { c: 'wheat', g: F.config.CROPS.wheat.grow });
+  for (const i of mine.slice(5, 8)) Object.assign(s.tiles[i], { c: 'carrot', g: 4, w: 0 });
+  s.water = 12; G.rainF = 0; G.snowF = 0; s.rain = null; farm.sync(); G.ui.clock(true);
+  const shown = !document.querySelector('#bulk').classList.contains('hidden') && !document.querySelector('#bulk [data-bulk="harvest"]').classList.contains('hidden') && !document.querySelector('#bulk [data-bulk="water"]').classList.contains('hidden');
+  const n = ctl.queueAll('harvest'); const queued = n === 5 && ctl.tasks.length === 5 && ctl.tasks.every((t) => t.kind === 'tile');
+  let k = 0; for (; k < 30 * 70 && ctl.tasks.length; k++) { s.tiles.forEach((T) => { if (T.c) T.w = 60; }); F.step(1 / 30); }
+  const done = ctl.tasks.length === 0 && (s.inv.wheat || 0) + (s.inv.carrot || 0) >= 5;
+  for (const i of mine.slice(5, 8)) s.tiles[i].w = 0;   // make them thirsty again
+  const nw = ctl.queueAll('water'); const queuedWater = nw === 3 && ctl.tasks.length === 3;
+  s.water = 0; G.ui.clock(true); const noWater = document.querySelector('#bulk [data-bulk="water"]').classList.contains('hidden');
+  ctl.tasks = []; s.water = 12;
+  return (shown && queued && done && queuedWater && noWater) || { shown, queued, done, queuedWater, noWater, n, nw, inv: [s.inv.wheat, s.inv.carrot] };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

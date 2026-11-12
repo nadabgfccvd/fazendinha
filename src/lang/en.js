@@ -46,6 +46,8 @@ export default {
   'hud.day': 'Day {n}',
   'hud.ripe': '{n} ripe', 'hud.thirsty': '{n} thirsty', 'hud.growing': '{n} growing',
   'hud.goalDone': 'Goal complete!',
+  'bulk.harvest': 'Harvest all', 'bulk.water': 'Water all',
+  'bulk.queuedHarvest': ({ n }) => `Queued ${n} ripe crops`, 'bulk.queuedWater': ({ n }) => `Queued ${n} thirsty crops`,
   'hud.inSeason': 'in season — grows faster',
 
   // ── seasons and weather ────────────────────────────────────────────────────
@@ -333,7 +335,7 @@ export default {
   'help.title': 'How to play',
   'help.welcome': 'Welcome to the farm!',
   'help.more': 'The goals in the top-left corner lead the way, and a golden arrow shows where to go. The <b>?</b> button has the full guide.',
-  'help.farm.h': 'Farm', 'help.farm': () => '<b>Click a field tile</b> and your farmer does the right thing: till, plant, water or harvest. <b>Drag across tiles</b> to queue up a whole row.',
+  'help.farm.h': 'Farm', 'help.farm': () => '<b>Click a field tile</b> and your farmer does the right thing: till, plant, water or harvest. <b>Drag across tiles</b> to queue a row, or use <b>Harvest all</b> (G) and <b>Water all</b> (V) above the field.',
   'help.move.h': 'Move', 'help.move': ({ k }) => `${k('W')}${k('A')}${k('S')}${k('D')} or click anywhere. Hold ${k('Space')} while walking to farm without the mouse.`,
   'help.tools.h': 'Seeds &amp; tools', 'help.tools': ({ k }) => `Pick a seed in the hotbar or press ${k('1')}–${k('8')}. ${k('9')} places sprinklers, ${k('0')} is the shovel.`,
   'help.water.h': 'Water', 'help.water': () => 'Crops only grow in wet soil. Refill your can at the <b>well</b> or the <b>pond</b>. Rain waters everything for free.',

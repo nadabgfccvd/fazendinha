@@ -46,6 +46,8 @@ export default {
   'hud.day': 'Dia {n}',
   'hud.ripe': '{n} para colher', 'hud.thirsty': '{n} com sede', 'hud.growing': '{n} crescendo',
   'hud.goalDone': 'Objetivo concluído!',
+  'bulk.harvest': 'Colher tudo', 'bulk.water': 'Regar tudo',
+  'bulk.queuedHarvest': ({ n }) => `${n} ${n === 1 ? 'planta madura na fila' : 'plantas maduras na fila'}`, 'bulk.queuedWater': ({ n }) => `${n} ${n === 1 ? 'planta com sede na fila' : 'plantas com sede na fila'}`,
   'hud.inSeason': 'na época — cresce mais rápido',
 
   // ── estações e clima ───────────────────────────────────────────────────────
@@ -333,7 +335,7 @@ export default {
   'help.title': 'Como jogar',
   'help.welcome': 'Bem-vindo à fazenda!',
   'help.more': 'Os objetivos no canto superior esquerdo mostram o caminho, e uma seta dourada indica aonde ir. O botão <b>?</b> tem o guia completo.',
-  'help.farm.h': 'Cultivar', 'help.farm': () => '<b>Clique num canteiro</b> e o fazendeiro faz a coisa certa: arar, plantar, regar ou colher. <b>Arraste pelos canteiros</b> para enfileirar uma fileira inteira.',
+  'help.farm.h': 'Cultivar', 'help.farm': () => '<b>Clique num canteiro</b> e o fazendeiro faz a coisa certa: arar, plantar, regar ou colher. <b>Arraste pelos canteiros</b> para enfileirar uma fileira, ou use <b>Colher tudo</b> (G) e <b>Regar tudo</b> (V) acima da plantação.',
   'help.move.h': 'Andar', 'help.move': ({ k }) => `${k('W')}${k('A')}${k('S')}${k('D')} ou clique em qualquer lugar. Segure ${k('Espaço')} enquanto anda para cultivar sem o mouse.`,
   'help.tools.h': 'Sementes e ferramentas', 'help.tools': ({ k }) => `Escolha uma semente na barra ou aperte ${k('1')}–${k('8')}. ${k('9')} coloca irrigadores, ${k('0')} é a pá.`,
   'help.water.h': 'Água', 'help.water': () => 'As plantas só crescem em terra molhada. Encha o regador no <b>poço</b> ou no <b>lago</b>. A chuva rega tudo de graça.',

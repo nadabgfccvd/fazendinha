@@ -128,6 +128,22 @@ export class Controls {
     this.ping.position.set(f.x, groundHeight(f.x, f.z) + 0.12, f.z); this.pingT = 0.45;
   }
   warn(msg) { if (this.warnT > 0) return; this.warnT = 2.2; G.ui.toast(msg, 'info', 2.6); G.audio.play('error'); }
+  /** Queue every tile that needs the same job (harvest or water), nearest first. */
+  queueAll(kind) {
+    if (G.mode !== 'play' || (kind !== 'harvest' && kind !== 'water')) return 0;
+    const s = G.state, farm = G.farm, p = G.player.pos, list = [];
+    for (let i = 0; i < s.tiles.length; i++) {
+      if (!farm.owned(i) || farm.actionFor(i).kind !== kind) continue;
+      list.push({ i, d: Math.hypot(farm.cx[i] - p.x, farm.cz[i] - p.z) });
+    }
+    list.sort((a, b) => a.d - b.d);
+    this.tasks = [];
+    const n = Math.min(list.length, 48, kind === 'water' ? Math.max(0, s.water) : 48);
+    for (let k = 0; k < n; k++) this.queueTile(list[k].i, false);
+    if (n) { G.audio.play('pop'); G.ui.toast(t(kind === 'harvest' ? 'bulk.queuedHarvest' : 'bulk.queuedWater', { n }), 'info', 2.5); }
+    return n;
+  }
+
   queueTile(i, replace) {
     if (!G.farm.actionFor(i).kind) return;
     const onlyTiles = this.tasks.length > 0 && this.tasks.every((t) => t.kind === 'tile');
