@@ -361,7 +361,7 @@ export class Game {
       s.trees = s.trees.map((v) => Math.min(TREE_TIME, v + 30)); s.water = this.canCap();
       for (const id of WORKSHOP_IDS) for (const j of s.shops[id]) j.t = 0;   // the workshops work through the night
       G.player.place(L.house.x, L.house.z + 4.6, 0);
-      setTimeout(() => { G.ui.fade(false); G.mode = 'play'; this.sleeping = false; G.audio.play('morning'); G.ui.dirty = true; }, 900);
+      setTimeout(() => { G.ui.fade(false); G.mode = 'play'; this.sleeping = false; G.audio.play('morning'); G.ui.dirty = true; if (this.pendingReport) { G.ui.openReport(this.pendingReport); this.pendingReport = null; } }, 900);
     });
   }
   newDay() {
@@ -374,9 +374,15 @@ export class Game {
     G.beach.wash(BEACH_DAILY + (wetYesterday ? 1 : 0));   // the tide leaves a few things on the sand
     s.rain = kind ? { kind, at: rand(0.36, 0.6), left: rand(40, 62), on: false, done: false } : null;
     // a line about yesterday, and what tomorrow will bring
-    const st = s.stats, m = s.mark || { earned: 0, harvest: 0, order: 0 }, did = { coins: (st.earned || 0) - m.earned, harvest: (st.harvest || 0) - m.harvest, orders: (st.order || 0) - m.order };
-    s.mark = { earned: st.earned || 0, harvest: st.harvest || 0, order: st.order || 0 };
-    G.ui.toast(`${did.coins > 0 || did.harvest > 0 ? t('day.yesterday', { coins: fmtNum(did.coins), harvest: fmtNum(did.harvest) }) + '<br>' : ''}${t('day.tomorrow', { wx: t('wx.' + (s.forecast || 'clear')) })}`, 'info', 6.5);
+    const st = s.stats, m = s.mark || { earned: 0, harvest: 0, order: 0, fish: 0, make: 0 }, did = {
+      coins: (st.earned || 0) - m.earned, harvest: (st.harvest || 0) - m.harvest, orders: (st.order || 0) - (m.order || 0),
+      fish: (st.fish || 0) - (m.fish || 0), make: (st.make || 0) - (m.make || 0),
+    };
+    s.mark = { earned: st.earned || 0, harvest: st.harvest || 0, order: st.order || 0, fish: st.fish || 0, make: st.make || 0 };
+    if (this.sleeping) {
+      const fest = festivalOf(s.day);
+      this.pendingReport = { day: s.day, season, yesterday: did, forecast: s.forecast, weather: kind, festival: fest ? fest.id : null, seasonChanged: season !== G.season };
+    } else G.ui.toast(`${did.coins > 0 || did.harvest > 0 ? t('day.yesterday', { coins: fmtNum(did.coins), harvest: fmtNum(did.harvest) }) + '<br>' : ''}${t('day.tomorrow', { wx: t('wx.' + (s.forecast || 'clear')) })}`, 'info', 6.5);
     if (season !== G.season) {   // a new season: the island changes its clothes
       this.setSeason(season, this.sleeping);
       G.ui.banner(t('season.arrived.' + season), t('season.sub.' + season)); G.audio.play('quest', 0.2);

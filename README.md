@@ -53,6 +53,7 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
 **A living island**
 - Four seasons that repaint the whole island — blossom in spring, gold and red leaves in autumn,
   snow and a frozen pond in winter — and give every crop a favourite time of year
+- A morning report when you wake up, with yesterday's numbers and the weather ahead
 - A fair on the second day of every season, with special prices and fireworks at night
 - Day and night, rain and rainbows, summer thunderstorms, snowfall, fireflies, butterflies, gulls,
   falling leaves, wind in the grass
@@ -67,7 +68,7 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
 - A market with selling, seeds, animals, upgrades, and orders from the neighbours — who walk up
   from the dock and wait by the stall with what they want in a bubble (swap the orders you cannot fill)
 - 28 goals with a pointer to guide you, 15 levels, 22 achievements, and an almanac that records
-  everything you have grown, made and caught
+  everything you have grown, made and caught, with a farm-book page of totals
 
 **Yours**
 - Name the farm and dress the farmer (skin, hair, hairstyle, hat, shirt, overalls)

@@ -199,6 +199,12 @@ em.up { font-style: normal; background: #fff0c2; color: #b47400; border-radius: 
 .grid.book { grid-template-columns: repeat(auto-fill, minmax(8.2em, 1fr)); } .grid.book .card { padding: .5em .4em .6em; } .grid.book .card img { width: 4.2em; height: 4.2em; }
 .grid.book.fishes { grid-template-columns: repeat(auto-fill, minmax(11.5em, 1fr)); } .grid.book h3 { font-size: .98em; }
 .card.unknown img { filter: brightness(0) opacity(.22); } .card.unknown h3 { color: #b9a078; } .card p.where { font-size: .74em; color: #a58e66; margin-top: .15em; }
+.report { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: .8em; margin-bottom: 1em; }
+.rp-col h4 { margin: 0 0 .5em; font-size: .86em; text-transform: uppercase; letter-spacing: .06em; color: #c2772a; }
+.rp-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; padding: .3em 0; border-bottom: .1em dashed #ead7a8; font-size: .95em; } .rp-row b { font-weight: 600; white-space: nowrap; }
+.rp-note { margin-bottom: .5em; padding: .5em .7em; border-radius: .8em; background: #e2f4d2; color: #3f8f2c; font-size: .88em; } .rp-note.star { background: #fff0c2; color: #b47400; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: .5em; }
+.stat { background: #fff; border-radius: 1em; padding: .55em .8em; box-shadow: inset 0 -.18em 0 rgba(91, 58, 30, .08); } .stat small { display: block; font-size: .78em; color: var(--ink2); } .stat b { font-size: 1.15em; font-weight: 600; }
 .achs { display: grid; grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); gap: .5em; }
 .ach { display: flex; align-items: center; gap: .65em; background: #fff; border-radius: 1em; padding: .5em .8em; box-shadow: inset 0 -.18em 0 rgba(91, 58, 30, .08); }
 .tro { display: inline-grid; place-items: center; flex: none; width: 2.3em; height: 2.3em; border-radius: 50%; background: #efe3c4; color: #b9a078; } .tro svg { width: 1.45em; height: 1.45em; }

@@ -289,7 +289,7 @@ export class UI {
       const focus = document.activeElement, inSheet = !!focus && focus !== document.body && this.el.modal.contains(focus);
       if (code === 'Tab' || (inSheet && (code === 'Enter' || code === 'Space' || code.startsWith('Arrow')))) return false;
       if (code === 'Escape' || code === 'KeyP' || (code === 'KeyJ' && this.modal === 'book')) this.closeModal();
-      else if (this.modal === 'book' && /^Digit[1-3]$/.test(code)) { this.bookTab = ['items', 'fish', 'ach'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderBook(); }
+      else if (this.modal === 'book' && /^Digit[1-4]$/.test(code)) { this.bookTab = ['items', 'fish', 'ach', 'stats'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderBook(); }
       else if (this.modal === 'market' && /^Digit[1-6]$/.test(code)) { this.tab = ['sell', 'seeds', 'animals', 'upgrades', 'orders', 'decor'][+code.slice(5) - 1]; G.audio.play('tab'); this.renderMarket(); }
       else if ((code === 'Enter' || code === 'Space') && (this.modal === 'help' || this.modal === 'credits')) this.closeModal();
       else if ((code === 'Enter' || code === 'Space') && this.modal === 'shop' && this.shop === 'kitchen' && G.game.canSleep()) { this.closeModal(); G.game.trySleep(); }
@@ -416,6 +416,30 @@ export class UI {
     this.el.modal.classList.add('clear');
   }
 
+  /** The card shown when the farmer wakes up: yesterday in numbers, and what today has in store. */
+  openReport(r) {
+    if (!r) return;
+    this.report = r; G.mode = 'menu';
+    const row = (label, value, icon = '') => `<div class="rp-row"><span>${icon} ${label}</span><b>${value}</b></div>`;
+    const y = r.yesterday;
+    const lines = [
+      row(t('report.coins'), coin(y.coins), '🪙'), row(t('report.harvest'), fmtNum(y.harvest), '🌾'),
+      row(t('report.orders'), fmtNum(y.orders), '📦'), row(t('report.fish'), fmtNum(y.fish), '🐟'), row(t('report.goods'), fmtNum(y.make), '⚗'),
+    ].join('');
+    const today = [
+      r.seasonChanged ? `<div class="rp-note">${t('season.arrived.' + r.season)} — ${t('season.sub.' + r.season)}</div>` : '',
+      r.festival ? `<div class="rp-note star">${t('fest.' + r.festival)} — ${t('fest.' + r.festival + '.d')}</div>` : '',
+      row(t('report.weatherToday'), t('wx.' + (r.weather || 'clear')), '☀'),
+      row(t('report.weatherTomorrow'), t('wx.' + (r.forecast || 'clear')), '☾'),
+    ].join('');
+    this.sheet('report', t('report.title', { day: r.day, season: t('season.' + r.season) }), `
+      <div class="report">
+        <div class="rp-col"><h4>${t('report.yesterday')}</h4>${lines}</div>
+        <div class="rp-col"><h4>${t('report.today', { day: r.day })}</h4>${today}</div>
+      </div>
+      <div class="center"><button class="btn big" data-act="close">${t('report.go')}</button></div>`, '');
+  }
+
   // ── almanac ────────────────────────────────────────────────────────────────
   openBook(tab) {
     if (G.mode === 'title') return;
@@ -427,7 +451,7 @@ export class UI {
     const count = (id) => (CROPS[id] ? st['harvest:' + id] : id === 'apple' ? st.apple : PRODUCTS[id] ? st['collect:' + id] : FIND_IDS.includes(id) ? st['find:' + id] : st['make:' + id]) || 0;
     const itemIds = [...CROP_IDS, ...Object.keys(PRODUCTS), ...GOOD_IDS, ...FIND_IDS], found = itemIds.filter((id) => count(id) > 0).length;
     const caught = FISH_IDS.filter((id) => s.fish[id] && s.fish[id].n > 0).length, earned = s.ach.length;
-    const tabs = [['items', `${found}/${itemIds.length}`], ['fish', `${caught}/${FISH_IDS.length}`], ['ach', `${earned}/${ACHIEVEMENTS.length}`]]
+    const tabs = [['items', `${found}/${itemIds.length}`], ['fish', `${caught}/${FISH_IDS.length}`], ['ach', `${earned}/${ACHIEVEMENTS.length}`], ['stats', '']]
       .map(([id, n]) => `<button class="tab ${tab === id ? 'on' : ''}" data-act="booktab" data-id="${id}">${t('book.tab.' + id)}<i class="plain">${n}</i></button>`).join('');
     let body = '';
     if (tab === 'items') {
@@ -439,6 +463,17 @@ export class UI {
         return bits.join(' · ');
       };
       body = `<div class="grid book fishes">${FISH_IDS.map((id) => { const r = s.fish[id], got = r && r.n > 0; return `<div class="card ${got ? '' : 'unknown'}">${this.img(id)}<h3>${got ? itemName(id) : t('book.unknown')}</h3><p>${got ? t('book.caught', { n: r.n, cm: r.max }) : t('book.none')}</p><p class="where">${where(id)}</p></div>`; }).join('')}</div>`;
+    } else if (tab === 'stats') {
+      const hours = Math.floor((s.played || 0) / 3600), mins = Math.floor(((s.played || 0) % 3600) / 60);
+      const rows = [
+        [t('report.day'), fmtNum(s.day)], [t('report.season'), t('season.' + G.season)], [t('report.level'), fmtNum(s.level)],
+        [t('report.played'), hours ? `${hours}h ${mins}m` : `${mins}m`], [t('report.coins'), coin(s.stats.earned || 0)],
+        [t('report.harvest'), fmtNum(s.stats.harvest || 0)], [t('report.orders'), fmtNum(s.stats.order || 0)],
+        [t('report.fish'), fmtNum(s.stats.fish || 0)], [t('report.goods'), fmtNum(s.stats.make || 0)],
+        [t('report.finds'), fmtNum(s.stats.find || 0)], [t('report.decor'), `${s.decor.length}/${DECOR_MAX}`],
+        [t('report.derby'), s.derbyBest ? `${fmtNum(s.derbyBest)} ${t('derby.pts')} · ${t('derby.place.' + (s.derbyPlace || 9))}` : t('book.none')],
+      ];
+      body = `<div class="stats-grid">${rows.map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
     } else {
       body = `<div class="achs">${ACHIEVEMENTS.map((a) => {
         const done = s.ach.includes(a.id), v = Math.min(a.n, a.check(s));
@@ -577,7 +612,7 @@ export class UI {
     if (title) this.showTitle(this.titleHasSave);
     this.refresh(true);
     if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(this.helpBrief); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
-    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook(); else if (modal === 'look') this.openLook(this.lookFirst);
+    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook(); else if (modal === 'report') this.openReport(this.report); else if (modal === 'look') this.openLook(this.lookFirst);
   }
   modalClick(e) {
     if (e.target === this.el.modal) { if (this.modal !== 'credits') this.closeModal(); return; }

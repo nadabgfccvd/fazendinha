@@ -9,6 +9,11 @@ Added after the 2.0 release, in the second part of the same session.
   into the backpack. He goes home to the barn at night. Say hello and he tells you his tally.
 - **Fixed:** the "Workshop tools" upgrade card showed a broken picture (it shipped that way in 2.0).
   A browser check now fails if any picture in the market, the workshops or the almanac is missing.
+- **Morning report.** Waking up opens a card with yesterday in numbers (coins, harvests, orders,
+  fish, goods), today's weather, tomorrow's forecast, a new season or a fair. A day that simply
+  passes without sleeping only shows the small toast as before.
+- **Farm book.** A fourth almanac tab with the farm's lifetime totals, time played, decorations and
+  best derby score.
 - **The Fishing Derby is now a contest.** On the second day of summer a stand appears by the dock.
   Join it for ninety seconds: every fish scores points (bigger, rarer and harder fish are worth more),
   the HUD shows the clock, your score and the next rival, and at the end you are ranked against three

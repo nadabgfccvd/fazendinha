@@ -170,6 +170,15 @@ export default {
   'toast.collected': ({ n }) => `Collected ${n} ${n === 1 ? 'item' : 'items'}`,
   'toast.slots': 'Every workshop can now run {n} jobs at a time',
 
+  // ── the morning report ─────────────────────────────────────────────────────
+  'report.title': ({ day, season }) => `Day ${day} · ${season}`,
+  'report.yesterday': 'Yesterday', 'report.today': ({ day }) => `Day ${day}`, 'report.go': 'Out to the farm',
+  'report.coins': 'Coins earned', 'report.harvest': 'Crops harvested', 'report.orders': 'Orders delivered',
+  'report.fish': 'Fish caught', 'report.goods': 'Goods made', 'report.finds': 'Things found',
+  'report.weatherToday': 'Weather today', 'report.weatherTomorrow': 'Tomorrow',
+  'report.day': 'Day', 'report.season': 'Season', 'report.level': 'Level', 'report.played': 'Time on the farm',
+  'report.decor': 'Decorations', 'report.derby': 'Best derby',
+
   // ── the fishing derby ──────────────────────────────────────────────────────
   'derby.stand': 'Fishing Derby', 'derby.title': 'Fishing Derby', 'derby.pts': 'pts',
   'derby.hint': ({ best }) => `Ninety seconds, three rivals. Your best: ${best} pts`,
@@ -235,7 +244,7 @@ export default {
 
   // ── almanac and achievements ───────────────────────────────────────────────
   'book.title': 'Almanac', 'book.open': 'Almanac (J)',
-  'book.tab.items': 'Harvest & goods', 'book.tab.fish': 'Fish', 'book.tab.ach': 'Achievements',
+  'book.tab.items': 'Harvest & goods', 'book.tab.fish': 'Fish', 'book.tab.ach': 'Achievements', 'book.tab.stats': 'Farm book',
   'book.unknown': '???',
   'book.count': '{n} so far',
   'book.none': 'Not yet',

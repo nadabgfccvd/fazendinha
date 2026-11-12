@@ -170,6 +170,15 @@ export default {
   'toast.collected': ({ n }) => `Você buscou ${n} ${n === 1 ? 'item' : 'itens'}`,
   'toast.slots': 'Cada oficina agora faz {n} trabalhos por vez',
 
+  // ── o relatório da manhã ───────────────────────────────────────────────────
+  'report.title': ({ day, season }) => `Dia ${day} · ${season}`,
+  'report.yesterday': 'Ontem', 'report.today': ({ day }) => `Dia ${day}`, 'report.go': 'Para a fazenda',
+  'report.coins': 'Moedas ganhas', 'report.harvest': 'Plantas colhidas', 'report.orders': 'Pedidos entregues',
+  'report.fish': 'Peixes pescados', 'report.goods': 'Produtos feitos', 'report.finds': 'Coisas achadas',
+  'report.weatherToday': 'Tempo hoje', 'report.weatherTomorrow': 'Amanhã',
+  'report.day': 'Dia', 'report.season': 'Estação', 'report.level': 'Nível', 'report.played': 'Tempo na fazenda',
+  'report.decor': 'Decorações', 'report.derby': 'Melhor torneio',
+
   // ── o torneio de pesca ────────────────────────────────────────────────────
   'derby.stand': 'Torneio de Pesca', 'derby.title': 'Torneio de Pesca', 'derby.pts': 'pts',
   'derby.hint': ({ best }) => `Noventa segundos, três adversários. Seu recorde: ${best} pts`,
@@ -235,7 +244,7 @@ export default {
 
   // ── almanaque e conquistas ─────────────────────────────────────────────────
   'book.title': 'Almanaque', 'book.open': 'Almanaque (J)',
-  'book.tab.items': 'Colheita e produtos', 'book.tab.fish': 'Peixes', 'book.tab.ach': 'Conquistas',
+  'book.tab.items': 'Colheita e produtos', 'book.tab.fish': 'Peixes', 'book.tab.ach': 'Conquistas', 'book.tab.stats': 'Caderno da fazenda',
   'book.unknown': '???',
   'book.count': '{n} até agora',
   'book.none': 'Ainda não',

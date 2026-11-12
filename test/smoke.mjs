@@ -306,7 +306,7 @@ await check('the farmhand picks, replants and waters by day, and goes home at ni
   return (hired && picked && after.every(Boolean) && home && back) || { hired, picked, after, home, back };
 });
 await check('fishing derby: the stand appears on its day, a contest scores catches and pays a prize', () => {
-  const F = window.__farm, G = F.G, s = G.state, d = G.derby, rules = { rivals: [45, 100, 175] };
+  const F = window.__farm, G = F.G, s = G.state, d = G.derby;
   s.day = 1; G.game.setSeason('spring', true); s.rod = true; F.step(1 / 30);
   const hidden = !d.group.visible && d.it.off && !G.colliders.includes(d.col);
   s.day = 5; G.game.setSeason('summer', true); s.derbyBest = 0; s.derbyPlace = 9; s.ach = s.ach.filter((a) => a !== 'derby'); F.step(1 / 30);
@@ -332,6 +332,30 @@ await check('fishing derby: the stand appears on its day, a contest scores catch
   s.day = 1; G.game.setSeason('spring', true); F.step(1 / 30);
   const gone = !d.group.visible && d.it.off;
   return (hidden && shown && tryNoRod && started && scored && more && done && panel && gone) || { hidden, shown, tryNoRod, started, scored, more, done, panel, gone, parts, score: d.score, place: s.derbyPlace, ach: s.ach, stats: { derbywin: s.stats.derbywin } };
+});
+await check('waking up shows a morning report; a natural day rollover does not', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game;
+  if (G.ui.modal) G.ui.closeModal(); G.fishing.end(); G.decor.end(); G.mode = 'play';
+  game.setSeason('summer', true); s.day = 8; s.time = 21 / 24; s.forecast = 'rain';
+  const st = s.stats; s.mark = { earned: st.earned || 0, harvest: st.harvest || 0, order: st.order || 0, fish: st.fish || 0, make: st.make || 0 };
+  st.earned = (st.earned || 0) + 120; st.harvest = (st.harvest || 0) + 5; st.order = (st.order || 0) + 2; st.fish = (st.fish || 0) + 3; st.make = (st.make || 0) + 1;
+  game.trySleep(); const sleeping = G.mode === 'sleep';
+  return (async () => { await new Promise((r) => setTimeout(r, 1900)); })().then(() => {
+    const sheet = document.querySelector('#modal .sheet'); const text = sheet ? sheet.textContent : '';
+    const opened = G.ui.modal === 'report' && !!sheet && text.includes('120') && text.includes('5') && text.includes('Day 9');
+    G.ui.closeModal(); const after = G.mode === 'play';
+    // a day that passes without sleeping must not open anything
+    game.prevHour = 5.9; s.time = 6.01 / 24; G.ui.dirty = true; F.step(1 / 30);
+    const quiet = !G.ui.modal;
+    return (sleeping && opened && after && quiet) || { sleeping, opened, after, quiet, text: text.slice(0, 160) };
+  });
+});
+await check('almanac has a farm-book tab with the farm totals', () => {
+  const G = window.__farm.G; G.ui.openBook('stats');
+  const n = document.querySelectorAll('#modal .stats-grid .stat').length, text = document.querySelector('#modal .stats-grid').textContent;
+  const tabs = document.querySelectorAll('#modal .tabs .tab').length;
+  G.ui.closeModal();
+  return (n === 12 && tabs === 4 && text.includes('Day') || text.includes('Dia')) || { n, tabs, text: text.slice(0, 90) };
 });
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
