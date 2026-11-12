@@ -625,6 +625,27 @@ await check('the farm throws itself a birthday once a year, with a parcel and fi
   const quiet = (() => { const c = s.coins; game.newDay(); return s.coins === c; })();
   return (got && quiet) || { got, quiet, coins: s.coins, birthdays: s.birthdays };
 });
+await check('the clock plays today\'s forecast when tapped, and waking up plays it too', () => {
+  const F = window.__farm, G = F.G, s = G.state;
+  if (G.ui.modal) G.ui.closeModal(); G.mode = 'play';
+  let played = [];
+  const audio = G.audio, real = audio.forecast.bind(audio);
+  audio.forecast = (w) => { played.push(w); return real(w); };
+  s.rain = { kind: 'storm', at: 0.4, left: 10, on: false, done: false };
+  document.getElementById('clock').click();
+  const tapped = played[played.length - 1] === 'storm';
+  const toast = [...document.querySelectorAll('#toasts .toast')].some((n) => /Today: a thunderstorm|Today:/.test(n.textContent));
+  s.rain = null; s.forecast = 'snow';
+  document.getElementById('clock').click();
+  const tomorrows = played[played.length - 1] === 'snow';
+  s.time = 21 / 24; const before = played.length; G.game.trySleep(); G.ui.fade(false);
+  audio.forecast = real;
+  return (async () => { await new Promise((r) => setTimeout(r, 30)); })().then(() => {
+    const onWake = played.length >= before;   // the chime is played when the new day is rolled
+    audio.forecast = real; s.rain = null; s.forecast = undefined; s.time = 12 / 24; G.mode = 'play';
+    return (tapped && toast && tomorrows && onWake) || { tapped, toast, tomorrows, played };
+  });
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

@@ -4,7 +4,7 @@
 import { G, clamp, mulberry32 } from './utils.js';
 import { prefs, setPref } from './prefs.js';
 import { islandSDF } from './terrain.js';
-import { musicTempo } from './audio-rules.js';
+import { musicTempo, weatherSignature } from './audio-rules.js';
 
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 const CHORDS = [[0, 4, 7], [9, 0, 4], [5, 9, 0], [7, 11, 2], [0, 4, 7], [4, 7, 11], [5, 9, 0], [7, 11, 2]]; // C Am F G | C Em F G
@@ -129,6 +129,13 @@ export class AudioSys {
       case 'win': [60, 64, 67, 72, 67, 72, 76, 79, 84].forEach((n, i) => this.tone(midi(n), 0.4, { type: 'triangle', vol: 0.16, delay: i * 0.12 })); [72, 76, 79, 84].forEach((n) => this.tone(midi(n), 1.6, { type: 'triangle', vol: 0.1, delay: 1.1 })); break;
       default: break;
     }
+  }
+
+  /** Play the three-note signature of a forecast ('clear' | 'rain' | 'storm' | 'snow'). */
+  forecast(weather) {
+    if (!this.ctx || !this.sfxOn) return;
+    let at = 0;
+    for (const n of weatherSignature(weather)) { this.tone(n.f, n.dur, { type: 'triangle', vol: 0.12, delay: at }); at += n.dur + n.gap; }
   }
 
   // ── music ──────────────────────────────────────────────────────────────────

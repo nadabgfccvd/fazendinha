@@ -32,6 +32,7 @@ externos: todos los modelos, iconos, texturas, sonidos y canciones se generan po
 | Mercado · almanaque | `B` · `J` |
 | Modo foto | `C`: vuela con la cámara, elige hora, estación, tiempo y filtro, y guarda un PNG |
 | Guardar · atajos · minimapa · menú · silencio · ocultar la interfaz | `Ctrl`/`Cmd`+`S` · `F1` · `N` · `Esc` · `M` · `H` |
+| Oír el pronóstico | haz clic en el reloj |
 
 Los cultivos solo crecen en tierra húmeda. Llena la regadera en el **pozo** o en el **estanque**; la
 lluvia y la nieve riegan todo gratis. Vende en el **Mercado**, compra semillas, animales y mejoras,

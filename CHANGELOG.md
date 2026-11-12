@@ -42,6 +42,9 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
   handful of seeds of a crop you can grow, and fireworks over the farmhouse.
 - **Cloud shadows** drift across the grass on bright days, fade out when it rains (an overcast sky
   casts none) and at night, and are switched off for people who ask for reduced motion.
+- **A weather signature.** Today's forecast has its own three-note chime (different for clear skies,
+  rain, a storm and snow); it plays when you wake up and when you tap the clock, which also says what
+  today's weather is.
 - A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
   a pull-request template, and a session log.
 

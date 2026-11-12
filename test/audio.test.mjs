@@ -21,3 +21,15 @@ test('nights are slower and fairs are brighter', () => {
   }
   assert.ok(melodyLevel(0) > melodyLevel(1) && melodyLevel(0.5) > 0);
 });
+
+test('each forecast has its own short signature', async () => {
+  const { weatherSignature } = await import('../src/audio-rules.js');
+  const sigs = ['clear', 'rain', 'storm', 'snow'].map((w) => weatherSignature(w));
+  for (const s of sigs) {
+    assert.equal(s.length, 3);
+    for (const n of s) { assert.ok(n.f > 100 && n.f < 3000, `frequency ${n.f}`); assert.ok(n.dur > 0.05 && n.dur < 0.5); assert.ok(n.gap >= 0 && n.gap < 0.5); }
+  }
+  const keys = sigs.map((s) => s.map((n) => n.f).join(','));
+  assert.equal(new Set(keys).size, 4, 'no two forecasts sound the same');
+  assert.deepEqual(weatherSignature('nonsense').map((n) => n.f), weatherSignature('clear').map((n) => n.f), 'an unknown forecast falls back to clear');
+});

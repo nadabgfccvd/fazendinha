@@ -60,6 +60,7 @@ export default {
   'season.chip': ({ season, day, days, year }) => `${season}, dia ${day} de ${days} · ano ${year}`,
   'day.yesterday': 'Ontem: {coins} moedas ganhas · {harvest} colhidos',
   'day.tomorrow': 'Amanhã: {wx}',
+  'wx.say': 'Hoje: {wx}',
   'wx.clear': 'céu limpo', 'wx.rain': 'chuva', 'wx.storm': 'tempestade', 'wx.snow': 'neve',
   'dog.coins': 'O Biscoito desenterrou {n} moedas!', 'dog.seeds': 'O Biscoito achou {n} × {name}!',
   'fest.seedfair': 'Feira das Mudas', 'fest.seedfair.d': 'Hoje todas as sementes custam a metade',
