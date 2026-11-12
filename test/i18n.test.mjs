@@ -43,6 +43,7 @@ test('every game id has a name in every language', () => {
 test('clock and number formats follow the language', () => {
   setLang('en', false); assert.equal(fmtClock(19.5), '7:30 PM'); assert.equal(fmtClock(0), '12:00 AM'); assert.equal(fmtNum(12345), '12,345');
   setLang('pt', false); assert.equal(fmtClock(19.5), '19:30'); assert.equal(fmtNum(12345), '12.345');
+  setLang('es', false); assert.equal(fmtClock(19.5), '19:30'); assert.equal(fmtNum(12345), '12.345'); assert.equal(t('season.winter'), 'Invierno');
   setLang('en', false);
 });
 

@@ -27,6 +27,8 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
   the cheapest seed) for a while, a neighbour leaves four wheat seeds at the door. A farm with a crop
   in the ground or something to sell is never rescued.
 - **The pause menu** can send you to bed when it is late, and names the day's fair.
+- **Español:** a third complete language (417 strings), picked up from the browser, switchable on the
+  title screen and in the settings, with Spanish number and clock formats.
 - A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
   a pull-request template, and a session log.
 

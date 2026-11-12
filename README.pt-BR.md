@@ -2,7 +2,7 @@
 
 Um joguinho de fazenda 3D aconchegante, numa ilha — em **um único arquivo HTML**.
 
-*[Read in English](README.md)*
+*[Read in English](README.md) · [Lee en español](README.es.md)*
 
 Abra o `index.html` em qualquer navegador moderno. Sem instalação, sem internet, sem arquivos
 externos: todos os modelos, ícones, texturas, sons e músicas são gerados por código.
@@ -42,8 +42,8 @@ regam tudo de graça. Venda no **Mercado**, compre sementes, animais e melhorias
 dos vizinhos e durma na casa depois das 19h. Siga os 28 objetivos no canto superior esquerdo — uma
 seta dourada mostra aonde cada um quer que você vá — até erguer a **Cotovia Dourada**.
 
-O jogo foi feito para mouse, teclado e toque. O idioma segue o do navegador (inglês ou português do
-Brasil) e pode ser trocado na tela de título; `?lang=pt` força o português.
+O jogo foi feito para mouse, teclado e toque. O idioma segue o do navegador (inglês, português do Brasil ou
+espanhol) e pode ser trocado na tela de título; `?lang=pt` força o português.
 
 ## O que tem no jogo
 

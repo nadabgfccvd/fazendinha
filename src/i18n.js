@@ -3,12 +3,14 @@
 
 import en from './lang/en.js';
 import pt from './lang/pt.js';
+import es from './lang/es.js';
 import { SIGNATURE } from './config.js';
 import { prefs, setPref } from './prefs.js';
 
 export const LANGS = {
   en: { name: 'English', short: 'EN', locale: 'en-US', dict: en },
   pt: { name: 'Português', short: 'PT', locale: 'pt-BR', dict: pt },
+  es: { name: 'Español', short: 'ES', locale: 'es-ES', dict: es },
 };
 export const LANG_IDS = Object.keys(LANGS);
 
