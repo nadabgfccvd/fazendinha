@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, VERSION, SAVE_SLOTS, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX, FIND_IDS, HAND, TRANSIT, COMMUNITY } from './config.js';
+import { TITLE, VERSION, SAVE_SLOTS, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX, FIND_IDS, HAND, TRANSIT, COMMUNITY, WOODCUT } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -431,6 +431,7 @@ export class UI {
         card('rod', t('up.rod'), [t('market.rod1'), t('market.rod2')], '&nbsp;', s.rod ? owned : lv < ROD.level ? { locked: ROD.level } : btn('rod', ROD.cost)),
         (SLOT_UPGRADES[s.slots] ? card('slots', t('up.slots'), [t('market.slots1'), t('market.slots2')], t('market.slotsOwn', { n: G.game.shopSlots() }), lv < SLOT_UPGRADES[s.slots].level ? { locked: SLOT_UPGRADES[s.slots].level } : btn('slots', SLOT_UPGRADES[s.slots].cost))
           : card('slots', t('up.slots'), [t('market.slots1'), t('market.slots2')], t('market.slotsOwn', { n: G.game.shopSlots() }), owned)),
+        card('woodcut', t('up.woodcut'), [t('market.wood1'), t('market.wood2')], '&nbsp;', s.woodcut ? owned : lv < WOODCUT.level ? { locked: WOODCUT.level } : btn('woodcut', WOODCUT.cost, t('market.hire'))),
         card('hand', t('up.hand'), [t('market.hand1'), t('market.hand2')], '&nbsp;', s.hand ? owned : lv < HAND.level ? { locked: HAND.level } : btn('hand', HAND.cost, t('market.hire'))),
         card('frames', t('up.frames'), [t('market.fr1'), t('market.fr2')], '&nbsp;', s.frames ? owned : lv < FRAMES.level ? { locked: FRAMES.level } : btn('frames', FRAMES.cost)),
         card('lighthouse', t('up.lighthouse'), [t('market.lh1'), t('market.lh2')], '&nbsp;', s.lighthouse ? owned : lv < LIGHTHOUSE.level ? { locked: LIGHTHOUSE.level } : btn('lighthouse', LIGHTHOUSE.cost)),

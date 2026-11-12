@@ -8,6 +8,7 @@ import { NT } from './farm.js';
 import { QUESTS, QUEST_IDS_V1, currentQuest } from './quests.js';
 import { seasonOf, rollWeather, festivalOf, sellBonus, seedBonus } from './seasons.js';
 import { landingFor } from './transit-rules.js';
+import { WOODCUT } from './config.js';
 import { newlyEarned } from './achievements.js';
 
 // customer names used by saves from before the game was translated
@@ -28,7 +29,7 @@ export class Game {
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
       shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [], look: { ...DEFAULT_LOOK }, farm: '',
-      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [], beach: [], hand: false, transit: [], community: { given: 0 }, communityStage: 0, derbyBest: 0, derbyPlace: 9, derbyPlays: 0,
+      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [], beach: [], hand: false, transit: [], woodcut: 0, logs: 0, community: { given: 0 }, communityStage: 0, derbyBest: 0, derbyPlace: 9, derbyPlays: 0,
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -126,7 +127,7 @@ export class Game {
     G.farm.sync(); G.animals.sync(); G.visitors.sync(); G.player.setLook(s.look); G.player.refreshCan(); G.world.relabel();
     const sx = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.px : L.spawn.x, sz = s.px !== undefined && G.nav.free(s.px, s.pz) ? s.pz : L.spawn.z;
     G.player.place(sx, sz, 0);
-    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse); G.decor.sync(); G.beach.sync(); G.hand.sync(); G.transit.sync(); G.community.sync();
+    this.showStatue(s.statue); G.world.showLighthouse(s.lighthouse); G.decor.sync(); G.beach.sync(); G.hand.sync(); G.transit.sync(); G.community.sync(); G.woodcut.sync();
     if (!s.beach.length && s.day === 1 && s.played === 0) G.beach.wash(2);   // a new farm starts with something on the sand
     G.controls.reset(); G.ui.dirty = true; G.ui.refresh(true);
   }
@@ -233,6 +234,9 @@ export class Game {
     } else if (id === 'sprinkler') {
       if (s.level < SPRINKLER.level || !this.spend(SPRINKLER.cost)) return;
       s.sprinklers++; s.sel = 'sprinkler'; G.ui.toast(t('toast.sprinkler'), 'good');
+    } else if (id === 'woodcut') {
+      if (s.woodcut || s.level < WOODCUT.level || !this.spend(WOODCUT.cost)) return;
+      s.woodcut = true; G.woodcut.sync(); G.ui.toast(t('toast.woodcut'), 'good', 7);
     } else if (id === 'hand') {
       if (s.hand || s.level < HAND.level || !this.spend(HAND.cost)) return;
       s.hand = true; G.hand.sync(); G.ui.toast(t('toast.hand'), 'good', 7);
@@ -373,6 +377,18 @@ export class Game {
     return 'seeds';
   }
 
+  /** How many logs the woodsman has stacked (one pile per 10 logs). */
+  woodPiles() { return Math.floor((G.state.logs || 0) / 10); }
+  /** Collect the stacked logs: each pile is worth coins and a little XP. */
+  collectWood(pos) {
+    const s = G.state, piles = this.woodPiles(); if (!piles) return 0;
+    const coins = piles * 90;
+    s.logs -= piles * 10; this.addCoins(coins, pos); this.addXP(piles * 4, pos);
+    this.emit('wood', piles); G.audio.play('harvest'); G.ui.dirty = true;
+    G.ui.toast(t('wood.collected', { n: piles, coins: fmtNum(coins) }), 'good', 4);
+    return piles;
+  }
+
   // ── the town square ───────────────────────────
   /** Give coins to the community board; neighbours add a quarter of the very first gift. */
   contribute(amount) {
@@ -402,6 +418,8 @@ export class Game {
   }
 
   // ── workshops ──────────────────────────────────────────────────────────────
+  /** Length of a full in-game day in real seconds (used by timed helpers). */
+  dayLength() { return DAY_LENGTH; }
   shopSlots() { return SHOP_SLOTS + G.state.slots + ((G.state.communityStage || 0) >= 3 ? 1 : 0); }   // the square's lanterns pay for one more pair of hands
   shopOpen(id) { return G.state.level >= WORKSHOPS[id].level; }
   /** How many of an ingredient are in the backpack (`anyfish` counts every kind of fish). */
@@ -565,6 +583,7 @@ export class Game {
       }
     }
     this.checkRescue(dt);
+    G.woodcut.tick(dt);
     this.saveT += dt; if (this.saveT > 20) { this.saveT = 0; this.save(); }
   }
 }

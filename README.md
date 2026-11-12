@@ -56,7 +56,8 @@ Portuguese or Spanish) and can be switched on the title screen; `?lang=pt` or `?
 - A community board that rebuilds the town square in three stages, each with a perk for the whole
   island
 - Travel stops that link the coop and the pasture once the farm is big
-- Lino the farmhand, who picks, waters and replants for you once you can afford him
+- Lino the farmhand, who picks, waters and replants for you once you can afford him, and Woody the
+  woodsman, who stacks logs by the barn
 - A lighthouse to build once the farm is rich, with a beam that sweeps the night
 - Chickens, cows and sheep that wander their pens, an orchard, and Biscuit the dog
 

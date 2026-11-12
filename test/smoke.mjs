@@ -646,6 +646,21 @@ await check('the clock plays today\'s forecast when tapped, and waking up plays 
     return (tapped && toast && tomorrows && onWake) || { tapped, toast, tomorrows, played };
   });
 });
+await check('the woodsman cuts logs by day, stacks them by the barn and they can be collected', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game, w = G.woodcut, C = F.config.WOODCUT;
+  if (G.ui.modal) G.ui.closeModal(); G.mode = 'play';
+  s.level = 8; s.coins = 8000; s.woodcut = false; s.logs = 0; G.woodcut.sync();
+  game.buyUpgrade('woodcut'); const hired = s.woodcut && s.coins === 8000 - C.cost;
+  s.time = 9 / 24; G.woodcut.sync(); const atWork = w.root.visible && !w.it.off && G.nav.free(w.root.position.x, w.root.position.z);   // and standing somewhere walkable
+  // let him cut for a while (the loop counts logs while he is at work)
+  for (let k = 0; k < 30 * 120; k++) { s.time = 9 / 24; F.step(1 / 30); if (s.logs >= 20) break; }
+  const cut = s.logs >= 20 && w.piles.length === 2 && game.woodPiles() === 2;
+  const coins = s.coins; w.talk();   // collect from him
+  const collected = s.coins > coins && s.logs === 0 && w.piles.length === 0;
+  s.time = 20 / 24; G.woodcut.sync(); const home = !w.root.visible && w.it.off;
+  s.woodcut = false; s.logs = 0; G.woodcut.sync(); s.time = 12 / 24;
+  return (hired && atWork && cut && collected && home) || { hired, atWork, cut, collected, home, logs: s.logs, piles: w.piles.length, coins: s.coins };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

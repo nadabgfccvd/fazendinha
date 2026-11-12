@@ -45,6 +45,9 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
 - **A weather signature.** Today's forecast has its own three-note chime (different for clear skies,
   rain, a storm and snow); it plays when you wake up and when you tap the clock, which also says what
   today's weather is.
+- **Woody the woodsman** (level 7): he works the pine hill from 8 to 17, felling a log every few
+  in-game minutes and stacking them by the barn. Every stack of ten is worth coins — walk up to him
+  and collect.
 - A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
   a pull-request template, and a session log.
 

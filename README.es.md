@@ -67,7 +67,8 @@ portugués de Brasil o español) y se cambia en la pantalla de título; `?lang=e
 - Un concurso de pesca el segundo día del verano, con reloj, tres rivales y premio en monedas
 - Un mercado con venta, semillas, animales, mejoras y pedidos de los vecinos (que llegan por el
   embarcadero, se visten según el tiempo y, si la granja se queda sin nada, dejan semillas en tu puerta)
-- Lino, el peón, que cosecha, riega y replanta de 7 a 19 cuando puedes permitírtelo
+- Lino, el peón, que cosecha, riega y replanta cuando puedes permitírtelo, y Don Leño, el leñador, que
+  apila leña junto al granero
 - Un tablón del pueblo que reconstruye la plaza en tres etapas, cada una con una ventaja para toda la isla
 - Puntos de viaje que enlazan el gallinero y el prado
 - Cosas del mar: conchas, estrellas y mensajes en botellas que aparecen cada mañana
