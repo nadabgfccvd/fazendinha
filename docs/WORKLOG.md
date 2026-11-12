@@ -52,6 +52,29 @@ The session started at **2026-11-11 19:56 UTC**, when the repository was first c
 | 2026-11-12 00:53 | `e994c47` | CI: make the Play-button check tolerant of a slow first frame |
 | 2026-11-12 01:11 | `0d48c36` | Add a mini-map |
 | 2026-11-12 01:29 | `b760ed1` | Add a photo album |
+| 2026-11-12 01:52 | `cdc1c0d` | Honour reduced motion; fuzz malformed saves and codes |
+| 2026-11-12 15:06 | `64f70d6` | Establish the PR workflow and start session 2 |
+| 2026-11-12 15:10 | `7415f94` | Establish the PR workflow for session 2 (#1) |
+| 2026-11-12 15:30 | `89489bd` | Accessibility: contrast, colour-blind patterns, focus ring and a shortcut sheet |
+| 2026-11-12 15:37 | `2a14a7b` | Accessibility: contrast, colour-blind patterns, focus ring, shortcut sheet (#2) |
+| 2026-11-12 15:55 | `66d607c` | Travel stops between the coop and the pasture |
+| 2026-11-12 16:03 | `16c354c` | Travel stops between the coop and the pasture (#3) |
+| 2026-11-12 16:12 | `56e6237` | Make saving visible and reliable |
+| 2026-11-12 16:20 | `f7b5126` | Saving you can trust: Ctrl+S, save state, failure handling, reset settings (#4) |
+| 2026-11-12 16:31 | `b6044cf` | Make the path grid twenty times cheaper to rebuild |
+| 2026-11-12 16:38 | `94821ce` | Make the path grid twenty times cheaper to rebuild (#5) |
+| 2026-11-12 16:45 | `a5fce14` | No dead ends: a neighbour rescues an empty farm; sleep from the menu |
+| 2026-11-12 16:50 | `bb4f03e` | No dead ends: rescue an empty farm, sleep from the menu (#6) |
+| 2026-11-12 17:00 | `e1d32a5` | Add Spanish as a third complete language |
+| 2026-11-12 17:08 | `a693b82` | Add Spanish as a third complete language (#7) |
+| 2026-11-12 17:35 | `9487b8b` | Add the town square and its community board |
+| 2026-11-12 17:41 | `3b7766c` | Add the town square and its community board (#8) |
+| 2026-11-12 17:49 | `2060225` | Two achievements for the new systems (24 in total) |
+| 2026-11-12 17:53 | `d24fdd7` | Two achievements for the new systems (24 in total) (#9) |
+| 2026-11-12 18:01 | `fb16e81` | Show the finished town square with a short camera tour |
+| 2026-11-12 18:09 | `387442b` | Show the finished town square with a short camera tour (#10) |
+| 2026-11-12 18:20 | `02c96e0` | Gallery: the finished town square, and fresh screenshots for every page |
+| 2026-11-12 18:27 | `5023b9e` | Gallery: the finished town square, fresh screenshots (#11) |
 
 _This table is regenerated from `git log` — run `python3 tools/worklog.py` after committing._
 

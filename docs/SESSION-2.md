@@ -24,6 +24,19 @@ I picked up exactly where session 1 stopped (commit `cdc1c0d`, release `v2.1`, p
 _Generated from the GitHub API at the end of the session with `node tools/pr.mjs log`._
 
 <!-- PR-LOG-START -->
+| PR | Merged (UTC) | Branch | Title |
+| --- | --- | --- | --- |
+| [#1](https://github.com/nadabgfccvd/fazendinha/pull/1) | 2026-11-12 15:10 | `chore/pr-workflow` | Establish the PR workflow for session 2 |
+| [#2](https://github.com/nadabgfccvd/fazendinha/pull/2) | 2026-11-12 15:37 | `feat/accessibility` | Accessibility: contrast, colour-blind patterns, focus ring, shortcut sheet |
+| [#3](https://github.com/nadabgfccvd/fazendinha/pull/3) | 2026-11-12 16:03 | `feat/transit` | Travel stops between the coop and the pasture |
+| [#4](https://github.com/nadabgfccvd/fazendinha/pull/4) | 2026-11-12 16:20 | `feat/save-safety` | Saving you can trust: Ctrl+S, save state, failure handling, reset settings |
+| [#5](https://github.com/nadabgfccvd/fazendinha/pull/5) | 2026-11-12 16:38 | `perf/profile` | Make the path grid twenty times cheaper to rebuild |
+| [#6](https://github.com/nadabgfccvd/fazendinha/pull/6) | 2026-11-12 16:50 | `feat/no-soft-lock` | No dead ends: rescue an empty farm, sleep from the menu |
+| [#7](https://github.com/nadabgfccvd/fazendinha/pull/7) | 2026-11-12 17:08 | `feat/spanish` | Add Spanish as a third complete language |
+| [#8](https://github.com/nadabgfccvd/fazendinha/pull/8) | 2026-11-12 17:41 | `feat/crowdfunding` | Add the town square and its community board |
+| [#9](https://github.com/nadabgfccvd/fazendinha/pull/9) | 2026-11-12 17:53 | `feat/milestones` | Two achievements for the new systems (24 in total) |
+| [#10](https://github.com/nadabgfccvd/fazendinha/pull/10) | 2026-11-12 18:09 | `feat/square-demo` | Show the finished town square with a short camera tour |
+| [#11](https://github.com/nadabgfccvd/fazendinha/pull/11) | 2026-11-12 18:27 | `docs/square-gallery` | Gallery: the finished town square, fresh screenshots |
 <!-- PR-LOG-END -->
 
 ## Timer
@@ -32,4 +45,4 @@ _Generated from the GitHub API at the end of the session with `node tools/pr.mjs
 | --- | --- |
 | Start | 2026-11-12 14:43 |
 | Target (9 h) | 2026-11-12 23:43 |
-| End | see the final summary in the conversation |
+| End | 2026-11-12 23:43 (nine hours after the reset) |
