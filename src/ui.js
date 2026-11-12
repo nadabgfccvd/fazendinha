@@ -1,7 +1,7 @@
 // HUD, hotbar, market, menus, title screen and all the little pop-ups.
 
 import * as THREE from 'three';
-import { TITLE, VERSION, SAVE_SLOTS, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX, FIND_IDS, HAND } from './config.js';
+import { TITLE, VERSION, SAVE_SLOTS, CROPS, CROP_IDS, PRODUCTS, ITEM_IDS, itemInfo, ANIMALS, CAN_TIERS, SPRINKLER, BOOTS, STATUE, LEVEL_XP, MAX_LEVEL, RECIPES, SLOT_UPGRADES, ROD, GOOD_IDS, FISH, FISH_IDS, LOOKS, FARM_NAME_MAX, FRAMES, LIGHTHOUSE, DECOR, DECOR_IDS, DECOR_MAX, FIND_IDS, HAND, TRANSIT } from './config.js';
 import { QUESTS } from './quests.js';
 import { G, clamp } from './utils.js';
 import { prefs, setPref } from './prefs.js';
@@ -221,7 +221,9 @@ export class UI {
   // ── placing decorations ────────────────────────────────────────────────────
   placeBar(id) {
     const on = !!id; this.el.place.classList.toggle('hidden', !on); this.root.classList.toggle('placing', on); this.setHot(null, false, null);
-    if (on) this.el['pl-msg'].textContent = t('decor.bar', { name: t('decor.' + id), cost: fmtNum(DECOR[id].cost), n: G.state.decor.length, max: DECOR_MAX });
+    if (on) this.el['pl-msg'].textContent = id === 'transit'
+      ? t('transit.bar', { cost: fmtNum(TRANSIT.cost), n: G.state.transit.length })
+      : t('decor.bar', { name: t('decor.' + id), cost: fmtNum(DECOR[id].cost), n: G.state.decor.length, max: DECOR_MAX });
   }
 
   // ── fishing panel ──────────────────────────────────────────────────────────
@@ -348,6 +350,7 @@ export class UI {
   sheet(kind, title, body, cls = '') {
     if (G.fishing && G.fishing.on) G.fishing.end();   // any sheet packs the rod away
     if (G.decor && G.decor.on) G.decor.end();
+    if (G.transit && G.transit.on) G.transit.end();
     // only animate when a sheet opens; re-rendering a tab must not make it flicker
     const opening = this.el.modal.className === 'hidden' || !this.el.modal.firstChild;
     this.modal = kind; this.setHot(null, false, null);
@@ -420,7 +423,8 @@ export class UI {
       ].join('')}</div>`;
     } else if (tab === 'decor') {
       const full = s.decor.length >= DECOR_MAX;
-      body = `<p class="lead">${t('decor.lead')} <b>${s.decor.length}/${DECOR_MAX}</b></p><div class="grid wide">${DECOR_IDS.map((id) => `<div class="card">${this.img('decor_' + id, 'big')}<h3>${t('decor.' + id)}</h3><div class="buy"><button class="btn" data-act="decor" data-id="${id}" ${full || s.coins < DECOR[id].cost ? 'disabled' : ''}>${t('decor.place')} · ${coin(DECOR[id].cost)}</button></div></div>`).join('')}</div>`;
+      const canTransit = lv >= TRANSIT.level && s.transit.length < 2;
+      body = `<p class="lead">${t('decor.lead')} <b>${s.decor.length}/${DECOR_MAX}</b></p><div class="grid wide">${DECOR_IDS.map((id) => `<div class="card">${this.img('decor_' + id, 'big')}<h3>${t('decor.' + id)}</h3><div class="buy"><button class="btn" data-act="decor" data-id="${id}" ${full || s.coins < DECOR[id].cost ? 'disabled' : ''}>${t('decor.place')} · ${coin(DECOR[id].cost)}</button></div></div>`).join('')}</div><div class="grid wide"><div class="card travel"><span class="ticon">${ICON.star}</span><h3>${t('transit.name')}</h3><p>${t('transit.lead')}</p><p class="own">${t('transit.placed', { n: s.transit.length })}</p><div class="buy"><button class="btn" data-act="transit" ${canTransit && s.coins >= TRANSIT.cost ? '' : 'disabled'}>${lv < TRANSIT.level ? t('market.level', { n: TRANSIT.level }) : s.transit.length >= 2 ? t('transit.done') : `${t('decor.place')} · ${coin(TRANSIT.cost)}`}</button></div></div></div>`;
     } else {
       const wait = s.swapT || 0; this.swapShown = Math.ceil(wait);
       body = `<p class="lead">${t('market.ordersLead')}</p><div class="grid wide">${s.orders.map((o, i) => {
@@ -679,6 +683,7 @@ export class UI {
       case 'order': game.deliverOrder(+id); break;
       case 'swap': game.swapOrder(+id); break;
       case 'decor': this.closeModal(); G.decor.begin(id); return;
+      case 'transit': this.closeModal(); G.transit.begin(); return;
       case 'photo': this.closeModal(); G.photo.enter(); return;
       case 'look': game.setLook(id, +b.dataset.n); a.play('tab'); this.openLook(this.lookFirst); return;
       case 'lookopen': a.play('click'); this.openLook(false); return;

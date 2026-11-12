@@ -222,6 +222,16 @@ export default {
   'decor.taken': '{name} picked up · +{coins} coins',
   'decor.no.spot': 'It does not fit there', 'decor.no.blocks': 'That would block the way', 'decor.no.coins': 'Not enough coins',
   'decor.no.full': 'The island has all the decorations it can hold', 'decor.no.unknown': 'That cannot be placed',
+  'zone.coop': 'the chicken coop', 'zone.pasture': 'the pasture',
+  'transit.name': 'Travel stop', 'transit.lead': 'One stop in each pen, and a trip between them takes a moment.',
+  'transit.placed': ({ n }) => `${n} of 2 stops placed`, 'transit.done': 'Both stops placed',
+  'transit.bar': ({ cost, n }) => `Travel stop · ${cost} coins — click inside a pen to place it (${n}/2)`,
+  'transit.stop': ({ zone }) => `Travel stop · ${zone}`, 'transit.hint': ({ zone }) => `Takes you to the stop at ${zone}`,
+  'transit.verb': 'Travel', 'transit.alone': 'A stop needs a partner in the other pen', 'transit.aloneShort': 'A lonely stop',
+  'transit.pair': 'The stops are linked — walk up to one to travel', 'transit.locked': 'Travel stops open at level {n}',
+  'transit.no.zone': 'A stop has to stand inside a pen (the coop or the pasture)',
+  'transit.no.full': 'That pen already has its stop', 'transit.no.near': 'Too close to the other stop',
+  'transit.no.coins': 'Not enough coins', 'transit.no.spot': 'It does not fit there', 'transit.no.locked': 'Travel stops open at level 5',
 
   // ── fishing ────────────────────────────────────────────────────────────────
   'fish.spot.sea': 'Fishing spot · dock', 'fish.spot.pond': 'Fishing spot · pond',

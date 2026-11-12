@@ -8,6 +8,12 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
 - **Accessibility:** high-contrast UI, colour-blind patterns (hatched fishing zone, dashed
   status chips and outlines), an accessible name for every titled button, a visible keyboard focus
   ring, and a **Keyboard & mouse** sheet (F1 / K / pause menu) listing every control.
+- **Travel stops** (Market → Decor, level 5): one stop in each pen (the coop and the pasture),
+  then walking up to a stop and pressing the action carries you to the other one with a short fade.
+  Rules are pure functions with unit tests; the browser test places a pair, travels, and checks a
+  lonely stop does nothing.
+- **High contrast** now also restyles sheets, segmented controls and forms (it was mostly the HUD
+  before).
 - A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
   a pull-request template, and a session log.
 

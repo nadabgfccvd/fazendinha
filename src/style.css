@@ -343,6 +343,7 @@ em.up { font-style: normal; background: #fff0c2; color: #b47400; border-radius: 
 .contrast .st { box-shadow: 0 .16em 0 #6b4226; }
 .contrast #modal .sh-head h2 { text-shadow: 0 .08em 0 #6b2018, 0 0 .3em #6b2018; }
 .contrast .btn.alt { border: .14em solid #6b4226; }
+.card.travel { display: grid; place-items: center; text-align: center; } .card.travel .ticon { display: inline-grid; place-items: center; width: 3.6em; height: 3.6em; border-radius: 50%; background: #e9ffdc; color: #3f8f2c; } .card.travel .ticon svg { width: 2em; height: 2em; }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(20em, 1fr)); gap: .4em 1em; }
 .k-row { display: flex; align-items: center; gap: .5em; padding: .35em .5em; border-bottom: .1em dashed var(--line); font-size: .92em; }
 .k-row span { margin-left: auto; text-align: right; color: var(--ink2); font-weight: 500; }
@@ -352,3 +353,13 @@ em.up { font-style: normal; background: #fff0c2; color: #b47400; border-radius: 
 .cb .slot.sel { box-shadow: 0 0 0 .2em var(--gold), inset 0 0 0 .18em #fff, inset 0 -.3em 0 rgba(0, 0, 0, .18); }
 .cb .job.done { outline: .18em dashed #b47400; outline-offset: -.2em; } .cb .card.order.ready { outline: .18em dashed #b47400; }
 .cb .f-fish { filter: drop-shadow(0 0 .12em #000); }
+
+/* high contrast, part two: the sheets and their controls, not just the HUD cards */
+.contrast .sheet { border-color: #6b4226; background: #fffdf6; }
+.contrast .sh-body { background: #fffdf6; }
+.contrast .seg { background: #e8d9b4; } .contrast .seg button { color: #2a1607 !important; } .contrast .seg button.on { background: #2a1607; color: #fff !important; }
+.contrast .opt, .contrast .menu .hint, .contrast .lead, .contrast .card p, .contrast .rp-row, .contrast .stats-grid .stat small { color: #2a1607; }
+.contrast .btn { border: .14em solid #2a1607 !important; }
+.contrast .tabs .tab { border: .14em solid #a9772f; } .contrast .tabs .tab.on { border-color: #2a1607; }
+.contrast input[type=text], .contrast .data textarea { border-color: #6b4226; color: #2a1607; }
+.contrast .ach small, .contrast .card.order .who-line, .contrast .jc small { color: #4a2b12; }
