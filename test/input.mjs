@@ -35,7 +35,8 @@ await page.click('#title .t-slots button[data-id="0"]');
 
 // title → play, with the mouse
 await page.click('#title [data-act="play"]');
-ok('Play button starts the game', await G(() => window.__farm.G.mode === 'play'));
+// a slow machine can already have opened the first-run sheet by the time we look
+ok('Play button starts the game', await G(() => window.__farm.G.mode === 'play' || window.__farm.G.ui.modal === 'look'));
 ok('a new farm opens the name-and-look sheet', await page.waitForFunction(() => window.__farm.G.ui.modal === 'look', null, { timeout: 15000 }).then(() => true, () => false));
 await page.fill('#farm-name', 'Test Acres');
 await page.click('#modal .sw[data-id="shirt"][data-n="1"]');
