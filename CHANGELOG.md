@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2 — the PR session (2026-11-12)
+
+The second long session. Every batch is a pull request, checked by CI, then merged.
+See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
+
+- A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
+  a pull-request template, and a session log.
+
 ## 2.1 — the session continues (2026-11-11 → 12)
 
 Released as `v2.1`; the attached single-file build is all you need to play.

@@ -48,6 +48,23 @@ The browser tools need a Chromium once: `npx playwright install chromium` (on a 
 Files without rendering code (`config`, `quests`, `achievements`, `seasons`, `fish`, `i18n`, `lang/*`)
 can be imported in Node, which is what the unit tests do. Keep rules there when you can.
 
+## Pull requests
+
+All work goes through a PR. `tools/pr.mjs` (token in `GH_TOKEN` or `/tmp/.ght`) implements the
+workflow the owner asked for:
+
+```bash
+node tools/pr.mjs list                              # check previous PRs (open and merged)
+git checkout -b feat/something
+# … work, then: npm run check
+git add -A && git commit -m "…" && git push -u origin feat/something
+node tools/pr.mjs cycle feat/something "Title"     # opens the PR, waits for CI, merges, deletes the branch
+git checkout main && git pull
+```
+
+`cycle` refuses to merge when CI fails or has not finished. `node tools/pr.mjs log` prints the table
+of merged PRs used in `docs/SESSION-2.md`.
+
 ## Conventions
 
 **Text.** Every string the player sees goes through `t('key', vars)` and exists in *both*

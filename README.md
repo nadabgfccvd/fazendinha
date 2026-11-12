@@ -115,7 +115,7 @@ npm run bot            # a bot plays the whole game and reports when each goal f
 
 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) has the map of the source, the conventions and the
 tooling; [`CHANGELOG.md`](CHANGELOG.md) lists what changed since the first version;
-[`docs/WORKLOG.md`](docs/WORKLOG.md) is the timestamped log of the session that made those changes.
+[`docs/WORKLOG.md`](docs/WORKLOG.md) is the timestamped log of the first session; [`docs/SESSION-2.md`](docs/SESSION-2.md) records the second, where every change went through a pull request.
 
 ## Credits
 

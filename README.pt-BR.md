@@ -115,7 +115,7 @@ npm run bot            # um robô joga o jogo inteiro e informa quando cada obje
 
 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) (em inglês) tem o mapa do código, as convenções e as
 ferramentas; [`CHANGELOG.md`](CHANGELOG.md) lista o que mudou desde a primeira versão;
-[`docs/WORKLOG.md`](docs/WORKLOG.md) é o registro, com horários, da sessão que fez essas mudanças.
+[`docs/WORKLOG.md`](docs/WORKLOG.md) é o registro, com horários, da primeira sessão; [`docs/SESSION-2.md`](docs/SESSION-2.md) registra a segunda, em que cada mudança passou por um pull request.
 
 ## Créditos
 
