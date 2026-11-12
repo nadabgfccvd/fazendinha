@@ -63,7 +63,7 @@ espanhol) e pode ser trocado na tela de título; `?lang=pt` força o português.
 - Um relatório ao acordar, com os números de ontem e o tempo dos próximos dias
 - Uma festa de aniversário da fazenda uma vez por ano, com presente e fogos
 - Uma festa no segundo dia de cada estação, com preços especiais e fogos à noite
-- Dia e noite, chuva e arco-íris, tempestades de verão, neve, vaga-lumes, borboletas, gaivotas,
+- Sombras de nuvens passando devagar pela ilha, dia e noite, chuva e arco-íris, tempestades de verão, neve, vaga-lumes, borboletas, gaivotas,
   folhas caindo, vento na grama
 
 **O que fazer**

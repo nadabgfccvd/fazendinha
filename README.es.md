@@ -52,7 +52,7 @@ portugués de Brasil o español) y se cambia en la pantalla de título; `?lang=e
 **Una isla viva**
 - Cuatro estaciones que repintan la isla entera: flores en primavera, hojas doradas y rojas en otoño,
   nieve y estanque helado en invierno, y cada cultivo tiene su temporada favorita
-- Día y noche, lluvia y arcoíris, tormentas de verano, nieve, luciérnagas, mariposas, gaviotas,
+- Sombras de nubes pasando despacio por la isla, día y noche, lluvia y arcoíris, tormentas de verano, nieve, luciérnagas, mariposas, gaviotas,
   hojas que caen, delfines, viento en la hierba
 - Una feria el segundo día de cada estación, con precios especiales y fuegos artificiales
 - Un informe al despertar, con los números de ayer y el tiempo que viene

@@ -40,6 +40,8 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
   workshop. Rules in `community-rules.js` with unit tests.
 - **The farm's birthday.** Once a year (every 48 days) the farm throws itself a party: coins, a
   handful of seeds of a crop you can grow, and fireworks over the farmhouse.
+- **Cloud shadows** drift across the grass on bright days, fade out when it rains (an overcast sky
+  casts none) and at night, and are switched off for people who ask for reduced motion.
 - A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
   a pull-request template, and a session log.
 

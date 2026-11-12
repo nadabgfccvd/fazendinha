@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 
 export const windUniforms = { uTime: { value: 0 }, uWind: { value: 1 } };
+/** Cloud shadows drifting over the ground: `uCloud` is how strong they are (0 in heavy rain, 0 at night). */
+export const skyUniforms = { uCloud: { value: 0.22 } };
 
 /** The look of the current season (the world eases these towards the season's targets). */
 export const seasonUniforms = {
@@ -81,6 +83,25 @@ function patch(mat, { wind = null, season = null } = {}) {
     }
     if (season) {
       for (const k in seasonUniforms) shader.uniforms[k] = seasonUniforms[k];
+      // cloud shadows: three slow soft bands of shade drifting across the island
+      shader.uniforms.uCloud = skyUniforms.uCloud; shader.uniforms.uTime = windUniforms.uTime;
+      if (!/uniform float uTime;/.test(vs)) vs = 'uniform float uTime;\n' + vs;   // (the wind patch may have added it already)
+      vs = 'varying vec2 vWorldXZ;\n' + vs;
+      begin += `
+      #ifdef USE_INSTANCING
+        vWorldXZ = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz;
+      #else
+        vWorldXZ = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz;
+      #endif`;
+      fs = 'uniform float uCloud;\nuniform float uTime;\nvarying vec2 vWorldXZ;\n' + fs;
+      // three slow soft bands of shade, drifting with the wind (vWorldXZ comes from the vertex stage)
+      fs = fs.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      {
+        float cA = sin(vWorldXZ.x * 0.075 + uTime * 0.06) * sin(vWorldXZ.y * 0.062 - uTime * 0.045);
+        float cB = sin((vWorldXZ.x + vWorldXZ.y) * 0.041 + uTime * 0.032);
+        float cShade = clamp(0.55 + 0.45 * (cA * 0.6 + cB * 0.4), 0.0, 1.0);
+        gl_FragColor.rgb *= mix(1.0, 0.82 + 0.18 * cShade, uCloud);
+      }`);
       vs = 'uniform float uSnow;\nuniform float uFlower;\nvarying float vUp;\nvarying float vHash;\nvarying float vWy;\n' + vs;
       vs = vs.replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n      vUp = normalize(transformedNormal * mat3(viewMatrix)).y;');
       begin += `
