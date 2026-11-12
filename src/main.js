@@ -98,6 +98,20 @@ async function boot() {
   game.begin(game.load() || game.fresh());
   ui.showTitle(game.hasSave());
 
+  // A first look at something new: glide the camera to a spot, and back to the farmer afterwards.
+  const TOURS = {
+    square: { at: () => G.community.board, dist: 12, pitch: 0.42, y: 1.2, secs: 6.5 },
+  };
+  let tourUntil = 0, tourReturn = false;
+  const tour = (id) => {
+    const t0 = TOURS[id]; if (!t0) return false;
+    const p = t0.at(), cam = G.cam;
+    cam.saveView = { dist: cam.tDist, pitch: cam.tPitch, yaw: cam.tYaw };
+    cam.focus = { x: p.x, y: p.y + t0.y, z: p.z }; cam.tDist = t0.dist; cam.tPitch = t0.pitch;
+    tourUntil = performance.now() + t0.secs * 1000; tourReturn = true;
+    return true;
+  };
+  G.ui.onTour = tour;
   const startPlay = () => {
     ui.hideTitle(); G.mode = 'play'; G.cam.enterPlay(); G.audio.play('whoosh'); ui.dirty = true;
     // a brand-new farm starts with naming it and dressing the farmer; the welcome follows
@@ -125,6 +139,10 @@ async function boot() {
 
   /** Advance the whole game by dt seconds. */
   const step = (dt) => {
+    if (tourReturn && performance.now() > tourUntil) {          // hand the camera back to the player
+      tourReturn = false; const c = G.cam, sv = c.saveView;
+      c.focus = null; if (sv) { c.tDist = sv.dist; c.tPitch = sv.pitch; c.tYaw = sv.yaw; }
+    }
     G.t += dt; const t = G.t, mode = G.mode;
     let mv = null;
     if (mode === 'play') mv = G.controls.update(dt, t);

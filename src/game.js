@@ -395,6 +395,7 @@ export class Game {
     const s = G.state;
     s.communityStage = stage;
     G.ui.banner(t('community.built.' + stage), t('community.perk.' + stage));
+    if (stage === 3 && G.ui.onTour) G.ui.onTour('square');   // show the finished square for a moment
     G.audio.play('quest', 0.2); G.fx.confetti(L.square.x, 3, L.square.z, 80); G.player.cheer(1.8);
     this.checkAchievements(); G.ui.dirty = true; this.save();
     if (stage >= G.communityRules.STAGES.length) { G.ui.toast(t('community.complete'), 'good', 8); G.audio.play('win', 0.4); this.fireT = Math.max(this.fireT, 10); }

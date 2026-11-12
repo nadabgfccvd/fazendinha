@@ -528,6 +528,22 @@ await check('travel stops: place one in each pen and travel between them', () =>
     return (refuse && first === null && second === null && placed && lands && tripped && lonely) || { outOfZone, locked, first, again, second, placed, lands, tripped, lonely, coins: s.coins };
   });
 });
+await check('finishing the square tours the camera over it and hands it back', () => {
+  const F = window.__farm, G = F.G, s = G.state;
+  if (G.ui.modal) G.ui.closeModal(); G.mode = 'play'; s.level = 6; s.coins = 20000;
+  s.community = { given: 3000 }; s.communityStage = 2; G.community.sync();
+  const cam = G.cam, before = { dist: cam.tDist, pitch: cam.tPitch };
+  G.game.contribute(1000);
+  const during = !!cam.focus && Math.abs(cam.tDist - 12) < 0.01 && G.community.stage === 3 && s.communityStage === 3;
+  // let the tour expire (it is timed on the real clock)
+  const wait = new Promise((r) => setTimeout(r, 7000));
+  return wait.then(() => {
+    F.step(1 / 30);
+    const back = !cam.focus && Math.abs(cam.tDist - before.dist) < 0.01 && Math.abs(cam.tPitch - before.pitch) < 0.01;
+    s.community = { given: 0 }; s.communityStage = 0; G.community.sync(); s.coins = 1000;
+    return (during && back) || { during, back, focus: cam.focus, dist: cam.tDist };
+  });
+});
 await check('saving: Ctrl+S saves, a broken storage is reported once and recovers, settings can be reset', () => {
   const F = window.__farm, G = F.G, game = G.game;
   if (G.ui.modal) G.ui.closeModal(); G.mode = 'play';
