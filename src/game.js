@@ -26,7 +26,7 @@ export class Game {
       sel: 'wheat', seeds, inv, sprinklers: 0, plots: [true, false, false, false, false, false], tiles,
       animals: [], trees: [TREE_TIME, TREE_TIME, TREE_TIME, TREE_TIME], qdone: [], qn: 0, orders: [], rain: null,
       shops: { mill: [], kitchen: [], barn: [] }, slots: 0, rod: false, fish: {}, ach: [], look: { ...DEFAULT_LOOK }, farm: '',
-      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [], beach: [], hand: false,
+      dogDay: 0, forecast: undefined, mark: { earned: 0, harvest: 0, order: 0 }, frames: false, lighthouse: false, decor: [], beach: [], hand: false, derbyBest: 0, derbyPlace: 9, derbyPlays: 0,
       stats: { harvested: 0, earned: 0, orders: 0 }, played: 0, help: false,
     };
   }
@@ -365,7 +365,8 @@ export class Game {
     });
   }
   newDay() {
-    const s = G.state; s.day++;
+    const s = G.state; if (G.derby && G.derby.active) G.derby.finish();   // a contest never runs into tomorrow
+    s.day++;
     // today's weather was forecast yesterday; roll tomorrow's now
     const season = seasonOf(s.day), kind = s.day === 2 ? 'rain' : s.forecast !== undefined ? s.forecast : rollWeather(season, Math.random());
     const wetYesterday = !!s.rain;

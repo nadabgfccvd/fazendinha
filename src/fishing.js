@@ -102,6 +102,7 @@ export class Fishing {
     rec.n++; rec.max = Math.max(rec.max, cm);
     const pos = { x: this.float.position.x, y: 1.2, z: this.float.position.z };
     G.game.addItem(id, 1, pos); G.game.addXP(FISH[id].xp * (first ? 2 : 1), pos); G.game.emit('fish', 1, id);
+    G.derby.catchFish(id, cm, pos);
     G.ui.fishCatch(id, cm, first, record); G.audio.play(first ? 'quest' : 'harvest'); G.fx.splash(pos.x, this.target.y, pos.z, 18);
     this.prize.geometry = itemGeometry(id); this.prize.visible = true; this.prizeFrom = this.float.position.clone();
     G.player.cheer(0.9);

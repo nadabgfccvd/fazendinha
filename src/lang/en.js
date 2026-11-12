@@ -170,6 +170,19 @@ export default {
   'toast.collected': ({ n }) => `Collected ${n} ${n === 1 ? 'item' : 'items'}`,
   'toast.slots': 'Every workshop can now run {n} jobs at a time',
 
+  // ── the fishing derby ──────────────────────────────────────────────────────
+  'derby.stand': 'Fishing Derby', 'derby.title': 'Fishing Derby', 'derby.pts': 'pts',
+  'derby.hint': ({ best }) => `Ninety seconds, three rivals. Your best: ${best} pts`,
+  'derby.start': 'Join the contest', 'derby.status': 'See the score', 'derby.notToday': 'The derby is held on the second day of summer',
+  'derby.go': ({ sec }) => `Go! You have ${sec} seconds — every fish counts`,
+  'derby.running': ({ pts, sec }) => `${pts} pts · ${sec}s left`,
+  'derby.next': ({ who, pts }) => `Next: ${who} · ${pts} pts`,
+  'derby.leading': 'You are in the lead!',
+  'derby.place.1': 'First place!', 'derby.place.2': 'Second place!', 'derby.place.3': 'Third place!', 'derby.place.4': 'Better luck next year',
+  'derby.result': ({ pts, n, coins }) => `${pts} pts from ${n} fish · ${coins} coins`,
+  'derby.best': ({ name, cm }) => `Best catch: ${name} · ${cm} cm`,
+  'ach.derby': 'Derby champion', 'ach.derby.d': 'Win the Fishing Derby',
+
   // ── the farmhand ───────────────────────────────────────────────────────────
   'hand.name': 'Lino', 'hand.verb': 'Say hello',
   'hand.work.harvest': 'Picking what is ripe', 'hand.work.water': 'Watering', 'hand.work.plant': 'Replanting',

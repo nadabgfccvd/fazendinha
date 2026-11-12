@@ -166,6 +166,13 @@ kbd { display: inline-block; min-width: 1.7em; padding: .05em .45em; margin: 0 .
 .lead { margin: 0 0 .8em; color: var(--ink2); }
 .fair { display: flex; align-items: center; gap: .45em; margin: 0 0 .7em; padding: .4em .8em; border-radius: 1em; background: #fff0c2; color: #8a5a14; font-size: .92em; } .fair svg { width: 1.3em; height: 1.3em; flex: none; } .fair b { font-weight: 600; }
 em.up { font-style: normal; background: #fff0c2; color: #b47400; border-radius: 1em; padding: 0 .5em; font-weight: 600; font-size: .92em; }
+#derby-panel { position: absolute; right: 1em; top: 4.6em; z-index: 4; width: 13.5em; padding: .6em .75em; border-radius: 1em; background: var(--cream); border: .16em solid #fff; box-shadow: 0 .22em 0 rgba(91, 58, 30, .22), 0 .5em 1.2em rgba(40, 60, 20, .16); text-align: center; pointer-events: none; }
+#derby-panel.hidden { display: none; }
+.d-head { font-size: .8em; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #c2772a; }
+.d-time { position: absolute; top: .5em; right: .7em; font-size: .8em; font-weight: 600; color: var(--red-d); }
+.d-score { font-size: 1.9em; font-weight: 700; line-height: 1.1; } .d-score small { font-size: .45em; color: var(--ink2); }
+.d-bar { height: .5em; border-radius: 1em; background: #efe3c4; overflow: hidden; margin: .3em 0; } .d-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f8bd2b, #7ccc45); }
+.d-next { font-size: .78em; color: var(--ink2); }
 #guide { position: absolute; left: 0; top: 0; width: 2.9em; height: 2.9em; padding: .42em; border-radius: 50%; background: var(--cream); border: .16em solid #fff; box-shadow: 0 .2em 0 rgba(91, 58, 30, .22), 0 .4em 1em rgba(40, 60, 20, .2); pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 3; }
 #guide.show { opacity: var(--p, 1); } #guide svg { width: 100%; height: 100%; display: block; } .nohud ~ #guide, .titlemode ~ #guide { display: none; }
 #photo { position: absolute; left: 50%; bottom: 1em; transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: .45em; padding: .7em .9em .5em; width: max-content; max-width: 96vw; background: rgba(255, 248, 230, .94); border: .16em solid #fff; border-radius: 1.3em; box-shadow: 0 .25em 0 rgba(91, 58, 30, .22), 0 .6em 1.6em rgba(20, 40, 20, .25); pointer-events: auto; }

@@ -25,7 +25,7 @@ test('nothing is earned on a brand-new farm', () => {
 
 test('a farm that has done everything earns every achievement exactly once', () => {
   const s = blank();
-  s.stats = { harvest: 600, winterharvest: 2, pet: 30, fish: 40, make: 50, order: 31, earned: 60000, find: 25 };
+  s.stats = { harvest: 600, winterharvest: 2, pet: 30, fish: 40, make: 50, order: 31, earned: 60000, find: 25, derbywin: 1 };
   for (const id of CROP_IDS) s.stats['harvest:' + id] = 5;
   for (const id of GOOD_IDS) s.stats['make:' + id] = 2;
   for (const id of FISH_IDS) s.fish[id] = { n: 1, max: id === 'tuna' ? 150 : 20 };

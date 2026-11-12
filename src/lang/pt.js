@@ -170,6 +170,19 @@ export default {
   'toast.collected': ({ n }) => `Você buscou ${n} ${n === 1 ? 'item' : 'itens'}`,
   'toast.slots': 'Cada oficina agora faz {n} trabalhos por vez',
 
+  // ── o torneio de pesca ────────────────────────────────────────────────────
+  'derby.stand': 'Torneio de Pesca', 'derby.title': 'Torneio de Pesca', 'derby.pts': 'pts',
+  'derby.hint': ({ best }) => `Noventa segundos, três adversários. Seu recorde: ${best} pts`,
+  'derby.start': 'Participar', 'derby.status': 'Ver a pontuação', 'derby.notToday': 'O torneio acontece no segundo dia do verão',
+  'derby.go': ({ sec }) => `Vai! Você tem ${sec} segundos — todo peixe conta`,
+  'derby.running': ({ pts, sec }) => `${pts} pts · faltam ${sec}s`,
+  'derby.next': ({ who, pts }) => `Próximo: ${who} · ${pts} pts`,
+  'derby.leading': 'Você está na frente!',
+  'derby.place.1': 'Primeiro lugar!', 'derby.place.2': 'Segundo lugar!', 'derby.place.3': 'Terceiro lugar!', 'derby.place.4': 'Ano que vem tem mais',
+  'derby.result': ({ pts, n, coins }) => `${pts} pts com ${n} peixes · ${coins} moedas`,
+  'derby.best': ({ name, cm }) => `Maior peixe: ${name} · ${cm} cm`,
+  'ach.derby': 'Campeão do torneio', 'ach.derby.d': 'Vença o Torneio de Pesca',
+
   // ── o ajudante ─────────────────────────────────────────────────────────────
   'hand.name': 'Lino', 'hand.verb': 'Dar um oi',
   'hand.work.harvest': 'Colhendo o que está maduro', 'hand.work.water': 'Regando', 'hand.work.plant': 'Replantando',

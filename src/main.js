@@ -15,6 +15,7 @@ import { Ambient } from './ambient.js';
 import { Decor } from './decor.js';
 import { Beach } from './beach.js';
 import { Farmhand } from './farmhand.js';
+import { Derby } from './derby.js';
 import { Guide } from './guide.js';
 import { Photo } from './photo.js';
 import { Player } from './player.js';
@@ -70,6 +71,7 @@ async function boot() {
   G.decor = new Decor(scene);
   G.beach = new Beach(scene);
   G.hand = new Farmhand(scene);
+  G.derby = new Derby(scene, document.getElementById('app'));
   G.world.buildNav();
   G.player = new Player(scene);
   G.fx = new FX(scene);
@@ -115,7 +117,7 @@ async function boot() {
     G.t += dt; const t = G.t, mode = G.mode;
     let mv = null;
     if (mode === 'play') mv = G.controls.update(dt, t);
-    if (mode === 'play' || mode === 'market' || mode === 'fish') { game.update(dt); G.farm.update(dt, t); G.animals.update(dt, t); G.visitors.update(dt, t); G.beach.update(dt); G.hand.update(dt, t); }
+    if (mode === 'play' || mode === 'market' || mode === 'fish') { game.update(dt); G.farm.update(dt, t); G.animals.update(dt, t); G.visitors.update(dt, t); G.beach.update(dt); G.hand.update(dt, t); G.derby.update(dt, t); }
     if (mode === 'photo') G.photo.update(dt, G.controls.keys);
     if (mode !== 'menu') G.player.update(dt, mv, t);
     const rain = Math.max(G.rainF || 0, (G.snowF || 0) * 0.6);

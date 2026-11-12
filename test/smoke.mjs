@@ -159,7 +159,7 @@ await check('almanac renders its three tabs; an earned achievement pays out once
   G.ui.closeModal();
   s.ach = s.ach.filter((id) => id !== 'fish10'); s.stats.fish = 10; const coins = s.coins;
   G.game.checkAchievements(); const paid = s.coins - coins; G.game.checkAchievements();
-  return (out[0] === 27 && out[1] === 11 && out[2] === 21 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
+  return (out[0] === 27 && out[1] === 11 && out[2] === 22 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
 });
 await check('photo mode: change hour, season and weather, take a picture, and everything is restored', () => {
   const F = window.__farm, G = F.G, s = G.state;
@@ -304,6 +304,34 @@ await check('the farmhand picks, replants and waters by day, and goes home at ni
   const back = G.hand.root.visible;
   s.hand = false; G.hand.sync(); s.sel = 'wheat'; game.setSeason('spring', true);
   return (hired && picked && after.every(Boolean) && home && back) || { hired, picked, after, home, back };
+});
+await check('fishing derby: the stand appears on its day, a contest scores catches and pays a prize', () => {
+  const F = window.__farm, G = F.G, s = G.state, d = G.derby, rules = { rivals: [45, 100, 175] };
+  s.day = 1; G.game.setSeason('spring', true); s.rod = true; F.step(1 / 30);
+  const hidden = !d.group.visible && d.it.off && !G.colliders.includes(d.col);
+  s.day = 5; G.game.setSeason('summer', true); s.derbyBest = 0; s.derbyPlace = 9; s.ach = s.ach.filter((a) => a !== 'derby'); F.step(1 / 30);
+  const shown = d.group.visible && !d.it.off && G.colliders.includes(d.col) && d.isDay();
+  const tryNoRod = (() => { const r = s.rod; s.rod = false; d.enter(); const off = !d.active; s.rod = r; return off; })();
+  // walking to the stand starts the contest
+  G.player.place(F.config.L.spawn.x, F.config.L.spawn.z, 0); G.controls.reset(); G.controls.tasks = [{ kind: 'it', it: d.it }];
+  let k = 0; for (; k < 30 * 60 && !d.active; k++) F.step(1 / 30);
+  const started = d.active && d.score === 0;
+  if (!started) return { hidden, shown, tryNoRod, started, mode: G.mode, tasks: G.controls.tasks.length };
+  d.left = 6;
+  // real fish caught through Fishing.land() feed the score
+  G.fishing.begin('sea'); const f = G.fishing;
+  f.fish = 'tuna'; f.float.position.set(F.config.L.dock.x, 0, F.config.L.dock.z1 - 2); f.land(true);
+  const scored = d.score > 0 && d.caught === 1 && (s.stats.fish || 0) > 0 && d.bestFish.id === 'tuna';
+  const pts = d.score;
+  d.catchFish('swordfish', 300, null); d.catchFish('swordfish', 300, null); const more = d.score > pts + 100;
+  G.fishing.end();
+  const coins = s.coins; for (let j = 0; j < 30 * 8 && d.active; j++) F.step(1 / 30);
+  const parts = { off: !d.active, paid: s.coins > coins, best: s.derbyBest === d.score, place: s.derbyPlace === 1, ach: s.ach.includes('derby'), win: (s.stats.derbywin || 0) === 1, day: s.day, mode: G.mode };
+  const done = [parts.off, parts.paid, parts.best, parts.place, parts.ach, parts.win].every(Boolean);
+  const panel = document.querySelector('#derby-panel').classList.contains('hidden');
+  s.day = 1; G.game.setSeason('spring', true); F.step(1 / 30);
+  const gone = !d.group.visible && d.it.off;
+  return (hidden && shown && tryNoRod && started && scored && more && done && panel && gone) || { hidden, shown, tryNoRod, started, scored, more, done, panel, gone, parts, score: d.score, place: s.derbyPlace, ach: s.ach, stats: { derbywin: s.stats.derbywin } };
 });
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());

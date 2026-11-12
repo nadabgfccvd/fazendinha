@@ -9,6 +9,10 @@ Added after the 2.0 release, in the second part of the same session.
   into the backpack. He goes home to the barn at night. Say hello and he tells you his tally.
 - **Fixed:** the "Workshop tools" upgrade card showed a broken picture (it shipped that way in 2.0).
   A browser check now fails if any picture in the market, the workshops or the almanac is missing.
+- **The Fishing Derby is now a contest.** On the second day of summer a stand appears by the dock.
+  Join it for ninety seconds: every fish scores points (bigger, rarer and harder fish are worth more),
+  the HUD shows the clock, your score and the next rival, and at the end you are ranked against three
+  neighbours and paid a prize. First place earns an achievement — 22 in total.
 - **Beachcombing.** Every morning the sea leaves a few things on the sand (one more after rain):
   seashells and starfish to sell, and now and then a bottle with coins or seeds and a note in it.
   They glint so you can spot them; the almanac counts them and there is an achievement (21 now).
