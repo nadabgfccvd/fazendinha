@@ -540,6 +540,36 @@ await check('saving: Ctrl+S saves, a broken storage is reported once and recover
   game.save();
   return (okSave && failed && once && status && recovered && savedViaKey && trunc && hasReset) || { okSave, failed, once, status, recovered, savedViaKey, trunc, hasReset, st: game.saveState };
 });
+await check('a stuck farm gets rescued; a working farm does not', () => {
+  const F = window.__farm, G = F.G, s = G.state, C = F.config;
+  if (G.ui.modal) G.ui.closeModal(); G.mode = 'play';
+  const mine = G.farm.plotOf.findIndex((p) => p === 0);
+  const clear = () => { for (const id of C.CROP_IDS) s.seeds[id] = 0; for (const id of C.ITEM_IDS) s.inv[id] = 0; s.coins = 0; s.sprinklers = 0; s.tiles.forEach((T) => Object.assign(T, { t: 1, w: 0, c: 0, g: 0, h: 0, s: 0 })); s.stuckT = 0; };
+  // nothing growing, nothing to sell, no seeds, no coins → after a while a neighbour helps
+  clear(); for (let i = 0; i < 30 * 30; i++) F.step(1 / 30);
+  const rescued = s.seeds.wheat === 4 && (s.rescues || 0) === 1 && s.stuckT === 0;
+  // a farm with something to sell is not rescued
+  clear(); s.inv.wheat = 3; for (let i = 0; i < 30 * 40; i++) F.step(1 / 30);
+  const notRescued = s.seeds.wheat === 0 && (s.rescues || 0) === 1;
+  // neither is one with a crop in the ground
+  clear(); s.tiles[mine].c = 'wheat'; s.tiles[mine].g = 0; for (let i = 0; i < 30 * 40; i++) F.step(1 / 30);
+  const growing = (s.rescues || 0) === 1;
+  clear();
+  return (rescued && notRescued && growing) || { rescued, notRescued, growing, seeds: s.seeds.wheat, rescues: s.rescues || 0 };
+});
+await check('the pause menu offers sleep at night and names the fair', () => {
+  const F = window.__farm, G = F.G, s = G.state, ui = G.ui;
+  if (ui.modal) ui.closeModal(); G.mode = 'play';
+  s.time = 21 / 24; ui.openMenu();
+  const atNight = [...document.querySelectorAll('#modal [data-act="sleep"]')].length === 1;
+  ui.closeModal(); s.time = 12 / 24; ui.openMenu();
+  const atNoon = document.querySelectorAll('#modal [data-act="sleep"]').length === 0 && /after 7 PM|19h/.test(document.querySelector('#modal .hint').textContent);
+  ui.closeModal();
+  s.day = 5; G.game.setSeason('summer', true); ui.openMenu();
+  const fair = !!document.querySelector('#modal .hint.star') && document.querySelector('#modal .hint.star').textContent.includes('Fishing Derby');
+  ui.closeModal(); s.time = 12 / 24; G.game.setSeason('spring', true); s.day = 1;
+  return (atNight && atNoon && fair) || { atNight, atNoon, fair };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;

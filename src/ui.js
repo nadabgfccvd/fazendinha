@@ -588,6 +588,8 @@ export class UI {
         <button class="btn big alt" data-act="keys">${t('keys.open')}</button>
         <div class="two"><button class="btn alt" data-act="book">${t('menu.book')}</button><button class="btn alt" data-act="settings">${t('menu.settings')}</button></div>
         <div class="two"><button class="btn alt" data-act="photo">${t('menu.photo')}</button><button class="btn alt" data-act="save">${t('menu.save')}</button></div>
+        ${G.game.canSleep() ? `<button class="btn big gold" data-act="sleep">${t('menu.sleep')}</button>` : `<p class="hint">${t('menu.sleepLater')}</p>`}
+        ${G.game.festival() ? `<p class="hint star">${t('fest.' + G.game.festival().id)} — ${t('fest.' + G.game.festival().id + '.d')}</p>` : ''}
         <button class="btn big red" data-act="newfarm">${t('menu.new')}</button>
         <p class="farmname">${esc(G.game.farmName())}</p>
         <p class="stats">${t('menu.stats', { season: t('season.' + G.season), year: yearOf(s.day), day: s.day, level: s.level, harvested: fmtNum(s.stats.harvested), earned: fmtNum(s.stats.earned) })}</p>

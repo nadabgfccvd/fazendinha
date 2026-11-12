@@ -23,6 +23,10 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
   walkable area is unchanged (a reachability check now covers every landmark, and the play-through
   bot still finishes with no stuck events).
 - **Performance budgets** in CI, so that kind of regression cannot creep back in.
+- **No dead ends:** if the farm runs dry (no seeds, nothing growing, nothing to sell, no coins for
+  the cheapest seed) for a while, a neighbour leaves four wheat seeds at the door. A farm with a crop
+  in the ground or something to sell is never rescued.
+- **The pause menu** can send you to bed when it is late, and names the day's fair.
 - A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
   a pull-request template, and a session log.
 

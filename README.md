@@ -73,7 +73,7 @@ Brazilian Portuguese) and can be switched on the title screen; `?lang=pt` forces
   with a hold-and-release reeling mini-game
 - A market with selling, seeds, animals, upgrades, and orders from the neighbours — who walk up
   from the dock, dress for the weather and wait by the stall with what they want in a bubble
-  (swap the orders you cannot fill)
+  (swap the orders you cannot fill; one of them leaves seeds at your door if the farm ever runs dry)
 - 28 goals with a pointer to guide you, 15 levels, 22 achievements, and an almanac that records
   everything you have grown, made and caught, with a farm-book page of totals
 
