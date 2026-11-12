@@ -74,7 +74,7 @@ espanhol) e pode ser trocado na tela de título; `?lang=pt` força o português.
 - Mercado com venda, sementes, animais, melhorias e pedidos dos vizinhos — que chegam pelo píer, se
   vestem conforme o tempo e esperam ao lado da barraca com o que querem num balão (troque os pedidos
   que não der para atender; um deles deixa sementes na sua porta se a fazenda ficar sem nada)
-- 28 objetivos com uma seta para guiar, 15 níveis, 22 conquistas e um almanaque que registra tudo o
+- 28 objetivos com uma seta para guiar, 15 níveis, 24 conquistas e um almanaque que registra tudo o
   que você plantou, produziu e pescou, com uma página de números da fazenda
 
 **Do seu jeito**

@@ -221,7 +221,7 @@ await check('almanac renders its three tabs; an earned achievement pays out once
   G.ui.closeModal();
   s.ach = s.ach.filter((id) => id !== 'fish10'); s.stats.fish = 10; const coins = s.coins;
   G.game.checkAchievements(); const paid = s.coins - coins; G.game.checkAchievements();
-  return (out[0] === 27 && out[1] === 11 && out[2] === 22 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
+  return (out[0] === 27 && out[1] === 11 && out[2] === 24 && paid === 120 && s.coins - coins === 120 && s.ach.includes('fish10')) || { out, paid };
 });
 await check('photo mode: change hour, season and weather, take a picture, and everything is restored', () => {
   const F = window.__farm, G = F.G, s = G.state;

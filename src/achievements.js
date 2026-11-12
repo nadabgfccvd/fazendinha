@@ -30,6 +30,8 @@ export const ACHIEVEMENTS = [
   { id: 'beach20', check: stat('find'), n: 20, coins: 200 },
   { id: 'decor10', check: (s) => (s.decor || []).length, n: 10, coins: 300 },
   { id: 'lighthouse', check: (s) => (s.lighthouse ? 1 : 0), n: 1, coins: 0 },
+  { id: 'square', check: (s) => (s.communityStage || 0), n: 3, coins: 400 },
+  { id: 'transit', check: (s) => (s.transit || []).length, n: 2, coins: 150 },
   { id: 'statue', check: (s) => (s.statue ? 1 : 0), n: 1, coins: 0 },
 ];
 

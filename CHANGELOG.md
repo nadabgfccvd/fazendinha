@@ -29,6 +29,8 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
 - **The pause menu** can send you to bed when it is late, and names the day's fair.
 - **Español:** a third complete language (417 strings), picked up from the browser, switchable on the
   title screen and in the settings, with Spanish number and clock formats.
+- Two more achievements (**Civic pride** for finishing the square, **Shortcut** for linking the two
+  pens), 24 in total.
 - **The town square.** A paved square on the south-east grass with a dry fountain, a bench and a
   community board. Everyone chips in over three stages (the board, the fountain, then lanterns and
   bunting); the neighbours add a quarter of your first gift. Each stage gives the whole island

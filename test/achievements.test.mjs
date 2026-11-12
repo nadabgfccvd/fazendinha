@@ -31,6 +31,7 @@ test('a farm that has done everything earns every achievement exactly once', () 
   for (const id of FISH_IDS) s.fish[id] = { n: 1, max: id === 'tuna' ? 150 : 20 };
   for (let i = 0; i < 9; i++) s.tiles[i].s = 1;
   s.animals = Array.from({ length: 14 }, () => ({ type: 'chicken' })); s.level = 12; s.day = 14; s.statue = true; s.lighthouse = true; s.decor = Array.from({ length: 10 }, () => ({ id: 'gnome' }));
+  s.communityStage = 3; s.transit = [{ zone: 'coop' }, { zone: 'pasture' }];
   const got = newlyEarned(s).map((a) => a.id);
   assert.deepEqual(got.sort(), ACHIEVEMENTS.map((a) => a.id).sort());
   s.ach = got;
