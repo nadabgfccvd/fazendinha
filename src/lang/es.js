@@ -316,6 +316,8 @@ export default {
   'menu.book': 'Almanaque',
   'menu.photo': 'Modo foto',
   'menu.sleep': 'Dormir hasta mañana', 'menu.sleepLater': 'Puedes dormir en la casa después de las 19:00',
+  'birthday.title': ({ n }) => `¡Feliz cumpleaños, granja! Cumple ${n} ${n === 1 ? 'año' : 'años'}`,
+  'birthday.parcel': 'Un regalo: {coins} monedas y 6 × {name}. Fuegos esta noche',
   'rescue.seeds': 'La abuela Mabel vio tu campo vacío y dejó cuatro semillas de trigo en tu puerta.',
   'look.titleNew': 'Tu granja, tu granjero', 'look.title': 'Nombre y aspecto',
   'look.farm': 'Nombre de la granja', 'look.skin': 'Piel', 'look.hair': 'Pelo', 'look.style': 'Peinado', 'look.hat': 'Sombrero', 'look.shirt': 'Camisa', 'look.pants': 'Peto',

@@ -616,6 +616,15 @@ await check('the town square: three stages, neighbourly first gift, and the perk
   s.community = { given: 0 }; s.communityStage = 0; G.community.sync(); s.coins = 1000;
   return (gift && big.qty > 0 && plain.qty > 0 && tipped === 230 && slotsAfter === slotsBefore + 1 && built && ui) || { gift, afterFirst, afterSecond, tipped, slotsBefore, slotsAfter, built, ui, bigQty: big.qty, plainQty: plain.qty, bigCoins: big.coins, plainCoins: plain.coins };
 });
+await check('the farm throws itself a birthday once a year, with a parcel and fireworks', () => {
+  const F = window.__farm, G = F.G, s = G.state, game = G.game, B = F.config.BIRTHDAY;
+  if (G.ui.modal) G.ui.closeModal(); G.mode = 'play';
+  s.day = B.every; s.birthdays = 0; const coins = s.coins, seeds = Object.values(s.seeds).reduce((a, b) => a + b, 0);
+  game.newDay();   // day B.every + 1 is the first birthday
+  const got = s.coins > coins && Object.values(s.seeds).reduce((a, b) => a + b, 0) === seeds + 6 && s.birthdays === 1 && game.fireT > 0 && (s.stats.birthday || 0) === 1;
+  const quiet = (() => { const c = s.coins; game.newDay(); return s.coins === c; })();
+  return (got && quiet) || { got, quiet, coins: s.coins, birthdays: s.birthdays };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;
