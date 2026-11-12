@@ -31,6 +31,8 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
   title screen and in the settings, with Spanish number and clock formats.
 - Two more achievements (**Civic pride** for finishing the square, **Shortcut** for linking the two
   pens), 24 in total.
+- When the last stage of the square is finished, the camera glides over it for a few seconds and
+  then hands control back to the player.
 - **The town square.** A paved square on the south-east grass with a dry fountain, a bench and a
   community board. Everyone chips in over three stages (the board, the fountain, then lanterns and
   bunting); the neighbours add a quarter of your first gift. Each stage gives the whole island
