@@ -292,6 +292,8 @@ export default {
   'ach.beach20': 'Buscatesoros', 'ach.beach20.d': 'Recoge 20 cosas en la playa',
   'ach.decor10': 'Hogar, dulce hogar', 'ach.decor10.d': 'Ten 10 decoraciones en la isla',
   'ach.lighthouse': 'Guardián de la luz', 'ach.lighthouse.d': 'Construye el faro',
+  'ach.square': 'Orgullo del pueblo', 'ach.square.d': 'Termina la plaza',
+  'ach.transit': 'Atajo', 'ach.transit.d': 'Enlaza los dos cercados con puntos de viaje',
   'ach.statue': 'Alondra Dorada', 'ach.statue.d': 'Levanta la estatua',
 
   // ── menú, ayuda, créditos, título ──────────────────────────────────────────

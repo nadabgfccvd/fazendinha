@@ -291,6 +291,8 @@ export default {
   'ach.beach20': 'Catador de conchas', 'ach.beach20.d': 'Pegue 20 coisas na praia',
   'ach.decor10': 'Lar, doce lar', 'ach.decor10.d': 'Tenha 10 decorações na ilha',
   'ach.lighthouse': 'Guardião da luz', 'ach.lighthouse.d': 'Construa o farol',
+  'ach.square': 'Orgulho da praça', 'ach.square.d': 'Conclua a praça da ilha',
+  'ach.transit': 'Atalho', 'ach.transit.d': 'Ligue os dois cercados com pontos de viagem',
   'ach.statue': 'Cotovia Dourada', 'ach.statue.d': 'Erga a estátua',
 
   // ── menu, ajuda, créditos, título ──────────────────────────────────────────

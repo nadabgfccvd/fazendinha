@@ -291,6 +291,8 @@ export default {
   'ach.beach20': 'Beachcomber', 'ach.beach20.d': 'Pick up 20 things on the beach',
   'ach.decor10': 'Home sweet home', 'ach.decor10.d': 'Have 10 decorations on the island',
   'ach.lighthouse': 'Keeper of the light', 'ach.lighthouse.d': 'Build the lighthouse',
+  'ach.square': 'Civic pride', 'ach.square.d': 'Finish the town square',
+  'ach.transit': 'Shortcut', 'ach.transit.d': 'Link the two pens with travel stops',
   'ach.statue': 'Golden Meadowlark', 'ach.statue.d': 'Raise the statue',
 
   // ── menu, help, credits, title ─────────────────────────────────────────────

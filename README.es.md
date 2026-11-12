@@ -67,7 +67,7 @@ portugués de Brasil o español) y se cambia en la pantalla de título; `?lang=e
 - Un tablón del pueblo que reconstruye la plaza en tres etapas, cada una con una ventaja para toda la isla
 - Puntos de viaje que enlazan el gallinero y el prado
 - Cosas del mar: conchas, estrellas y mensajes en botellas que aparecen cada mañana
-- 28 objetivos con flecha, 15 niveles, 22 logros y un almanaque con todo lo cultivado, hecho y pescado
+- 28 objetivos con flecha, 15 niveles, 24 logros y un almanaque con todo lo cultivado, hecho y pescado
 - Decoración: macetas, vallas, bancos, farolas, un enano de jardín… y un faro para construir
 
 **Tuyo**
