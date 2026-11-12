@@ -55,6 +55,8 @@ portugués de Brasil o español) y se cambia en la pantalla de título; `?lang=e
 - Día y noche, lluvia y arcoíris, tormentas de verano, nieve, luciérnagas, mariposas, gaviotas,
   hojas que caen, delfines, viento en la hierba
 - Una feria el segundo día de cada estación, con precios especiales y fuegos artificiales
+- Un informe al despertar, con los números de ayer y el tiempo que viene
+- Un cumpleaños de la granja una vez al año, con regalo y fuegos artificiales
 
 **Qué hacer**
 - Tres talleres: el molino, la cocina de la casa y el granero, con 13 recetas (harina, pan, tarta de
