@@ -21,6 +21,7 @@ externos: todos os modelos, ícones, texturas, sons e músicas são gerados por 
 | ![Três fazendas](docs/img/slots.jpg) | ![Conquistas](docs/img/achievements.jpg) |
 | ![O minimapa](docs/img/minimap.jpg) | ![A ilha num dia de festa](docs/img/island.jpg) |
 | ![O álbum de fotos](docs/img/album.jpg) | ![A cozinha da casa](docs/img/kitchen.jpg) |
+| ![A praça da ilha](docs/img/square.jpg) | ![O farol à noite](docs/img/lighthouse.jpg) |
 
 ## Como jogar
 

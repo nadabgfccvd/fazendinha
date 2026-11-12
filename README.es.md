@@ -15,6 +15,7 @@ externos: todos los modelos, iconos, texturas, sonidos y canciones se generan po
 | ![Invierno](docs/img/winter.jpg) | ![El faro de noche](docs/img/lighthouse.jpg) |
 | ![La cocina de la casa](docs/img/kitchen.jpg) | ![Pescando en el embarcadero](docs/img/fishing.jpg) |
 | ![El almanaque](docs/img/almanac.jpg) | ![Diseña a tu granjero](docs/img/look.jpg) |
+| ![La plaza del pueblo](docs/img/square.jpg) | ![El faro de noche](docs/img/lighthouse.jpg) |
 | ![Decoración](docs/img/decor.jpg) | ![Tres granjas](docs/img/slots.jpg) |
 | ![El minimapa](docs/img/minimap.jpg) | ![Un día de feria](docs/img/island.jpg) |
 
