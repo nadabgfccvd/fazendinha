@@ -95,7 +95,7 @@ export class UI {
       <div id="title" class="hidden"></div>
       <div id="fade"></div>`;
     this.el = {};
-    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'season', 'status', 'bulk', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins', 'fish', 'f-msg', 'f-reel', 'f-zone', 'f-fish', 'f-prog', 'place', 'pl-msg']) this.el[id] = document.getElementById(id);
+    for (const id of ['hud', 'coins', 'lv', 'xpbar', 'xptxt', 'q-idx', 'q-rew', 'q-text', 'q-fill', 'q-tip', 'quest', 'wx', 'day', 'time', 'season', 'clock', 'status', 'bulk', 'toasts', 'b-sound', 'bag', 'bag-v', 'chips', 'bag-empty', 'prompt', 'wfill', 'wtxt', 'water', 'slots', 'tip', 'floats', 'banner', 'modal', 'title', 'fade', 'p-coins', 'fish', 'f-msg', 'f-reel', 'f-zone', 'f-fish', 'f-prog', 'place', 'pl-msg']) this.el[id] = document.getElementById(id);
     this.slotEls = [...this.el.slots.children]; this.chipEls = {}; for (const c of this.el.chips.children) this.chipEls[c.dataset.item] = c;
 
     this.el.slots.addEventListener('click', (e) => {
@@ -110,6 +110,7 @@ export class UI {
     this.el.bag.classList.toggle('min', this.bagMin);
     this.el.place.addEventListener('click', (e) => { const b = e.target.closest('[data-pl]'); if (!b) return; if (b.dataset.pl === 'turn') G.decor.turn(1); else G.decor.end(); });
     $('#f-stop').addEventListener('click', () => { G.audio.play('click'); G.fishing.end(); });
+    this.el.clock.addEventListener('click', () => { G.audio.init(); const w = this.forecastChime(); this.toast(t('wx.say', { wx: t('wx.' + w) }), 'info', 2.5); });
     this.el.bulk.addEventListener('click', (e) => { const b = e.target.closest('[data-bulk]'); if (b) { G.audio.play('click'); G.controls.queueAll(b.dataset.bulk); } });
     $('#b-book').addEventListener('click', () => { G.audio.play('click'); this.openBook(); });
     $('#b-sound').addEventListener('click', () => this.toggleSound());
@@ -249,6 +250,10 @@ export class UI {
     this.fishMsg(t('fish.caught', { name: itemName(id), cm }) + (first ? ' — ' + t('fish.new') : record ? ' — ' + t('fish.record') : ''), 'caught');
     this.toast(`${this.img(id, 'ti')}<b>${esc(itemName(id))}</b> ${cm} cm${first ? ` <em>${t('fish.new')}</em>` : record ? ` <em>${t('fish.record')}</em>` : ''}`, 'good catch', 3.5);
   }
+
+  /** The three-note forecast signature (also on demand, from the clock). */
+  /** Today's forecast if there is one, otherwise tomorrow's. */
+  forecastChime() { const s = G.state; if (!s) return 'clear'; const w = (s.rain && s.rain.kind) || s.forecast || 'clear'; G.audio.forecast(w); return w; }
 
   // ── pop-ups ────────────────────────────────────────────────────────────────
   toast(html, kind = 'info', secs = 3) {

@@ -493,6 +493,7 @@ export class Game {
     s.mark = { earned: st.earned || 0, harvest: st.harvest || 0, order: st.order || 0, fish: st.fish || 0, make: st.make || 0 };
     if (this.sleeping) {
       const fest = festivalOf(s.day);
+      G.ui.forecastChime();   // the three-note signature of today's weather
       this.pendingReport = { day: s.day, season, yesterday: did, forecast: s.forecast, weather: kind, festival: fest ? fest.id : null, seasonChanged: season !== G.season };
     } else G.ui.toast(`${did.coins > 0 || did.harvest > 0 ? t('day.yesterday', { coins: fmtNum(did.coins), harvest: fmtNum(did.harvest) }) + '<br>' : ''}${t('day.tomorrow', { wx: t('wx.' + (s.forecast || 'clear')) })}`, 'info', 6.5);
     if (season !== G.season) {   // a new season: the island changes its clothes
