@@ -34,6 +34,7 @@ const SEASON_ICON = {
   autumn: '<svg viewBox="0 0 24 24"><path d="M12 2.8c4.9 2.3 7.9 6.2 7.3 10.9-.5 3.7-3.3 6-7.3 7-4-1-6.8-3.3-7.3-7C4.1 9 7.1 5.1 12 2.800z" fill="#ee8a2c"/><path d="M12 6.5v15M12 11l-3-2.6M12 14.5l3.4-3M12 17.5l-3-2.4" fill="none" stroke="#b5561a" stroke-width="1.4" stroke-linecap="round"/></svg>',
   winter: '<svg viewBox="0 0 24 24"><g fill="none" stroke="#5aa9e6" stroke-width="2" stroke-linecap="round"><path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4L4 16.600M12 6.200l-2.300-1.900M12 6.200l2.300-1.900M12 17.800l-2.300 1.900M12 17.800l2.300 1.900"/></g></svg>',
 };
+ICON.save = svg('<path d="M5 4h11l3 3v13H5z"/><path d="M8.5 4v5h6V4M8 15h8"/>');
 ICON.book = svg('<path d="M4.5 5.200c2.600-1 5-1 7.500.300 2.500-1.300 4.900-1.300 7.500-.300v13.300c-2.600-1-5-1-7.500.300-2.500-1.300-4.900-1.300-7.500-.300z" fill="none"/><path d="M12 5.500v13.300"/>');
 ICON.trophy = '<svg viewBox="0 0 24 24"><path d="M7 3.500h10v5.200a5 5 0 01-10 0z" fill="currentColor"/><path d="M7 5H4.200c0 3 1.200 4.600 3.300 5M17 5h2.800c0 3-1.200 4.600-3.300 5" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M12 13.500v3.300M8.200 20.500h7.600M9.500 17h5v3.500h-5z" fill="currentColor" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/></svg>';
 ICON.star = '<svg viewBox="0 0 24 24"><path d="M12 2.800l2.700 5.700 6.200.800-4.500 4.300 1.100 6.200L12 16.800 6.500 19.800l1.100-6.200L3.100 9.300l6.200-.800z" fill="#ffc93c" stroke="#c98a0c" stroke-width="1.300" stroke-linejoin="round"/></svg>';
@@ -216,6 +217,15 @@ export class UI {
     el.bulk.classList.toggle('hidden', !c.ripe && !c.thirsty);
     el.bulk.querySelector('[data-bulk="harvest"]').classList.toggle('hidden', !c.ripe);
     el.bulk.querySelector('[data-bulk="water"]').classList.toggle('hidden', !c.thirsty || s.water <= 0);
+  }
+
+  /** Save on demand (Ctrl/Cmd+S, the pause menu): says what happened, once. */
+  saveNow() {
+    const ok = G.game.save(), ago = G.game.savedAgo();
+    this.toast(ok ? t('save.done', { when: ago ? t('save.ago', { when: ago }) : '' }) : t('save.failed'), ok ? 'good' : 'bad', ok ? 2.5 : 9);
+    if (this.modal) this.toastOver(ok ? t('save.done', { when: '' }) : t('save.failed'), ok ? 'good' : 'bad');
+    G.audio.play(ok ? 'click' : 'error');
+    return ok;
   }
 
   // ── placing decorations ────────────────────────────────────────────────────
@@ -591,6 +601,7 @@ export class UI {
     const vol = (kind, on) => `<div class="opt"><span>${t('set.' + kind)}</span><div class="vol">${seg(kind, on ? '1' : '0', onoff)}<input type="range" min="0" max="100" step="5" value="${Math.round(prefs[kind + 'Vol'] * 100)}" data-vol="${kind}" aria-label="${esc(t('set.' + kind))}"></div></div>`;
     this.sheet('settings', t('set.title'), `
       <div class="menu settings">
+        <p class="save-state ${G.game.saveState && G.game.saveState.ok ? 'ok' : 'bad'}">${ICON.save} ${t((G.game.saveState && G.game.saveState.ok) ? 'save.state.ok' : 'save.state.bad', { when: G.game.savedAgo() ? t('save.ago', { when: G.game.savedAgo() }) : t('save.never'), farm: G.game.slot() + 1 })}</p>
         <div class="opt"><span>${t('menu.language')}</span>${this.langButtons()}</div>
         ${vol('sfx', a.sfxOn)}${vol('music', a.musicOn)}
         <div class="opt"><span>${t('set.graphics')}</span>${seg('quality', prefs.quality, ['auto', 'high', 'medium', 'low'].map((q) => [q, t('set.q.' + q)]))}</div>
@@ -603,7 +614,7 @@ export class UI {
         <div class="opt"><span>${t('set.contrast')}</span>${seg('contrast', prefs.contrast ? '1' : '0', onoff)}</div>
         <div class="opt"><span>${t('set.colorblind')}</span>${seg('colorblind', prefs.colorblind ? '1' : '0', onoff)}</div>
         ${G.mode === 'title' ? '' : `<button class="btn big alt" data-act="lookopen">${t('set.look')}</button>`}
-        <button class="btn big alt" data-act="data">${t('set.export')}</button>
+        <div class="two"><button class="btn alt" data-act="data">${t('set.export')}</button><button class="btn alt" data-act="reset">${t('set.reset')}</button></div>
         <button class="btn big" data-act="${G.mode === 'title' ? 'close' : 'menu'}">${t('data.back')}</button>
       </div>`, 'narrow');
   }
@@ -710,6 +721,8 @@ export class UI {
       case 'hints': setPref('hints', id === '1'); a.play('click'); this.openSettings(); return;
       case 'uiscale': setPref('uiScale', +id); document.documentElement.style.setProperty('--ui', +id); a.play('click'); this.openSettings(); return;
       case 'fps': setPref('fps', id === '1'); a.play('click'); this.openSettings(); return;
+      case 'reset': b.dataset.act = 'reset2'; b.textContent = t('set.resetConfirm'); a.play('error'); return;
+      case 'reset2': window.__resetPrefs = true; location.reload(); return;
       case 'keys': this.closeModal(); a.play('click'); this.openKeys(); return;
       case 'contrast': setPref('contrast', id === '1'); this.a11y(); a.play('click'); this.openSettings(); return;
       case 'colorblind': setPref('colorblind', id === '1'); this.a11y(); a.play('click'); this.openSettings(); return;
@@ -729,7 +742,7 @@ export class UI {
         a.play('click'); return;
       }
       case 'import': this.importSave($('#save-in', this.el.modal).value); return;
-      case 'save': this.toast(t(game.save() ? 'menu.saved' : 'menu.noSave'), game.hasSave() ? 'good' : 'info', 3.5); a.play('click'); this.closeModal(); return;
+      case 'save': a.play('click'); this.saveNow(); this.closeModal(); return;
       case 'newfarm': b.dataset.act = 'newfarm2'; b.textContent = t('menu.newConfirm'); a.play('error'); return;
       case 'lang': a.play('click'); setLang(id); return;
       case 'newfarm2': this.modal = null; this.el.modal.className = 'hidden'; this.el.modal.innerHTML = ''; if (this.onTitle) this.onTitle('new'); return;

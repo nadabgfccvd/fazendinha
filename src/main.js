@@ -35,6 +35,8 @@ import { QUESTS } from './quests.js';
 async function boot() {
   const canvas = document.getElementById('game'), root = document.getElementById('ui');
   initLang();
+  // "Reset settings" clears the saved preferences, then reloads
+  try { if (window.__resetPrefs) { localStorage.removeItem('meadowlark-prefs'); } } catch (e) { /* ignore */ }
   // the UI font is embedded; make sure it is ready before any canvas text is drawn
   try { await Promise.race([document.fonts.load('700 40px Fredoka'), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* ignore */ }
 

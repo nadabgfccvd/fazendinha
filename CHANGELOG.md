@@ -14,6 +14,9 @@ See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
   lonely stop does nothing.
 - **High contrast** now also restyles sheets, segmented controls and forms (it was mostly the HUD
   before).
+- **Saving you can trust:** Ctrl/Cmd+S saves on demand; the settings sheet shows when the farm was
+  last saved (or that this browser will not store it, with a pointer to export); a failed or truncated
+  write is reported once and recovers by itself; **Reset settings** restores every preference.
 - A PR workflow (`tools/pr.mjs`) that checks previous PRs, waits for CI and merges only green ones,
   a pull-request template, and a session log.
 
