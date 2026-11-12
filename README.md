@@ -35,7 +35,7 @@ icon, texture, sound and song is generated in code.
 | Market · almanac | `B` · `J` |
 | Photo mode | `C` — fly the camera, pick the hour, season, weather and a filter, save a PNG or keep it in the photo album |
 | Menu · mute · hide HUD · mini-map | `Esc` · `M` · `H` · `N` |
-| All the controls in one sheet | `F1` or the pause menu |
+| Save now · all the controls in one sheet | `Ctrl`/`Cmd`+`S` · `F1` |
 
 Crops only grow in wet soil. Refill the watering can at the **well** or the **pond**; rain and snow
 water everything for free. Sell at the **Market**, buy seeds, animals and upgrades, fill your

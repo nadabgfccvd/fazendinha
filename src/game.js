@@ -14,7 +14,7 @@ import { newlyEarned } from './achievements.js';
 const OLD_WHO = { 'Granny Mabel': 'mabel', 'Chef Otto': 'otto', 'Captain Finn': 'finn', 'Miss Clover': 'clover', 'Baker Bo': 'bo', 'Old Pete': 'pete', 'Dr. Juniper': 'juniper', 'Little Wren': 'wren', 'Mayor Plum': 'plum', 'Farmer Hazel': 'hazel' };
 
 export class Game {
-  constructor() { this.saveT = 0; this.prevHour = 8; this.sleeping = false; this.fireT = 0; this.boltT = 3; this.thunderT = 0; this.statueCollider = { x: L.statue.x, z: L.statue.z, r: 1.15 }; }
+  constructor() { this.saveState = { ok: true, at: 0, tries: 0 }; this.saveT = 0; this.prevHour = 8; this.sleeping = false; this.fireT = 0; this.boltT = 3; this.thunderT = 0; this.statueCollider = { x: L.statue.x, z: L.statue.z, r: 1.15 }; }
 
   fresh() {
     const seeds = {}, inv = {};
@@ -73,9 +73,32 @@ export class Game {
     if (G.mode !== 'title') { G.animals.store(); G.state.px = +G.player.pos.x.toFixed(2); G.state.pz = +G.player.pos.z.toFixed(2); }
     return JSON.stringify(G.state);
   }
+  /**
+   * Write the farm to its slot. Returns true when the browser kept it. A failed write is remembered
+   * (the next attempt is automatic) and only reported once, so a broken storage cannot spam the HUD.
+   */
   save() {
     if (!G.state || G.mode === 'title') return false;
-    try { localStorage.setItem(this.key(), this.snapshot()); return true; } catch (e) { return false; }
+    const raw = this.snapshot();
+    try {
+      localStorage.setItem(this.key(), raw);
+      const back = localStorage.getItem(this.key());
+      if (!back || back.length < raw.length * 0.9) throw new Error('short write');   // quotas sometimes truncate
+      this.saveState = { ok: true, at: Date.now(), tries: 0, size: raw.length };
+      return true;
+    } catch (e) {
+      const first = !this.saveState || this.saveState.ok !== false;
+      this.saveState = { ok: false, at: this.saveState ? this.saveState.at : 0, tries: (this.saveState ? this.saveState.tries : 0) + 1, size: raw.length, error: String(e && e.message || e).slice(0, 80) };
+      if (first && G.ui && G.ui.toast) G.ui.toast(t('save.failed'), 'bad', 9);
+      return false;
+    }
+  }
+  /** "just now" / "4 minutes ago" for the last successful save. */
+  savedAgo(now = Date.now()) {
+    const st = this.saveState; if (!st || !st.at) return null;
+    const s = Math.round((now - st.at) / 1000);
+    if (s < 5) return 'now'; if (s < 90) return Math.round(s) + 's'; if (s < 5400) return Math.round(s / 60) + 'm';
+    return Math.round(s / 3600) + 'h';
   }
   /** A copy-and-paste save code (works even where the browser refuses to store anything). */
   exportCode() { return 'MLF1.' + btoa(unescape(encodeURIComponent(this.snapshot()))); }

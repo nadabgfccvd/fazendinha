@@ -158,6 +158,7 @@ export class Controls {
   keydown(e) {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     const k = e.code;
+    if ((e.ctrlKey || e.metaKey) && k === 'KeyS') { e.preventDefault(); if (!e.repeat && G.state && G.mode !== 'title') G.ui.saveNow(); return; }
     if (G.mode === 'place') { e.preventDefault(); if (e.repeat) return; if (k === 'Escape' || k === 'Enter') G.decor.end(); else if (k === 'KeyR' || k === 'KeyE') G.decor.turn(1); else if (k === 'KeyQ') G.decor.turn(-1); return; }
     if (G.mode === 'transit') { e.preventDefault(); if (!e.repeat && (k === 'Escape' || k === 'Enter')) G.transit.end(); return; }
     if (G.mode === 'photo') { if (!e.repeat && G.photo.key(k)) { e.preventDefault(); return; } this.keys.add(k); if (MOVE[k] || k === 'Space') e.preventDefault(); return; }

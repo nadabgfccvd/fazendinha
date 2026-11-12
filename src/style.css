@@ -344,6 +344,8 @@ em.up { font-style: normal; background: #fff0c2; color: #b47400; border-radius: 
 .contrast #modal .sh-head h2 { text-shadow: 0 .08em 0 #6b2018, 0 0 .3em #6b2018; }
 .contrast .btn.alt { border: .14em solid #6b4226; }
 .card.travel { display: grid; place-items: center; text-align: center; } .card.travel .ticon { display: inline-grid; place-items: center; width: 3.6em; height: 3.6em; border-radius: 50%; background: #e9ffdc; color: #3f8f2c; } .card.travel .ticon svg { width: 2em; height: 2em; }
+.save-state { display: flex; align-items: center; gap: .4em; margin: 0 0 .3em; padding: .35em .7em; border-radius: .8em; font-size: .86em; font-weight: 500; background: #e2f4d2; color: #3f8f2c; } .save-state svg { width: 1.1em; height: 1.1em; }
+.save-state.bad { background: #fde3dc; color: var(--red-d); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(20em, 1fr)); gap: .4em 1em; }
 .k-row { display: flex; align-items: center; gap: .5em; padding: .35em .5em; border-bottom: .1em dashed var(--line); font-size: .92em; }
 .k-row span { margin-left: auto; text-align: right; color: var(--ink2); font-weight: 500; }

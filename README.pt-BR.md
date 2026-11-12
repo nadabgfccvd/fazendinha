@@ -35,7 +35,7 @@ externos: todos os modelos, ícones, texturas, sons e músicas são gerados por 
 | Mercado · almanaque | `B` · `J` |
 | Modo foto | `C` — voe com a câmera, escolha hora, estação, clima e um filtro, salve um PNG ou guarde no álbum |
 | Menu · som · esconder a interface · minimapa | `Esc` · `M` · `H` · `N` |
-| Todos os controles numa folha | `F1` ou o menu de pausa |
+| Salvar agora · todos os controles numa folha | `Ctrl`/`Cmd`+`S` · `F1` |
 
 As plantas só crescem em terra molhada. Encha o regador no **poço** ou no **lago**; chuva e neve
 regam tudo de graça. Venda no **Mercado**, compre sementes, animais e melhorias, atenda os pedidos

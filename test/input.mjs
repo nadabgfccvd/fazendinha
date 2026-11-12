@@ -89,6 +89,10 @@ ok('buying a seed with a click costs coins', await G((c) => window.__farm.G.stat
 await page.keyboard.press('Escape');
 ok('Esc closes the market', await G(() => window.__farm.G.mode === 'play'));
 
+// Ctrl+S saves from the keyboard
+await page.keyboard.press('Control+KeyS');
+ok('Ctrl+S saves the farm', await G(() => window.__farm.G.game.saveState.ok === true));
+
 // the mini-map toggles with N
 const mapBefore = await G(() => !document.getElementById('minimap').classList.contains('hidden'));
 await page.keyboard.press('KeyN');

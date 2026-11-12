@@ -507,6 +507,26 @@ await check('travel stops: place one in each pen and travel between them', () =>
     return (refuse && first === null && second === null && placed && lands && tripped && lonely) || { outOfZone, locked, first, again, second, placed, lands, tripped, lonely, coins: s.coins };
   });
 });
+await check('saving: Ctrl+S saves, a broken storage is reported once and recovers, settings can be reset', () => {
+  const F = window.__farm, G = F.G, game = G.game;
+  if (G.ui.modal) G.ui.closeModal(); G.mode = 'play';
+  const original = Storage.prototype.setItem, originalGet = Storage.prototype.getItem;
+  const okSave = game.save() === true && game.saveState.ok === true && /now|0s/.test(game.savedAgo() || '');
+  Storage.prototype.setItem = () => { throw new Error('quota'); };
+  let reported = 0; const toast = G.ui.toast.bind(G.ui); G.ui.toast = (html, kind, secs) => { if (String(html).includes('Saving is not possible')) reported++; return toast(html, kind, secs); };
+  const failed = game.save() === false && game.saveState.ok === false && game.saveState.tries === 1;
+  game.save(); const once = reported === 1;   // a second failure must not toast again
+  const status = (G.ui.openSettings(), document.querySelector('#modal .save-state').classList.contains('bad')); G.ui.closeModal();
+  Storage.prototype.setItem = original; G.ui.toast = toast;
+  const recovered = game.save() === true && game.saveState.ok === true && reported === 1;
+  const savedViaKey = (() => { G.mode = 'play'; G.controls.keydown({ code: 'KeyS', ctrlKey: true, preventDefault() {}, repeat: false, target: document.body }); return game.saveState.ok === true; })();
+  // a truncated write counts as a failure too
+  Storage.prototype.getItem = () => 'short'; const trunc = game.save() === false;
+  Storage.prototype.getItem = originalGet;
+  G.ui.openSettings(); const hasReset = !!document.querySelector('#modal [data-act="reset"]'); G.ui.closeModal();
+  game.save();
+  return (okSave && failed && once && status && recovered && savedViaKey && trunc && hasReset) || { okSave, failed, once, status, recovered, savedViaKey, trunc, hasReset, st: game.saveState };
+});
 await check('version-1 saves migrate: goal index becomes a list of finished goals', () => {
   const G = window.__farm.G, old = JSON.parse(G.game.snapshot());
   old.v = 1; old.quest = 9; delete old.qdone; delete old.shops; delete old.slots;
