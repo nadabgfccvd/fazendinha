@@ -125,7 +125,35 @@ export class UI {
     this.el.banner.addEventListener('animationend', () => this.el.banner.classList.remove('show'));
     // HUD buttons must never take keyboard focus (Space / Enter belong to the game)
     this.el.hud.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+    this.a11y();
     this.soundIcon();
+  }
+  /** Apply the accessibility preferences to the HUD and give every titled button a name. */
+  a11y() {
+    this.root.classList.toggle('contrast', !!prefs.contrast);
+    this.root.classList.toggle('cb', !!prefs.colorblind);
+    for (const b of this.root.querySelectorAll('button[title]')) b.setAttribute('aria-label', b.title);
+    this.el.hud.setAttribute('role', 'region'); this.el.hud.setAttribute('aria-label', t('a11y.hud'));
+  }
+
+  /** All the ways to play, in one sheet (F1 or the pause menu). */
+  openKeys() {
+    if (G.mode !== 'title') G.mode = 'menu';   // pause the farm while reading
+    const k = (x) => `<kbd>${x}</kbd>`;
+    const rows = [
+      [k('W') + k('A') + k('S') + k('D') + ' / ' + k('↑') + k('↓') + k('←') + k('→'), t('keys.move')],
+      [k('Space') + ' / ' + k('Enter') + ' / ' + k('F'), t('keys.act')],
+      [k('1') + '…' + k('8') + ' · ' + k('9') + ' · ' + k('0') + ' / ' + k('X'), t('keys.tools')],
+      [k('G') + ' · ' + k('V'), t('keys.bulk')],
+      [t('keys.drag') + ' · ' + t('keys.scroll') + ' · ' + k('Q') + k('E'), t('keys.camera')],
+      [k('B') + ' · ' + k('J') + ' · ' + k('N') + ' · ' + k('C'), t('keys.panels')],
+      [k('Esc') + ' / ' + k('P') + ' · ' + k('M') + ' · ' + k('H'), t('keys.system')],
+      [k('F1'), t('keys.keys')],
+      [k('Tab') + ' / ' + k('Enter'), t('keys.sheets')],
+      [k('R') + ' · ' + k('Esc'), t('keys.place')],
+      [t('keys.touchKey'), t('keys.touch')],
+    ];
+    this.sheet('keys', t('keys.title'), `<div class="keys">${rows.map(([a, b]) => `<div class="k-row">${a}<span>${b}</span></div>`).join('')}</div><p class="hint">${t('keys.note')}</p><div class="center"><button class="btn big" data-act="close">${t('help.go')}</button></div>`, 'wide');
   }
 
   // ── HUD refresh ────────────────────────────────────────────────────────────
@@ -307,6 +335,7 @@ export class UI {
     if (code === 'Escape' || code === 'KeyP') { if (G.mode === 'play') this.openMenu(); return true; }
     if (code === 'KeyH' && G.mode === 'play') { this.hudOff = !this.hudOff; this.root.classList.toggle('nohud', this.hudOff); return true; }
     if (code === 'KeyB' && G.mode === 'play') { G.game.openMarket(); return true; }
+    if ((code === 'F1' || code === 'KeyK') && (G.mode === 'play' || G.mode === 'menu')) { G.audio.play('click'); this.openKeys(); return true; }
     if (code === 'KeyN' && G.mode === 'play') { G.audio.play('click'); G.minimap.toggle(); G.ui.toast(G.minimap.on ? t('map.on') : t('map.off'), 'info', 2); return true; }
     if (code === 'KeyG' && G.mode === 'play') { G.audio.play('click'); G.controls.queueAll('harvest'); return true; }
     if (code === 'KeyV' && G.mode === 'play') { G.audio.play('click'); G.controls.queueAll('water'); return true; }
@@ -324,6 +353,7 @@ export class UI {
     this.modal = kind; this.setHot(null, false, null);
     this.el.modal.className = opening ? 'opening' : '';
     this.el.modal.innerHTML = `<div class="sheet ${cls}${opening ? ' pop' : ''}"><div class="sh-head"><h2>${title}</h2><button class="x" data-act="close" title="${esc(t('ui.close'))}">${ICON.close}</button></div><div class="sh-body">${body}</div></div>`;
+    this.a11y();
   }
   closeModal() {
     if (!this.modal) return;
@@ -541,6 +571,7 @@ export class UI {
       <div class="menu">
         <button class="btn big" data-act="close">${t('menu.back')}</button>
         <button class="btn big alt" data-act="help">${t('menu.how')}</button>
+        <button class="btn big alt" data-act="keys">${t('keys.open')}</button>
         <div class="two"><button class="btn alt" data-act="book">${t('menu.book')}</button><button class="btn alt" data-act="settings">${t('menu.settings')}</button></div>
         <div class="two"><button class="btn alt" data-act="photo">${t('menu.photo')}</button><button class="btn alt" data-act="save">${t('menu.save')}</button></div>
         <button class="btn big red" data-act="newfarm">${t('menu.new')}</button>
@@ -565,6 +596,8 @@ export class UI {
         <div class="opt"><span>${t('set.ui')}</span>${seg('uiscale', String(prefs.uiScale), [['0.88', t('set.ui.s')], ['1', t('set.ui.m')], ['1.18', t('set.ui.l')]])}</div>
         <div class="opt"><span>${t('set.fps')}</span>${seg('fps', prefs.fps ? '1' : '0', onoff)}</div>
         <div class="opt"><span>${t('set.map')}</span>${seg('map', G.minimap.on ? '1' : '0', onoff)}</div>
+        <div class="opt"><span>${t('set.contrast')}</span>${seg('contrast', prefs.contrast ? '1' : '0', onoff)}</div>
+        <div class="opt"><span>${t('set.colorblind')}</span>${seg('colorblind', prefs.colorblind ? '1' : '0', onoff)}</div>
         ${G.mode === 'title' ? '' : `<button class="btn big alt" data-act="lookopen">${t('set.look')}</button>`}
         <button class="btn big alt" data-act="data">${t('set.export')}</button>
         <button class="btn big" data-act="${G.mode === 'title' ? 'close' : 'menu'}">${t('data.back')}</button>
@@ -629,7 +662,7 @@ export class UI {
     if (title) this.showTitle(this.titleHasSave);
     this.refresh(true);
     if (modal === 'menu') this.openMenu(); else if (modal === 'help') this.openHelp(this.helpBrief); else if (modal === 'market') this.renderMarket(); else if (modal === 'credits') this.credits();
-    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook(); else if (modal === 'report') this.openReport(this.report); else if (modal === 'photoview') { this.bookTab = 'photos'; this.renderBook(); } else if (modal === 'look') this.openLook(this.lookFirst);
+    else if (modal === 'settings') this.openSettings(); else if (modal === 'data') this.openData(); else if (modal === 'shop') this.renderShop(); else if (modal === 'book') this.renderBook(); else if (modal === 'report') this.openReport(this.report); else if (modal === 'photoview') { this.bookTab = 'photos'; this.renderBook(); } else if (modal === 'keys') this.openKeys(); else if (modal === 'look') this.openLook(this.lookFirst);
   }
   modalClick(e) {
     if (e.target === this.el.modal) { if (this.modal !== 'credits') this.closeModal(); return; }
@@ -672,6 +705,9 @@ export class UI {
       case 'hints': setPref('hints', id === '1'); a.play('click'); this.openSettings(); return;
       case 'uiscale': setPref('uiScale', +id); document.documentElement.style.setProperty('--ui', +id); a.play('click'); this.openSettings(); return;
       case 'fps': setPref('fps', id === '1'); a.play('click'); this.openSettings(); return;
+      case 'keys': this.closeModal(); a.play('click'); this.openKeys(); return;
+      case 'contrast': setPref('contrast', id === '1'); this.a11y(); a.play('click'); this.openSettings(); return;
+      case 'colorblind': setPref('colorblind', id === '1'); this.a11y(); a.play('click'); this.openSettings(); return;
       case 'map': G.minimap.on = id === '1'; setPref('map', G.minimap.on); G.minimap.apply(); a.play('click'); this.openSettings(); return;
       case 'copy': {
         const ta = $('#save-out', this.el.modal); ta.focus(); ta.select();

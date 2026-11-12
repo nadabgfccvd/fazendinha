@@ -59,6 +59,27 @@ await check('mini-map: draws the island, follows the farmer, and toggles', () =>
   G.player.place(F.config.L.spawn.x, F.config.L.spawn.z, 0);
   return (visible && land !== sea && land !== '0,0,0' && moved && off && on) || { visible, land, sea, moved, off, on };
 });
+await check('accessibility: contrast and colour-blind switches, named buttons, shortcut sheet', () => {
+  const F = window.__farm, G = F.G, ui = G.ui;
+  if (ui.modal) ui.closeModal(); G.fishing.end(); G.decor.end(); G.photo.exit(); G.mode = 'play';
+  ui.openSettings();
+  const rows = [...document.querySelectorAll('#modal .opt')].map((r) => r.textContent);
+  const has = rows.some((r) => r.includes('High contrast')) && rows.some((r) => r.includes('Colour-blind'));
+  document.querySelector('#modal [data-act="contrast"][data-id="1"]').click();
+  document.querySelector('#modal [data-act="colorblind"][data-id="1"]').click();
+  const classes = ui.root.classList.contains('contrast') && ui.root.classList.contains('cb');
+  const named = [...ui.root.querySelectorAll('button[title]')].every((b) => b.getAttribute('aria-label') === b.title) && ui.el.hud.getAttribute('role') === 'region';
+  ui.closeModal(); G.mode = 'play';
+  const viaKey = ui.key('F1') === true && ui.modal === 'keys' && G.mode === 'menu';
+  const sheet = document.querySelectorAll('#modal .keys .k-row').length;
+  ui.closeModal();
+  // restore the normal look for the rest of this page's checks
+  ui.openSettings();
+  document.querySelector('#modal [data-act="contrast"][data-id="0"]').click();
+  document.querySelector('#modal [data-act="colorblind"][data-id="0"]').click();
+  ui.closeModal(); G.mode = 'play';
+  return (has && classes && named && viaKey && sheet >= 10 && G.mode === 'play') || { has, classes, named, viaKey, sheet, mode: G.mode };
+});
 await check('starting a new game enters play mode', () => { const F = window.__farm; F.G.state.help = true; F.startPlay(); F.G.guide.update(1, 0); if (!F.G.guide.has) return 'no goal pointer for the first goal'; for (let i = 0; i < 30; i++) F.step(1 / 30); return F.G.mode === 'play' && F.G.state.coins === 40; });
 await check('till → plant → water → grow → harvest', () => {
   const F = window.__farm, G = F.G, s = G.state, i = G.farm.plotOf.findIndex((p) => p === 0);

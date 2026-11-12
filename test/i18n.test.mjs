@@ -70,7 +70,7 @@ test('keys built from a prefix have an entry for every id they can be built with
     ...['items', 'fish', 'ach', 'stats', 'photos'].map((x) => 'book.tab.' + x), ...['sea', 'pond'].flatMap((x) => ['fish.spot.' + x, 'fish.hint.' + x, 'fish.at.' + x]),
     ...['day', 'night', 'any'].map((x) => 'fish.time.' + x), ...['spot', 'blocks', 'coins', 'full', 'unknown'].map((x) => 'decor.no.' + x),
     ...['harvest', 'water', 'plant', 'idle', 'home'].map((x) => 'hand.work.' + x), ...[1, 2, 3, 4, 5, 6].map((n) => 'beach.note.' + n),
-    ...['auto', 'high', 'medium', 'low'].map((x) => 'set.q.' + x), ...['clear', 'rain', 'snow'].map((x) => 'photo.w.' + x), ...['none', 'warm', 'cool', 'mono', 'retro'].map((x) => 'photo.f.' + x),
+    ...['auto', 'high', 'medium', 'low'].map((x) => 'set.q.' + x), ...['title','open','keys','move','act','tools','bulk','drag','scroll','camera','panels','system','sheets','place','touchKey','touch','note'].map((x) => 'keys.' + x), ...['clear', 'rain', 'snow'].map((x) => 'photo.w.' + x), ...['none', 'warm', 'cool', 'mono', 'retro'].map((x) => 'photo.f.' + x),
     ...cfg.LOOKS.style.map((x) => 'look.style.' + x), ...cfg.LOOKS.hat.map((x) => 'look.hat.' + x),
     ...['farm', 'move', 'tools', 'water', 'market', 'shops', 'fish', 'camera', 'sleep', 'seasons', 'goal'].flatMap((x) => ['help.' + x, `help.${x}.h`]),
   ];

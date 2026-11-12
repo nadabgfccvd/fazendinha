@@ -35,6 +35,7 @@ externos: todos os modelos, ícones, texturas, sons e músicas são gerados por 
 | Mercado · almanaque | `B` · `J` |
 | Modo foto | `C` — voe com a câmera, escolha hora, estação, clima e um filtro, salve um PNG ou guarde no álbum |
 | Menu · som · esconder a interface · minimapa | `Esc` · `M` · `H` · `N` |
+| Todos os controles numa folha | `F1` ou o menu de pausa |
 
 As plantas só crescem em terra molhada. Encha o regador no **poço** ou no **lago**; chuva e neve
 regam tudo de graça. Venda no **Mercado**, compre sementes, animais e melhorias, atenda os pedidos
@@ -79,7 +80,8 @@ Brasil) e pode ser trocado na tela de título; `?lang=pt` força o português.
 - Decore: bancos, postes de luz, vasos de flores, cerquinhas, um anão de jardim… coloque em qualquer
   lugar da ilha e recolha de novo recebendo as moedas de volta
 - Modo foto com câmera livre, qualquer hora, estação e clima, lente e filtros de cor
-- Configurações de idioma, volume do som e da música, qualidade gráfica e tremor da câmera
+- Configurações de idioma, volume do som e da música, qualidade gráfica, tremor da câmera, alto
+  contraste e padrões para daltonismo
 - Salvamento automático no `localStorage` em **três espaços de fazenda**, e códigos de jogo salvo para copiar para outro aparelho
   (ou guardar, quando o navegador se recusa a armazenar)
 

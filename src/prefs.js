@@ -6,7 +6,7 @@ export const reduceMotion = (() => {
   try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
 })();
 // (people who ask their system for less motion start with camera shake off)
-const DEFAULTS = { slot: 0, lang: '', map: true, photos: [], sfx: true, music: true, sfxVol: 1, musicVol: 1, quality: 'auto', hints: true, shake: !reduceMotion, uiScale: 1, fps: false };
+const DEFAULTS = { slot: 0, lang: '', map: true, photos: [], contrast: false, colorblind: false, sfx: true, music: true, sfxVol: 1, musicVol: 1, quality: 'auto', hints: true, shake: !reduceMotion, uiScale: 1, fps: false };
 
 export const prefs = { ...DEFAULTS };
 try {
