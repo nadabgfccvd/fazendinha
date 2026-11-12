@@ -54,7 +54,8 @@ espanhol) e pode ser trocado na tela de título; `?lang=pt` força o português.
 - Irrigadores, três regadores, botas velozes, estufas para o inverno
 - Um mural da comunidade que reconstrói a praça em três etapas, cada uma com um benefício para a ilha
 - Pontos de viagem que ligam o galinheiro e o pasto quando a fazenda cresce
-- Lino, o ajudante, que colhe, rega e replanta para você quando der para contratá-lo
+- Lino, o ajudante, que colhe, rega e replanta para você quando der para contratá-lo, e Seu Nogueira,
+  o lenhador, que empilha lenha perto do celeiro
 - Um farol para construir quando a fazenda estiver rica, com um facho de luz que varre a noite
 - Galinhas, vacas e ovelhas soltas nos cercados, um pomar e o cachorro Biscoito
 

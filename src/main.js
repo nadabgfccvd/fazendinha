@@ -19,6 +19,7 @@ import { Derby } from './derby.js';
 import { Minimap } from './minimap.js';
 import { Transit } from './transit.js';
 import { Community } from './community.js';
+import { Woodcut } from './woodcut.js';
 import * as communityRules from './community-rules.js';
 import { Guide } from './guide.js';
 import { Photo } from './photo.js';
@@ -79,6 +80,7 @@ async function boot() {
   G.beach = new Beach(scene);
   G.transit = new Transit(scene);
   G.community = new Community(scene); G.communityRules = communityRules;
+  G.woodcut = new Woodcut(scene);
   G.hand = new Farmhand(scene);
   G.derby = new Derby(scene, document.getElementById('app'));
   G.world.buildNav();

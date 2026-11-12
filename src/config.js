@@ -26,6 +26,9 @@ export const LOOKS = {
 export const DEFAULT_LOOK = { skin: 0, hair: 0, shirt: 0, pants: 0, style: 0, hat: 0 };
 export const FARM_NAME_MAX = 16;
 
+// ── The woodsman: he works the pine hill from 8 to 16, slow but always going ──
+export const WOODCUT = { cost: 3500, level: 7, speed: 2.4, from: 8, to: 17, hourly: 14 };   // 14 logs per working hour means ~1 pile a day
+
 // ── Field ────────────────────────────────────────────────────────────────────
 export const TILE = 1.5;
 export const FIELD = { cols: 12, rows: 8, x0: -9, z0: -1 };

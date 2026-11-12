@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { itemGeometry, ICON_IDS, FISH_MODEL_IDS, makeChicken, makeCow, makeSheep, makeDog, makeHumanoid } from './models.js';
 import { farmhandLook } from './farmhand.js';
+import { woodcutLook } from './woodcut.js';
 import { bakeObject } from './geo.js';
 import { decorGeometry } from './decor.js';
 import { DECOR_IDS } from './config.js';
@@ -39,6 +40,7 @@ export function renderIcons() {
   }
   for (const id of DECOR_IDS) shoot('decor_' + id, decorGeometry(id).solid, 0.6, 0.35);
   shoot('hand', bakeObject(makeHumanoid(farmhandLook).root), 0.5, 0.2);
+  shoot('woodcut', bakeObject(makeHumanoid(woodcutLook).root), 0.5, 0.2);
   shoot('chicken', bakeObject(makeChicken(0).root), 0.7, 0.3);
   shoot('cow', bakeObject(makeCow(0).root), 0.75, 0.3);
   shoot('sheep', bakeObject(makeSheep(0).root), 0.75, 0.3);
