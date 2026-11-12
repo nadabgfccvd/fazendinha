@@ -2,6 +2,10 @@
 
 ## 2.2 — the PR session (2026-11-12)
 
+Sixteen pull requests, each with green CI before merging — the full log is in
+[`docs/SESSION-2.md`](docs/SESSION-2.md).
+
+
 The second long session. Every batch is a pull request, checked by CI, then merged.
 See [`docs/SESSION-2.md`](docs/SESSION-2.md) for the timer and the PR log.
 
